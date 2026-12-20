@@ -1,0 +1,124 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>q10 비스웜</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--ink:#1f2933;--sub:#6b7683;--line:#d7dce2;
+--m-bg:#fff;--m-ink:#1f2933;--m-sub:#6b7683;--m-line:#d7dce2;--m-acc:#1d4ed8;--m-hold:#e11d48;--m-leadbg:#e8f0ff;--m-font:'Segoe UI','Malgun Gothic',sans-serif;--m-back:rgba(30,36,44,.55);--m-radius:10px;--m-shadow:0 24px 60px rgba(0,0,0,.35)}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#eceff2;color:var(--ink);font-family:'Segoe UI','Malgun Gothic',sans-serif}
+.wrap{display:flex;gap:10px;padding:8px 10px}
+#sw{flex:0 0 1574px;height:1064px;background:#f4f6f8;border-radius:4px}
+#sw g.row{cursor:pointer}#sw g.row:hover .bg{fill:#e8eefb}
+.kc{flex:1;display:flex;flex-direction:column;gap:8px}
+.kc>div{flex:1;background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px 12px 0}
+.kc h3{font-size:14px;margin-bottom:8px;font-weight:600}.kc h3 small{font-weight:400;color:var(--sub);font-size:12px;margin-left:4px}
+</style></head><body>
+<div class="wrap"><svg id="sw" width="1574" height="1064" viewBox="0 0 1574 1064" font-family="Segoe UI,Malgun Gothic,sans-serif"></svg>
+<div class="kc" id="kc"></div></div>
+<script src="data.js"></script><script src="z78_common.js"></script><script src="q910_kit.js"></script>
+<script>
+var D=DATA,Q=Q910,NS='http://www.w3.org/2000/svg';
+var P={ink:'#1f2933',sub:'#6b7683',acc:'#1f2933',bad:'#e11d48',base:'#c3cad2',s:{scrap:'#e11d48',fabin:'#2563eb',fabout:'#f59e0b',eds:'#9333ea',pkg:'#ec4899',ship:'#16a34a'}};
+var GOOD='#aeb6bf';
+var KP=[['원인별 wafer','빨강=Scrap',Q.kpiCause(292,206,P)],['제품 TOP 4','상태 구성',Q.kpiProduct(292,206,P)],['양호 대 사고 비율','',Q.kpiRatio(292,206,P)],['단계 분포 · FAB Out 일정','',Q.kpiStage(292,206,P)]];
+document.getElementById('kc').innerHTML=KP.map(function(k){return '<div><h3>'+k[0]+'<small>'+k[1]+'</small></h3>'+k[2]+'</div>'}).join('');
+
+// 비스웜 배치: 우선순위 순으로 중심선에서 가장 가까운 겹치지 않는 y 를 고른다
+function dodge(items,maxY){
+  var placed=[];
+  items.forEach(function(it){
+    var best=null,d,y,ok,j,sgn;
+    for(d=0;d<=maxY&&best===null;d+=0.75){
+      for(sgn=0;sgn<(d===0?1:2);sgn++){
+        y=sgn?-d:d;ok=true;
+        for(j=0;j<placed.length;j++){var dx=placed[j].x-it.x,dy=placed[j].y-y;if(dx*dx+dy*dy<Math.pow(placed[j].r+it.r+1.2,2)){ok=false;break}}
+        if(ok){best=y;break}
+      }
+    }
+    it.y=best===null?(placed.length%2?maxY:-maxY):best;placed.push(it);
+  });
+}
+function rad(wf,k){return (3+Math.sqrt(wf)*1.1)*k}
+function el(n,a,t){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;return e}
+// 사고 1건의 스웜을 g 에 그린다. x0..x0+W = 진행도 0..100
+function swarm(g,inc,x0,W,cy,k,maxY,big){
+  var m=Q.metrics(inc),ux=W/100,items=[];
+  var gl=inc.goodLots.map(function(l){return {x:x0+l.prog*ux,r:rad(l.wf,k),good:true,l:l}});
+  var il=inc.lots.map(function(l){return {x:x0+l.prog*ux,r:rad(l.wf,k),l:l,lead:inc.lead&&l.lotid===inc.lead.lotid}});
+  il.sort(function(a,b){return (b.lead?1e3:0)-(a.lead?1e3:0)||b.l.wf-a.l.wf});
+  items=il.concat(gl);dodge(items,maxY);
+  if(gl.length){var a=Math.min.apply(null,gl.map(function(i){return i.x-i.r-6})),b=Math.max.apply(null,gl.map(function(i){return i.x+i.r+6}));
+    g.appendChild(el('rect',{x:a,y:cy-maxY-12,width:b-a,height:2*maxY+24,rx:3,fill:'#eceff2'}))}
+  gl.forEach(function(i){g.appendChild(el('circle',{cx:i.x,cy:cy+i.y,r:i.r,fill:GOOD,'fill-opacity':.85}))});
+  il.slice().reverse().forEach(function(i){
+    var l=i.l,c=P.s[l.stage],ce=el('circle',{cx:i.x,cy:cy+i.y,r:i.r,fill:c,stroke:'#fff','stroke-width':1.2});
+    ce.appendChild(el('title',{},l.lotid+' · '+l.wf+'wf · '+Q.LBL[l.stage]+' · prog '+l.prog+(l.status?' · '+l.status:'')+(l.prio?' · '+l.prio:'')));
+    g.appendChild(ce);
+    var gl2=l.status==='HOLD'?'H':l.prio==='P1'?'P':'';
+    if(gl2&&i.r>=5.5)g.appendChild(el('text',{x:i.x,y:cy+i.y+i.r*.42,'text-anchor':'middle','font-size':i.r*1.15,'font-weight':800,fill:'#fff'},gl2));
+    if(l.status==='HOLD')g.appendChild(el('circle',{cx:i.x,cy:cy+i.y,r:i.r+2.6,fill:'none',stroke:'#111','stroke-width':1.4,'stroke-dasharray':'2.5 2'}));
+    if(i.lead){g.appendChild(el('circle',{cx:i.x,cy:cy+i.y,r:i.r+(l.status==='HOLD'?6:4),fill:'none',stroke:'#111','stroke-width':3}));
+      g.appendChild(el('text',{x:i.x,y:cy+i.y-i.r-(big?13:9),'text-anchor':'middle','font-size':big?20:15,'font-weight':800,fill:Q.imminent(inc)?'#e11d48':'#111',stroke:'#fff','stroke-width':4,'paint-order':'stroke'},Q.dday(inc.leadEta)))}
+  });
+  // FAB Out 기준선
+  var fx=x0+inc.fabOut*ux;
+  g.appendChild(el('line',{x1:fx,x2:fx,y1:cy-maxY-12,y2:cy+maxY+12,stroke:'#111','stroke-width':1.6,'stroke-dasharray':'4 3'}));
+  g.appendChild(el('text',{x:fx+4,y:cy-maxY-2,'font-size':big?14:11,fill:'#111','font-weight':700},'FAB Out '+inc.fabOut));
+  // 사고 평균 vs 양호 평균
+  var by=cy+maxY+(big?24:10),ax=x0+m.incMean*ux,bx=x0+m.goodMean*ux,s=big?8:5;
+  g.appendChild(el('line',{x1:ax,x2:bx,y1:by,y2:by,stroke:'#e11d48','stroke-width':2.2}));
+  g.appendChild(el('path',{d:'M'+ax+' '+(by-s)+'L'+(ax-s*.8)+' '+(by+s*.5)+'L'+(ax+s*.8)+' '+(by+s*.5)+'Z',fill:'#111'}));
+  g.appendChild(el('path',{d:'M'+bx+' '+(by-s)+'L'+(bx-s*.8)+' '+(by+s*.5)+'L'+(bx+s*.8)+' '+(by+s*.5)+'Z',fill:'#7b858f'}));
+  g.appendChild(el('text',{x:(ax+bx)/2,y:by-(big?7:4),'text-anchor':'middle','font-size':big?15:11,'font-weight':700,fill:'#e11d48'},(m.gap>=0?'양호보다 ':'양호보다 앞 ')+Math.abs(m.gap).toFixed(0)+'p'+(m.gap>=0?' 뒤':'')));
+}
+
+var S=document.getElementById('sw'),X0=300,CW=1076,RH=96,TOP=46;
+// 헤더: 범례
+var hd=el('g',{});S.appendChild(hd);
+hd.appendChild(el('text',{x:16,y:30,'font-size':24,'font-weight':800},'사고 비스웜'));
+hd.appendChild(el('text',{x:176,y:30,'font-size':14,fill:'#6b7683'},D.todayFull+' · lot 1개=원 1개(크기=wafer) · 회색=양호 lot'));
+var lx=640;Q.KEYS.forEach(function(k){hd.appendChild(el('circle',{cx:lx,cy:25,r:6,fill:P.s[k]}));hd.appendChild(el('text',{x:lx+10,y:30,'font-size':13},Q.LBL[k]));lx+=k==='scrap'||k==='eds'?66:k==='fabin'||k==='fabout'?80:60});
+hd.appendChild(el('circle',{cx:lx+10,cy:25,r:8,fill:'#fff',stroke:'#111','stroke-width':3}));hd.appendChild(el('text',{x:lx+24,y:30,'font-size':13},'선두+D-day'));
+hd.appendChild(el('circle',{cx:lx+112,cy:25,r:7,fill:P.s.fabin,stroke:'#111','stroke-dasharray':'2.5 2'}));hd.appendChild(el('text',{x:lx+124,y:30,'font-size':13},'H=HOLD'));
+hd.appendChild(el('circle',{cx:lx+196,cy:25,r:7,fill:P.s.fabin}));hd.appendChild(el('text',{x:lx+196,y:29,'font-size':9,'font-weight':800,fill:'#fff','text-anchor':'middle'},'P'));hd.appendChild(el('text',{x:lx+208,y:30,'font-size':13},'P1'));
+hd.appendChild(el('text',{x:1574-16,y:30,'font-size':13,'text-anchor':'end',fill:'#e11d48','font-weight':700},'임박 '+Q.nImminent()+'건'));
+
+D.incidents.forEach(function(inc,i){
+  var y0=TOP+i*RH,cy=y0+46,m=Q.metrics(inc),sk=Q.skew(inc),im=Q.imminent(inc),g=el('g',{'class':'row','data-id':inc.id});S.appendChild(g);
+  g.appendChild(el('rect',{'class':'bg',x:6,y:y0+2,width:1562,height:RH-4,rx:2,fill:'#fff'}));
+  // 좌측 라벨 열
+  g.appendChild(el('rect',{x:6,y:y0+2,width:6,height:RH-4,rx:0,fill:inc.sev==='긴급'?'#e11d48':inc.sev==='주의'?'#f59e0b':'#9aa5b1'}));
+  g.appendChild(el('text',{x:22,y:y0+24,'font-size':15,'font-weight':800,fill:'#1f2933'},inc.id));
+  g.appendChild(el('text',{x:82,y:y0+24,'font-size':16,'font-weight':700},inc.title.length>19?inc.title.slice(0,19)+'…':inc.title));
+  g.appendChild(el('text',{x:22,y:y0+43,'font-size':13,fill:'#6b7683'},inc.sev+' · '+inc.product+' '+Math.round(sk.pShare*100)+'% · '+inc.cause+' '+Math.round(sk.cShare*100)+'%'));
+  var bw=250,x=22;Q.KEYS.forEach(function(k){var w=inc.states[k]/inc.target*bw;if(w>0){g.appendChild(el('rect',{x:x,y:y0+52,width:Math.max(w-1,1),height:14,fill:P.s[k]}));if(w>22)g.appendChild(el('text',{x:x+w/2,y:y0+63,'font-size':11,'font-weight':700,'text-anchor':'middle',fill:'#fff'},inc.states[k]));x+=w}});
+  g.appendChild(el('text',{x:22,y:y0+84,'font-size':13,'font-weight':700,fill:m.hold?'#e11d48':'#6b7683'},'HOLD '+m.hold));
+  g.appendChild(el('text',{x:92,y:y0+84,'font-size':13,'font-weight':700,fill:m.p1?'#d97706':'#6b7683'},'P1 '+m.p1));
+  g.appendChild(el('text',{x:150,y:y0+84,'font-size':13,fill:'#6b7683'},'총 '+inc.target+' wf · '+inc.lots.length+' lot'));
+  // 스웜
+  for(var t=0;t<=100;t+=10)g.appendChild(el('line',{x1:X0+t*CW/100,x2:X0+t*CW/100,y1:y0+4,y2:y0+RH-4,stroke:'#e6e9ed','stroke-width':.6}));
+  swarm(g,inc,X0,CW,cy,1,32,false);
+  // 우측 D-day 열
+  var dx=1392;
+  g.appendChild(el('rect',{x:dx,y:y0+10,width:164,height:RH-20,rx:2,fill:'#fff',stroke:im?'#e11d48':'#d7dce2','stroke-width':im?1.6:1}));
+  g.appendChild(el('text',{x:dx+82,y:y0+48,'text-anchor':'middle','font-size':34,'font-weight':700,fill:im?'#e11d48':'#1f2933'},inc.lead?Q.dday(inc.leadEta):'이탈'));
+  g.appendChild(el('text',{x:dx+82,y:y0+66,'text-anchor':'middle','font-size':13,fill:'#6b7683'},inc.lead?'선두 '+inc.lead.lotid:'선두 없음'));
+  g.appendChild(el('text',{x:dx+82,y:y0+82,'text-anchor':'middle','font-size':12,fill:'#6b7683'},inc.lead?'FAB Out 예정 '+inc.lead.fabOut:''));
+  g.addEventListener('click',function(){openM(inc)});
+});
+// 공통 진행도 축
+var ay=TOP+10*RH+10;
+for(var t2=0;t2<=100;t2+=10){S.appendChild(el('text',{x:X0+t2*CW/100,y:ay+12,'text-anchor':'middle','font-size':12,fill:'#6b7683'},t2))}
+S.appendChild(el('text',{x:X0-16,y:ay+12,'text-anchor':'end','font-size':12,fill:'#6b7683','font-weight':700},'공정 진행도 →'));
+
+function openM(inc){
+  Z78.modal(inc,{graphic:function(){
+    var W=880,H=420,g,s=el('svg',{viewBox:'0 0 '+W+' '+H,width:W,height:H,'font-family':'Segoe UI,Malgun Gothic,sans-serif'});
+    s.appendChild(el('rect',{x:0,y:0,width:W,height:H,fill:'#f7f8fa'}));
+    g=el('g',{});s.appendChild(g);
+    for(var t=0;t<=100;t+=10){g.appendChild(el('line',{x1:20+t*8.4,x2:20+t*8.4,y1:14,y2:300,stroke:'#dfe3e8'}));g.appendChild(el('text',{x:20+t*8.4,y:318,'text-anchor':'middle','font-size':13,fill:'#6b7683'},t))}
+    swarm(g,inc,20,840,150,1.7,110,true);
+    g.appendChild(el('text',{x:20,y:340,'font-size':13,fill:'#6b7683'},'공정 진행도 (원=lot, 크기=wafer, 회색=양호 lot, 검은 삼각형=사고 평균, 회색 삼각형=양호 평균)'));
+    var x=20,bw=840;Q.KEYS.forEach(function(k){var w=inc.states[k]/inc.target*bw;if(w>0){g.appendChild(el('rect',{x:x,y:356,width:w-1,height:34,fill:P.s[k]}));if(w>30)g.appendChild(el('text',{x:x+w/2,y:379,'text-anchor':'middle','font-size':16,'font-weight':800,fill:'#fff'},inc.states[k]));x+=w}});
+    x=20;Q.KEYS.forEach(function(k){g.appendChild(el('rect',{x:x,y:400,width:10,height:10,fill:P.s[k]}));g.appendChild(el('text',{x:x+14,y:410,'font-size':13},Q.LBL[k]+' '+inc.states[k]));x+=110});
+    return s}});
+}
+</script></body></html>

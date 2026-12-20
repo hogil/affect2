@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>q01 Sankey</title>
+<style>
+:root{--ink:#14181f;--sub:#6b7480;--line:#e3e6ea;--bg:#fff;--hot:#e5484d;--good:#cfd5dc;
+ --m-bg:#fff;--m-ink:#14181f;--m-sub:#6b7480;--m-line:#dfe3e8;--m-acc:#2f7df6;--m-font:'Segoe UI','Malgun Gothic',sans-serif;--m-back:rgba(20,24,31,.45);--m-leadbg:#eef4ff;--m-hold:#e5484d;--m-gfx:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:'Segoe UI','Malgun Gothic',sans-serif;font-weight:400}
+.wrap{display:grid;grid-template-rows:56px 28px auto auto;padding:8px 24px 24px}
+header{display:flex;align-items:center;gap:22px}
+header h1{margin:0;font-size:20px;font-weight:400;letter-spacing:.02em}header h1 b{font-weight:600}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--sub);margin-left:auto;align-items:center}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.lg .mk{margin-left:8px}
+.grid{display:grid;grid-template-columns:404px 920px 1fr;column-gap:0}
+.colh{align-items:end;font-size:12px;color:var(--sub);border-bottom:1px solid var(--ink)}
+.colh svg{display:block}
+.lane{height:96px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;transition:background .15s}
+.lane:hover{background:#f4f8ff}
+.info{padding:14px 12px 0 4px;display:flex;gap:6px}
+.info .tx{flex:1;min-width:0}
+.l1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.l1 b{font-weight:600;margin-right:6px}
+.sev{display:inline-block;font-size:11px;color:var(--sub);margin-right:8px}
+.sev.s0{color:var(--ink);font-weight:600}
+.l2 span{white-space:nowrap}.l2{display:flex;gap:12px;margin-top:6px;font-size:11.5px;color:var(--sub);align-items:center}
+.cb{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.cb u{display:inline-block;width:34px;height:5px;background:#eceef1;text-decoration:none;position:relative}.cb u i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.l3{margin-top:7px;font-size:11.5px;display:flex;gap:10px;align-items:center;white-space:nowrap}
+.bd{font-size:12px;font-weight:600}.bd.h{color:var(--hot)}.bd.p{color:var(--ink)}.bd.z{color:#aab1ba;font-weight:400}
+.lane .dd{width:96px;text-align:center;padding-top:6px;flex:0 0 96px}
+.lane .dd b{display:block;font-size:30px;font-weight:600;line-height:1.05;letter-spacing:-.01em}
+.lane .dd span{font-size:10.5px;color:var(--sub)}
+.lane.im .dd b{color:var(--hot)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding-top:16px;margin-top:20px;border-top:1px solid var(--ink)}
+.kpi>div{min-width:0}
+.zm-head .dd,.zm-head .meta{white-space:nowrap}.zm-card .zm-head .dd{margin-right:60px}.zm-head h2{white-space:nowrap}
+.mm{margin-left:auto;font-size:11px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><b>사고 물량 흐름도</b> · 사고 10건 wafer가 FAB In → FAB Out → EDS → PKG → 출하 / Scrap 으로 갈라지는 길</h1>
+    <div class="lg" id="lg"></div>
+  </header>
+  <div class="grid colh"><div></div><div id="colh"></div><div style="padding-left:14px">선두 lot 진행도(0 ~ FAB Out) · 양호 대비 · step 쏠림</div></div>
+  <div id="lanes"></div>
+  <div class="kpi" id="kpi"></div>
+</div>
+<script src="data.js"></script>
+<script src="q12_kit.js"></script>
+<script src="z78_common.js"></script>
+<script>
+(function () {
+  var D = DATA, Q = Q12, P = Q.PAL.light, K = Q.KEYS;
+  var XS = [20, 230, 440, 650, 860], NW = 16, SCRX = 128;
+  function f1(n) { return n.toFixed(1); }
+  function tx(x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + (o.size || 11) + '" fill="' + (o.fill || '#14181f') + '" font-weight="' + (o.w || 400) + '" text-anchor="' + (o.a || 'start') + '"' + (o.halo ? ' stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"' : '') + '>' + Q.esc(s) + '</text>'; }
+  function rib(x0, ya, yb, x1, yc, yd, col, op) {
+    var m = (x0 + x1) / 2;
+    return '<path d="M' + x0 + ' ' + f1(ya) + ' C' + m + ' ' + f1(ya) + ' ' + m + ' ' + f1(yc) + ' ' + x1 + ' ' + f1(yc) + ' L' + x1 + ' ' + f1(yd) + ' C' + m + ' ' + f1(yd) + ' ' + m + ' ' + f1(yb) + ' ' + x0 + ' ' + f1(yb) + ' Z" fill="' + col + '" opacity="' + op + '"/>';
+  }
+  // 사고 1건 산키. o: {W,H,s,big}
+  function sankey(inc, o) {
+    var s = o.s, st = inc.states, H = o.H, g = '';
+    var xs = o.xs || XS, scx = o.scx || SCRX;
+    var ord = ['ship', 'pkg', 'eds', 'fabout'];           // 위→아래 층 순서(흐름으로 이어지는 층)
+    var reach = [inc.target, st.fabout + st.eds + st.pkg + st.ship, st.eds + st.pkg + st.ship, st.pkg + st.ship, st.ship];
+    var top = reach.map(function (r) { return (H - r * s) / 2 + (o.dy || 0); });
+    var stayKey = ['fabin', 'fabout', 'eds', 'pkg', 'ship'];
+    var stayN = [st.fabin, st.fabout, st.eds, st.pkg, st.ship];
+    // 노드 k 안의 층 y(위): 위에서부터 ord 중 k 번째 이후 층, 그다음 stay (노드0은 scrap)
+    // 노드별 층 목록 (위→아래)
+    var lay = [];
+    lay[0] = ord.concat(['fabin', 'scrap']);
+    lay[1] = ['ship', 'pkg', 'eds', 'fabout'];
+    lay[2] = ['ship', 'pkg', 'eds'];
+    lay[3] = ['ship', 'pkg'];
+    lay[4] = ['ship'];
+    var ypos = lay.map(function (L, k) { var y = top[k], m = {}; L.forEach(function (key) { m[key] = y; y += st[key] * s; }); return m; });
+    // 리본: 노드k -> k+1, 층 = lay[k+1] 중 stay 제외 (노드 k+1에서 도달한 모든 층)
+    for (var k = 0; k < 4; k++) {
+      var flow = lay[k + 1].filter(function (key) { return st[key] > 0; });
+      flow.forEach(function (key) {
+        var h = st[key] * s;
+        g += rib(xs[k] + NW, ypos[k][key], ypos[k][key] + h, xs[k + 1], ypos[k + 1][key], ypos[k + 1][key] + h, P[key], .5);
+      });
+    }
+    // scrap 가지
+    if (st.scrap > 0) {
+      var sh = st.scrap * s, y0 = ypos[0].scrap, y1 = Math.min(H - 3 - sh, y0 + 8);
+      g += rib(xs[0] + NW, y0, y0 + sh, scx, y1, y1 + sh, P.scrap, .55);
+      g += '<rect x="' + scx + '" y="' + f1(y1) + '" width="' + NW + '" height="' + f1(Math.max(sh, 2)) + '" fill="' + P.scrap + '"/>';
+      g += tx(scx + NW + 5, y1 + Math.max(sh, 2) / 2 + 4, 'Scrap ' + st.scrap, { fill: P.scrap, w: 600, size: o.big ? 13 : 11, halo: 1 });
+    }
+    for (k = 1; k < 5; k++) if (reach[k] === 0) g += '<line x1="' + (xs[k] + NW / 2) + '" x2="' + (xs[k] + NW / 2) + '" y1="' + (H / 2 - 7) + '" y2="' + (H / 2 + 7) + '" stroke="#c4cad2" stroke-dasharray="2 2"/>' + tx(xs[k] + NW + 2, H / 2 + 4, '0', { fill: '#a3abb5', size: o.big ? 12 : 10 });
+    // 노드(단계 막대): 층별 색
+    for (k = 0; k < 5; k++) {
+      lay[k].forEach(function (key) {
+        if (key === 'scrap') return;
+        var h = Math.max(st[key] * s, st[key] ? 2 : 0);
+        if (!h) return;
+        g += '<rect x="' + xs[k] + '" y="' + f1(ypos[k][key]) + '" width="' + NW + '" height="' + f1(h) + '" fill="' + P[key] + '"/>';
+      });
+      // stay 라벨
+      var key = stayKey[k];
+      if (stayN[k] > 0) {
+        var yy = ypos[k][key] + Math.max(stayN[k] * s, 2) / 2;
+        g += tx(xs[k] + NW + 5, yy + 4, (o.big ? Q.LABEL[key] + ' ' : '') + stayN[k], { fill: P[key], w: 600, size: o.big ? 13 : 11, halo: 1 });
+      }
+    }
+    return g;
+  }
+  function strip(inc, W, Hh, big) {
+    var S = Q.stat(inc), fo = inc.fabOut, x0 = 14, x1 = W - 70, ax = Hh * (big ? .42 : .38), g = '';
+    function X(p) { return x0 + Math.max(0, Math.min(p, fo)) / fo * (x1 - x0); }
+    g += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + ax + '" y2="' + ax + '" stroke="#14181f" stroke-width="1"/>';
+    [0, .25, .5, .75, 1].forEach(function (f) { g += '<line x1="' + X(f * fo) + '" x2="' + X(f * fo) + '" y1="' + (ax - 3) + '" y2="' + (ax + 3) + '" stroke="#14181f"/>'; if (big || f === 0) g += tx(X(f * fo), ax + (big ? 18 : 0) + 12 - (big ? 0 : 0), '', {}); });
+    g += tx(x1 + 6, ax + 4, 'FAB Out ' + fo, { size: big ? 12 : 10.5, fill: '#6b7480' });
+    g += '<line x1="' + x1 + '" x2="' + x1 + '" y1="' + (ax - 11) + '" y2="' + (ax + 11) + '" stroke="' + P.fabout + '" stroke-width="2.5"/>';
+    // 양호 lot 눈금 (아래)
+    inc.goodLots.forEach(function (gl) { if (gl.prog < fo) g += '<line x1="' + X(gl.prog) + '" x2="' + X(gl.prog) + '" y1="' + (ax + 6) + '" y2="' + (ax + (big ? 18 : 12)) + '" stroke="#b6bec8" stroke-width="2"/>'; });
+    // 사고 lot (위) : 원
+    var r = big ? 6 : 4.2;
+    S.fab.slice().sort(function (a, b) { return a.prog - b.prog; }).forEach(function (l) {
+      var hold = l.status === 'HOLD', cx = X(l.prog);
+      g += '<circle cx="' + f1(cx) + '" cy="' + (ax - 1) + '" r="' + (l.wf >= 25 ? r : r - 1.2) + '" fill="' + (hold ? '#fff' : P.fabin) + '" stroke="' + P.fabin + '" stroke-width="' + (hold ? 2.2 : 1) + '" fill-opacity="' + (hold ? 1 : .8) + '"/>';
+      if (l.prio === 'P1') g += '<path d="M' + f1(cx) + ' ' + (ax - 1 - r - 5) + ' l-3.2 5 h6.4z" fill="#14181f"/>';
+    });
+    // 선두 lot 깃발
+    if (inc.lead) {
+      var lx = X(inc.lead.prog);
+      g += '<line x1="' + f1(lx) + '" x2="' + f1(lx) + '" y1="' + (ax - 4) + '" y2="' + (big ? 6 : 4) + '" stroke="#14181f" stroke-width="1.4"/>' +
+        '<path d="M' + f1(lx) + ' ' + (big ? 6 : 4) + ' h' + (big ? 54 : 40) + ' v' + (big ? 15 : 12) + ' h-' + (big ? 54 : 40) + 'z" fill="' + (Q.imminent(inc) ? '#e5484d' : '#14181f') + '"/>' +
+        tx(lx + 4, (big ? 17 : 13.5), Q.dday(inc), { fill: '#fff', w: 700, size: big ? 12 : 10 });
+    }
+    // 평균 격차 화살표
+    var gx = X(S.goodMean), ix = X(S.incMean), ay = ax + (big ? 30 : 21);
+    g += '<circle cx="' + f1(gx) + '" cy="' + ay + '" r="3.5" fill="#fff" stroke="#8d97a3" stroke-width="1.6"/>';
+    g += '<line x1="' + f1(gx) + '" x2="' + f1(ix) + '" y1="' + ay + '" y2="' + ay + '" stroke="' + (S.delta < 0 ? '#e5484d' : '#16a34a') + '" stroke-width="2"/>' +
+      '<path d="M' + f1(ix) + ' ' + ay + ' l' + (S.delta < 0 ? 6 : -6) + ' -3.5 v7z" fill="' + (S.delta < 0 ? '#e5484d' : '#16a34a') + '"/>';
+    g += tx(Math.max(gx, ix) + 10, ay + 4, '양호 대비 ' + (S.delta >= 0 ? '+' : '') + S.delta.toFixed(1), { size: big ? 12.5 : 10.5, fill: S.delta < 0 ? '#e5484d' : '#16a34a', w: 600 });
+    // step 쏠림 막대
+    var by = Hh - (big ? 22 : 14), bw = (big ? 520 : 300), x = x0;
+    S.steps.forEach(function (s, i) {
+      var w = s.wf / S.stepTotal * bw;
+      g += '<rect x="' + f1(x) + '" y="' + by + '" width="' + f1(Math.max(w - 1, 1)) + '" height="' + (big ? 14 : 9) + '" fill="#14181f" opacity="' + [1, .55, .3, .15][Math.min(i, 3)] + '"/>';
+      if (big && w > 70) g += tx(x + 4, by + 11, s.step, { size: 10.5, fill: i < 2 ? '#fff' : '#14181f' });
+      x += w;
+    });
+    g += tx(x0 + bw + 8, by + (big ? 11 : 8), 'step 쏠림 ' + S.steps[0].step + ' ' + Math.round(S.steps[0].wf / S.stepTotal * 100) + '%', { size: big ? 12 : 10.5, fill: '#6b7480' });
+    return g;
+  }
+  // 열 머리글
+  var ch = '<svg width="920" height="22">', labs = ['FAB In', 'FAB Out', 'EDS', 'PKG', '출하'], ks = ['fabin', 'fabout', 'eds', 'pkg', 'ship'];
+  labs.forEach(function (l, i) { ch += '<rect x="' + XS[i] + '" y="9" width="10" height="10" fill="' + P[ks[i]] + '"/><text x="' + (XS[i] + 15) + '" y="18" font-size="12.5" fill="#14181f" font-weight="600">' + l + '</text>'; });
+  ch += '<rect x="' + SCRX + '" y="9" width="10" height="10" fill="' + P.scrap + '"/><text x="' + (SCRX + 15) + '" y="18" font-size="12.5" fill="#14181f" font-weight="600">Scrap</text></svg>';
+  document.getElementById('colh').innerHTML = ch;
+  document.getElementById('lg').innerHTML = '띠 두께 = wafer (전 사고 같은 축척)<span class="mk">● 사고 lot (FAB In)</span><span>◯ HOLD</span><span>▲ P1</span><span>| 양호 lot</span><span><i style="background:#e5484d"></i>임박 선두 ≤ 3일</span>';
+  var L = document.getElementById('lanes');
+  D.incidents.forEach(function (inc, idx) {
+    var S = Q.stat(inc), A = D.agg, cs = Q.share(A.byCause, inc.cause), ps = Q.share(A.byProduct, inc.product);
+    var sevc = { '긴급': 's0', '주의': 's1', '관찰': 's2', '종결임박': 's3' }[inc.sev];
+    var h = Q.hold(inc), p1 = Q.p1(inc), im = Q.imminent(inc);
+    var el = document.createElement('div'); el.className = 'lane grid' + (im ? ' im' : ''); el.dataset.id = inc.id;
+    el.innerHTML = '<div class="info"><div class="tx"><div class="l1"><b>' + inc.id + '</b><span class="sev ' + sevc + '">' + inc.sev + '</span>' + Q.esc(inc.title) + '</div>' +
+      '<div class="l2"><span class="cb">' + inc.cause + ' <u><i style="width:' + Math.round(cs / .35 * 100) + '%"></i></u>' + Math.round(cs * 100) + '%</span><span class="cb">' + inc.product + ' <u><i style="width:' + Math.round(ps / .55 * 100) + '%"></i></u>' + Math.round(ps * 100) + '%</span><span>' + inc.line + ' ' + inc.gen + '</span></div>' +
+      '<div class="l3"><span class="bd ' + (h ? 'h' : 'z') + '">HOLD ' + h + '</span><span class="bd ' + (p1 ? 'p' : 'z') + '">P1 ' + p1 + '</span><span style="color:#6b7480">총 ' + inc.target + ' wf · 양호 ' + inc.goodWafers + '</span></div></div>' +
+      '<div class="dd"><b>' + Q.dday(inc) + '</b><span>' + (inc.lead ? inc.lead.lotid : '') + '</span></div></div>' +
+      '<div><svg width="920" height="96">' + sankey(inc, { H: 96, s: .22 }) + '</svg></div>' +
+      '<div style="padding-left:14px"><svg width="520" height="96">' + strip(inc, 520, 96, false) + '</svg></div>';
+    el.onclick = function () { Z78.modal(inc, { graphic: modalGfx }); };
+    L.appendChild(el);
+  });
+  function modalGfx(inc) {
+    var st = inc.states, S = Q.stat(inc);
+    var gfx = '<svg width="878" height="540" viewBox="0 0 878 540" style="display:block;font-family:inherit">';
+    // 열 머리글
+    var xs = [24, 230, 436, 642, 810], lb = ['FAB In', 'FAB Out', 'EDS', 'PKG', '출하'];
+    lb.forEach(function (l, i) { gfx += '<rect x="' + xs[i] + '" y="12" width="12" height="12" fill="' + P[ks[i]] + '"/>' + tx(xs[i] + 18, 23, l, { size: 14, w: 600 }); });
+    gfx += tx(110, 23, 'Scrap', { size: 14, w: 600 }).replace('x="110"', 'x="' + (130 + 18) + '"') + '<rect x="130" y="12" width="12" height="12" fill="' + P.scrap + '"/>';
+    gfx += '<g transform="translate(0,30)">' + sankey(inc, { H: 250, s: Math.min(.62, 232 / inc.target), xs: xs, scx: 130, big: true }) + '</g>';
+    gfx += '<line x1="12" x2="866" y1="292" y2="292" stroke="#dfe3e8"/>' + tx(14, 312, '선두 · 양호 대비 · step 쏠림 (진행도 0 ~ FAB Out ' + inc.fabOut + ')', { size: 13, w: 600, fill: '#6b7480' });
+    gfx += '<g transform="translate(0,318)">' + strip(inc, 878, 216, true) + '</g>';
+    return gfx + '</svg>';
+  }
+  document.getElementById('kpi').innerHTML = Q.kpi({ mode: 'light', ink: '#14181f', sub: '#6b7480', hot: '#e5484d', good: '#cfd5dc', font: "'Segoe UI','Malgun Gothic',sans-serif", mono: 'Consolas,monospace' }, 440, 170).map(function (s) { return '<div>' + s + '</div>'; }).join('');
+})();
+</script>
+</body>
+</html>

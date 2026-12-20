@@ -2,13 +2,25 @@
 <style>:root{--bg:#f5f4f0;--fg:#1d1d1b;--mut:#6b6a64;--card:#fff;--line:#dcdad2}
 @media(prefers-color-scheme:dark){:root{--bg:#16161a;--fg:#ececea;--mut:#9a9a94;--card:#222228;--line:#33333a}}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,"Malgun Gothic",sans-serif}
-header{max-width:1500px;margin:0 auto;padding:40px 16px 12px}h1{margin:0 0 6px;font-size:28px}p{margin:0;color:var(--mut)}
-main{max-width:1500px;margin:0 auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:20px}
+header,section{max-width:1500px;margin:0 auto;padding:0 16px}header{padding-top:40px}h1{margin:0 0 6px;font-size:28px}h2{margin:36px 0 2px;font-size:20px}p{margin:0;color:var(--mut)}
+main{padding:16px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:20px}
 a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .15s}
-a:hover{transform:translateY(-3px)}img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
-span{display:block;padding:10px 14px;font-size:16px}i{color:var(--mut);font-style:normal;font-size:12px;margin-left:4px}</style></head><body>
-<header><h1>반도체 품질 사고 현황 시안</h1><p>20종 · 카드를 누르면 1920×1080 전체 화면 시안이 열립니다(사고 클릭 시 상세 모달). PC 화면 권장.</p></header>
-<main>
+a:hover{transform:translateY(-3px)}img{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top;display:block;background:#000}
+span{display:block;padding:10px 14px;font-size:16px}i{color:var(--mut);font-style:normal;font-size:13px;margin-left:4px}</style></head><body>
+<header><h1>반도체 품질 사고 현황 시안</h1><p>30종 · 카드를 누르면 1920 폭 전체 화면 시안이 열립니다(사고 클릭 시 상세 모달). PC 화면 권장.</p></header>
+<section><h2>Q 시리즈 · 분석형</h2><p>사고 1건마다 흐름·간트·트리맵·히트맵 등 분석 차트가 주인공. 일부는 세로 스크롤.</p><main>
+<a href="q01_sankey.html"><img src="thumbs/q01_sankey.jpg" alt="q01_sankey" loading="lazy"><span><b>Q01</b> 산키 흐름도 <i>sankey</i></span></a>
+<a href="q02_gantt.html"><img src="thumbs/q02_gantt.jpg" alt="q02_gantt" loading="lazy"><span><b>Q02</b> 간트 스윔레인 <i>gantt</i></span></a>
+<a href="q03_treemap.html"><img src="thumbs/q03_treemap.jpg" alt="q03_treemap" loading="lazy"><span><b>Q03</b> 트리맵 <i>treemap</i></span></a>
+<a href="q04_waffle.html"><img src="thumbs/q04_waffle.jpg" alt="q04_waffle" loading="lazy"><span><b>Q04</b> 와플 유닛 <i>waffle</i></span></a>
+<a href="q05_funnel.html"><img src="thumbs/q05_funnel.jpg" alt="q05_funnel" loading="lazy"><span><b>Q05</b> 깔때기 <i>funnel</i></span></a>
+<a href="q06_dumbbell.html"><img src="thumbs/q06_dumbbell.jpg" alt="q06_dumbbell" loading="lazy"><span><b>Q06</b> 덤벨 격차 <i>dumbbell</i></span></a>
+<a href="q07_heatmap.html"><img src="thumbs/q07_heatmap.jpg" alt="q07_heatmap" loading="lazy"><span><b>Q07</b> 히트맵 <i>heatmap</i></span></a>
+<a href="q08_calendar.html"><img src="thumbs/q08_calendar.jpg" alt="q08_calendar" loading="lazy"><span><b>Q08</b> FAB Out 달력 <i>calendar</i></span></a>
+<a href="q09_radar.html"><img src="thumbs/q09_radar.jpg" alt="q09_radar" loading="lazy"><span><b>Q09</b> 지문 레이더 <i>radar</i></span></a>
+<a href="q10_beeswarm.html"><img src="thumbs/q10_beeswarm.jpg" alt="q10_beeswarm" loading="lazy"><span><b>Q10</b> 비스웜 <i>beeswarm</i></span></a>
+</main></section>
+<section><h2>P 시리즈</h2><p>밀도 파형을 소재별 그래픽으로 표현.</p><main>
 <a href="p01_zen.html"><img src="thumbs/p01_zen.jpg" alt="p01_zen" loading="lazy"><span><b>P01</b> 모래정원 <i>zen</i></span></a>
 <a href="p02_synoptic.html"><img src="thumbs/p02_synoptic.jpg" alt="p02_synoptic" loading="lazy"><span><b>P02</b> 일기도 <i>synoptic</i></span></a>
 <a href="p03_hexboard.html"><img src="thumbs/p03_hexboard.jpg" alt="p03_hexboard" loading="lazy"><span><b>P03</b> 헥스보드 <i>hexboard</i></span></a>
@@ -19,6 +31,8 @@ span{display:block;padding:10px 14px;font-size:16px}i{color:var(--mut);font-styl
 <a href="p08_stitch.html"><img src="thumbs/p08_stitch.jpg" alt="p08_stitch" loading="lazy"><span><b>P08</b> 십자수 <i>stitch</i></span></a>
 <a href="p09_ekg.html"><img src="thumbs/p09_ekg.jpg" alt="p09_ekg" loading="lazy"><span><b>P09</b> 심전도 <i>ekg</i></span></a>
 <a href="p10_splitflap.html"><img src="thumbs/p10_splitflap.jpg" alt="p10_splitflap" loading="lazy"><span><b>P10</b> 안내판 <i>splitflap</i></span></a>
+</main></section>
+<section><h2>Z 시리즈</h2><p>밀도 파형을 소재별 그래픽으로 표현.</p><main>
 <a href="z01_variable.html"><img src="thumbs/z01_variable.jpg" alt="z01_variable" loading="lazy"><span><b>Z01</b> 가변폰트 <i>variable</i></span></a>
 <a href="z02_marble.html"><img src="thumbs/z02_marble.jpg" alt="z02_marble" loading="lazy"><span><b>Z02</b> 대리석 <i>marble</i></span></a>
 <a href="z03_specimen.html"><img src="thumbs/z03_specimen.jpg" alt="z03_specimen" loading="lazy"><span><b>Z03</b> 표본상자 <i>specimen</i></span></a>
@@ -29,4 +43,5 @@ span{display:block;padding:10px 14px;font-size:16px}i{color:var(--mut);font-styl
 <a href="z08_score.html"><img src="thumbs/z08_score.jpg" alt="z08_score" loading="lazy"><span><b>Z08</b> 악보 <i>score</i></span></a>
 <a href="z09_genkoji.html"><img src="thumbs/z09_genkoji.jpg" alt="z09_genkoji" loading="lazy"><span><b>Z09</b> 원고지 <i>genkoji</i></span></a>
 <a href="z10_quadtree.html"><img src="thumbs/z10_quadtree.jpg" alt="z10_quadtree" loading="lazy"><span><b>Z10</b> 쿼드트리 <i>quadtree</i></span></a>
-</main></body></html>
+</main></section>
+<div style="height:40px"></div></body></html>

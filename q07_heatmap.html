@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>q07 히트맵 매트릭스</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0b0a12;color:#ece6ff;font-family:'D2Coding','Consolas','Menlo',monospace}
+:root{--m-bg:#15102b;--m-ink:#f1ecff;--m-line:#3a2f66;--m-sub:#a79bd0;--m-acc:#ff8a2b;--m-font:'D2Coding','Consolas',monospace;--m-hold:#ff6b81;--m-leadbg:rgba(255,154,61,.16);--m-back:rgba(6,4,16,.78)}
+header{height:48px;display:flex;align-items:center;gap:24px;padding:0 24px;border-bottom:1px solid #25233a}
+header h1{margin:0;font-size:18px;letter-spacing:.02em;font-weight:700}
+header .dt{color:#a79bd0;font-size:14px}
+.lg{display:flex;gap:14px;margin-left:auto;align-items:center;font-size:13px;color:#b9aee0}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.scale{display:flex;align-items:center;gap:6px}.scale b{display:block;width:150px;height:10px;border-radius:3px;background:linear-gradient(90deg,#2a1a5e,#7b2fbf,#d6457a,#ff8a2b)}
+.hb{display:inline-block;width:16px;height:12px;border:2px solid #fff;border-radius:2px;vertical-align:-3px;margin-right:5px}
+#kpi{height:176px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 8px 0}
+.k{border:1px solid #25233a;border-radius:4px;background:#11101a;padding:12px 16px;position:relative;overflow:hidden}
+.k h3{margin:0 0 8px;font-size:11px;color:#8d8aa6;letter-spacing:.08em;font-weight:400;text-transform:uppercase}
+.br{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:6px;font-size:12.5px;height:23px}
+.br .t{height:13px;background:#1c1a2c;border-radius:2px;overflow:hidden}.br .t i{display:block;height:100%}
+.br span:last-child{text-align:right;color:#cfc6f2}
+#tiles{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(3,1fr);gap:8px;padding:8px;height:calc(1080px - 48px - 176px)}
+.tile{border:1px solid #25233a;border-radius:4px;background:#11101a;padding:12px 16px;cursor:pointer;display:flex;flex-direction:column;min-height:0;transition:border-color .15s}
+.tile:hover{border-color:#5a5778}
+
+.th{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;white-space:nowrap}
+.th .n{font-size:13px;font-weight:400;color:#6f6c8c}.th .ti{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis}.th .sv{font-size:11px;color:#6f6c8c}
+.th .dd{margin-left:auto;font-size:16px;font-weight:700;color:#c9c6e0}
+.soon .dd{color:#ff8a2b}.soon .dd:before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff8a2b;margin-right:6px;vertical-align:2px}
+.hm{--ch:28px;--lw:104px;--tw:50px;flex:1;min-height:0;grid-template-rows:22px;grid-auto-rows:minmax(var(--ch),52px);display:grid;grid-template-columns:var(--lw) repeat(6,1fr) var(--tw);gap:3px;font-size:13px}
+.hm.big{flex:none;grid-auto-rows:var(--ch);--ch:46px;--lw:170px;--tw:90px;gap:5px;font-size:20px}
+.hm .h{height:22px;text-align:center;font-size:11px;color:#8d8aa6;border-bottom:2px solid var(--c);line-height:19px}
+.hm.big .h{height:32px;font-size:16px;line-height:28px}
+.hm .l{display:flex;align-items:center;font-size:11px;color:#8d8aa6;overflow:hidden;white-space:nowrap}
+.hm.big .l{font-size:17px}
+.hm .c{height:auto;border-radius:2px;display:flex;align-items:center;justify-content:center;position:relative;font-weight:600}
+.hm .c.z{background:#16142a;color:#3d3366;font-weight:400}
+.hm .c.hold{outline:1px solid #fff;outline-offset:-1px}
+.hm .c .ld{position:absolute;left:3px;top:0;font-size:11px;color:#fff;text-shadow:0 0 3px #000}
+.hm.big .c .ld{font-size:18px;left:5px;top:2px}
+.hm .c .p1{position:absolute;right:3px;bottom:1px;font-size:9.5px;font-weight:400;color:#fff;opacity:.9}
+.hm.big .c .p1{font-size:14px;right:6px;bottom:3px}
+.hm .c .hd{position:absolute;right:3px;top:1px;font-size:9.5px;font-weight:700;color:#fff;opacity:.95}
+.hm.big .c .hd{font-size:14px;right:6px;top:3px}
+.hm .tt{color:#8d8aa6;display:flex;align-items:center;justify-content:flex-end;color:#cfc6f2}
+.hm .sep{grid-column:1/-1;height:1px;background:#25233a;margin:1px 0}
+.hm .good{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.1) 0 3px,transparent 3px 7px)}
+.hm .dl{position:relative;display:flex;align-items:center;justify-content:center;font-size:12px}
+.hm.big .dl{font-size:18px}
+.hm .dl i{position:absolute;bottom:2px;height:3px;border-radius:2px}
+.hm .dl.p i{background:#ff8a2b;left:50%}.hm .dl.m i{background:#a78bfa;right:50%}
+.hm .dl.p{color:#ffb766}.hm .dl.m{color:#b9a5ff}.hm .dl.n{color:#554a85}
+.tf{margin-top:auto;display:flex;gap:8px;align-items:center;font-size:11px;color:#8d8aa6;padding-top:8px;white-space:nowrap;overflow:hidden}
+.tf b{color:#e6e3f5;font-weight:600}.chip{padding:0}.chip.h{color:#e6e3f5}.chip.p{color:#ff8a2b}
+.tf .sk{margin-left:auto;display:flex;align-items:center;gap:6px}.tf .sk i{display:block;width:70px;height:4px;background:#1e1c30;border-radius:2px;overflow:hidden}.tf .sk i u{display:block;height:100%;background:#ff8a2b}
+.tile.w4 .tf .sk i{width:36px}
+.gbar{display:flex;height:34px;border-radius:4px;overflow:hidden;gap:2px;margin-top:6px}.gbar div{display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#0b0a12}
+</style></head><body>
+<header><h1>q07 · 사고 히트맵 매트릭스</h1><span class="dt" id="dt"></span>
+<div class="lg"><span id="slg"></span><span class="scale">wafer 적음<b></b>많음</span><span><span class="hb"></span>HOLD lot 포함</span><span>◆ 선두 lot · P1×건수 · 양호=줄무늬</span></div></header>
+<div id="kpi"></div><div id="tiles"></div>
+<script src="data.js"></script><script src="wave.js"></script><script src="z78_common.js"></script><script src="q78_kit.js"></script>
+<script>
+var D=DATA,Q=Q78,Z=Z78,C=Q.C,I=D.incidents;
+document.getElementById('dt').textContent=D.todayFull+' 기준 · 사고 '+I.length+'건';
+document.getElementById('slg').innerHTML=Q.KEYS.map(function(k){return '<span style="margin-right:10px"><i style="background:'+C[k]+'"></i>'+Q.LABEL[k]+'</span>';}).join('');
+var HS=[[0,[40,32,78]],[.4,[100,60,165]],[.72,[188,82,128]],[1,[246,140,56]]];
+function heat(wf){var t=Math.min(1,Math.sqrt(wf/230)),a,b;for(var i=1;i<HS.length;i++)if(t<=HS[i][0]){a=HS[i-1];b=HS[i];break;}
+ var u=(t-a[0])/(b[0]-a[0]||1),c=a[1].map(function(v,j){return Math.round(v+(b[1][j]-v)*u);});return {bg:'rgb('+c+')',fg:t>.55?'#1a0b00':'#f3ecff'};}
+function cell(c,cls){if(!c.wf)return '<div class="c z '+(cls||'')+'">·</div>';var h=heat(c.wf);
+ return '<div class="c '+(cls||'')+(c.hold?' hold':'')+'" style="background-color:'+h.bg+';color:'+h.fg+'">'+(c.lead?'<span class="ld">◆</span>':'')+(c.hold?'<span class="hd">H'+c.hold+'</span>':'')+c.wf+(c.p1?'<span class="p1">P1×'+c.p1+'</span>':'')+'</div>';}
+function hmHTML(inc,big){
+ var m=Q.matrix(inc),g=Q.goodStages(inc),gt=0,it=0,tot={};
+ Q.KEYS.forEach(function(k){gt+=g[k];tot[k]=0;m.forEach(function(r){tot[k]+=r.cells[k].wf;});it+=tot[k];});
+ var h='<div class="hm'+(big?' big':'')+'"><div></div>'+Q.KEYS.map(function(k){return '<div class="h" style="--c:'+C[k]+'">'+Q.LABEL[k]+'</div>';}).join('')+'<div class="h" style="--c:#6b5fa8">합</div>';
+ m.forEach(function(r){h+='<div class="l">'+Z.esc(r.name)+'</div>'+Q.KEYS.map(function(k){return cell(r.cells[k]);}).join('')+'<div class="tt">'+r.total+'</div>';});
+ h+='<div class="l" style="color:#9aa0ad">양호 '+gt+'wf</div>'+Q.KEYS.map(function(k){return cell({wf:g[k],hold:0,p1:0,lead:false},'good');}).join('')+'<div class="tt">'+gt+'</div>';
+ h+='<div class="l" style="color:#8d8aa6">Δ 쏠림 %p</div>';
+ Q.KEYS.forEach(function(k){var d=Math.round((it?tot[k]/it:0)*100-(gt?g[k]/gt:0)*100),cl=d>=3?'p':d<=-3?'m':'n';
+  h+='<div class="dl '+cl+'">'+(d>0?'+':'')+d+(cl!=='n'?'<i style="width:'+Math.min(46,Math.abs(d)*.7)+'%"></i>':'')+'</div>';});
+ return h+'<div class="dl n"></div></div>';}
+function tile(inc,i){
+ var span=i<4?3:4,m=Q.matrix(inc),best=0,bn='';m.forEach(function(r){if(r.total>best){best=r.total;bn=r.name;}});
+ var el=document.createElement('div');el.className='tile '+(i<4?'w4 ':'')+(Z.imminent(inc)?'soon':'');el.style.gridColumn='span '+span;el.dataset.id=inc.id;
+ el.innerHTML='<div class="th"><span class="n">'+Q.num(inc)+'</span><span class="ti">'+Z.esc(inc.title)+'</span><span class="sv">'+inc.sev+'</span><span class="dd">'+Q.dd(inc.leadEta)+'</span></div>'+hmHTML(inc)+
+ '<div class="tf"><span>선두 <b>'+(inc.lead?inc.lead.lotid:'-')+'</b></span><span class="chip h">HOLD '+Z.hold(inc)+'</span><span class="chip p">P1 '+Z.p1(inc)+'</span><span>'+inc.product+' · '+inc.cause+'</span><span class="sk">'+Z.esc(bn)+' '+Math.round(best/inc.target*100)+'%<i><u style="width:'+Math.round(best/inc.target*100)+'%"></u></i></span></div>';
+ el.onclick=function(){openM(inc);};return el;}
+var T=document.getElementById('tiles');I.forEach(function(inc,i){T.appendChild(tile(inc,i));});
+function modalGfx(inc){var g=Q.goodStages(inc),gs=Q.share(g),is=Q.share(inc.states);
+ function bar(s,lab){return '<div style="font-size:14px;color:#a79bd0;margin-top:10px">'+lab+'</div><div class="gbar">'+Q.KEYS.map(function(k){return s[k]>0?'<div style="flex:'+s[k]+';background:'+C[k]+'">'+(s[k]>.05?Math.round(s[k]*100)+'%':'')+'</div>':'';}).join('')+'</div>';}
+ return '<div style="padding:12px 16px">'+hmHTML(inc,true)+bar(is,'사고 lot 단계 구성 (wafer 비율)')+bar(gs,'양호 lot 단계 구성 (진행도 환산)')+'</div>';}
+function openM(inc){Z.modal(inc,{graphic:modalGfx});}
+var K=Z.kpi(),kp=document.getElementById('kpi');
+function bars(rows,max){return rows.map(function(r){var h=heat(r.v*(230/max));return '<div class="br"><span>'+Z.esc(r.n)+'</span><div class="t"><i style="width:'+(r.v/max*100)+'%;background:'+h.bg+'"></i></div><span>'+r.v+'</span></div>';}).join('');}
+var cause=K.cause.map(function(c){return {n:c.name,v:c.target};}),cmax=Math.max.apply(0,cause.map(function(c){return c.v;}));
+var prod=K.product.map(function(c){return {n:c.name,v:c.target};}),pmax=prod[0].v;
+var inc=K.nums.target,gd=K.good,pct=Math.round(inc/(inc+gd)*100);
+var due=K.due.slice(0,15),dm=Math.max.apply(0,due.map(function(d){return d.wafers;})),stT=K.stage.reduce(function(a,s){return a+s.wafers;},0);
+kp.innerHTML=
+'<div class="k"><h3>원인별 wafer</h3>'+bars(cause,cmax)+'</div>'+
+'<div class="k"><h3>제품 TOP 4 (wafer)</h3>'+bars(prod,pmax)+'</div>'+
+'<div class="k"><h3>양호 대 사고 wafer</h3><div style="display:flex;gap:16px;align-items:center"><svg width="104" height="104" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9" fill="none" stroke="#2a1a5e" stroke-width="7"/><circle cx="21" cy="21" r="15.9" fill="none" stroke="#ff8a2b" stroke-width="7" stroke-dasharray="'+pct+' '+(100-pct)+'" transform="rotate(-90 21 21)"/></svg><div style="font-size:13px;line-height:1.7"><div style="font-size:30px;font-weight:700;color:#ff8a2b">'+pct+'%</div>사고 '+inc.toLocaleString()+' wf<br>양호 '+gd.toLocaleString()+' wf<br>HOLD '+K.nums.hold+' · P1 '+K.nums.p1+'</div></div></div>'+
+'<div class="k"><h3>단계 분포 · FAB Out D0~14 <span style="color:#ff8a2b">임박(≤3일) '+K.nums.soon+'건</span></h3><div style="display:flex;height:22px;gap:2px">'+K.stage.map(function(s){return '<div style="flex:'+s.wafers+';background:'+C[s.key]+';color:#0b0a12;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;overflow:hidden">'+(s.wafers/stT>.06?s.label:'')+'</div>';}).join('')+'</div>'+
+'<svg width="100%" height="84" viewBox="0 0 450 84" preserveAspectRatio="none" style="margin-top:6px">'+due.map(function(d,i){var h=d.wafers/dm*50;return '<rect x="'+(i*30+3)+'" y="'+(62-h)+'" width="24" height="'+h+'" rx="2" fill="'+(i<=3?'#ff8a2b':'#5b3fa8')+'"/><text x="'+(i*30+15)+'" y="78" text-anchor="middle" font-size="10" fill="#a79bd0">'+i+'</text><text x="'+(i*30+15)+'" y="'+(58-h)+'" text-anchor="middle" font-size="9.5" fill="#cfc6f2">'+(d.wafers||'')+'</text>';}).join('')+'</svg></div>';
+</script></body></html>

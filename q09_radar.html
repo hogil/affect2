@@ -1,0 +1,90 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>q09 지문 레이더</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#0a1228;--panel:#0e1b3d;--line:#1f3263;--ink:#e6f1ff;--sub:#8fa6cf;--cy:#22e5ff;--mg:#ff2bd6;
+--m-bg:#0e1b3d;--m-ink:#e6f1ff;--m-sub:#8fa6cf;--m-line:#25407c;--m-acc:#22e5ff;--m-hold:#ff2bd6;--m-leadbg:rgba(34,229,255,.13);--m-font:'Segoe UI','Malgun Gothic',sans-serif;--m-back:rgba(2,6,20,.78);--m-radius:14px}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Segoe UI','Malgun Gothic',sans-serif}
+body{background:#0a1228}
+.top{height:44px;padding:0 20px;display:flex;align-items:center;gap:22px;font-size:15px;color:var(--sub)}
+.top h1{font-size:22px;color:var(--ink)}.top h1 i{color:var(--cy);font-style:normal}.top h1{font-weight:600}
+.top .lg{margin-left:auto;display:flex;gap:14px;align-items:center}.top .lg b{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:448px 496px 496px 448px;grid-template-rows:repeat(3,336px);gap:5px;padding:0 6px}
+.cell{background:#0d1733;border:1px solid var(--line);border-radius:4px;position:relative;cursor:pointer;overflow:hidden;transition:border-color .15s}
+.cell:hover{border-color:var(--cy)}
+.cell.im{border-color:var(--mg)}
+.hd{height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.hd .id{color:var(--cy);font-size:13px;font-weight:700}.hd .t{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis}.hd .tag{margin-left:auto;font-size:12px;padding:1px 8px;border-radius:3px;border:1px solid var(--line);color:var(--sub)}
+.rd{position:absolute;left:0;top:34px}
+.rt{position:absolute;right:10px;top:42px;width:158px}
+.dd{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 0;margin-bottom:8px}
+.dd b{font-size:30px;font-weight:700;line-height:1.05;display:block;color:var(--cy);}.dd span{font-size:12px;color:var(--sub)}
+.im .dd b{color:var(--mg)}
+.sb{display:grid;grid-template-columns:44px 1fr 32px;gap:2px 5px;align-items:center;font-size:11px;color:var(--sub);margin-bottom:6px}
+.sb i{height:9px;border-radius:0;display:block}.sb em{font-style:normal;text-align:right;color:var(--ink)}
+.chips{display:flex;gap:5px;margin-bottom:6px}.chips span{flex:1;text-align:center;font-size:12px;padding:2px 0;border-radius:3px;border:1px solid var(--line);color:var(--sub)}.chips span b{color:var(--ink);font-size:15px;margin-left:3px}.chips .hot{border-color:var(--mg)}.chips .hot b{color:var(--mg)}
+.sk{font-size:11px;color:var(--sub);line-height:1.2;margin-bottom:5px}.sk u{display:block;height:5px;background:#17306a;border-radius:3px;margin-top:2px;text-decoration:none}.sk u i{display:block;height:5px;border-radius:3px;background:var(--cy)}
+.kpi{grid-column:2/4;grid-row:2;display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:4px;background:#0b142c;overflow:hidden}
+.kpi>div{padding:10px 12px 0;border-right:1px solid var(--line)}.kpi>div:last-child{border:0}
+.kpi h3{font-size:14px;color:var(--ink);margin-bottom:8px;font-weight:600}.kpi h3 small{color:var(--sub);font-weight:400;font-size:12px;margin-left:4px}
+.kn{position:absolute}
+</style></head><body>
+<div class="top"><h1>사고 <i>지문</i> 레이더</h1><span id="sum"></span>
+<div class="lg"><span>축: 진행도 · Scrap률 · HOLD · P1 · 선두 지연 · 양호 격차</span><span id="lg"></span></div></div>
+<div class="grid" id="g"></div>
+<script src="data.js"></script><script src="z78_common.js"></script><script src="q910_kit.js"></script>
+<script>
+var D=DATA,Q=Q910,P={ink:'#e6f1ff',sub:'#8fa6cf',acc:'#22e5ff',bad:'#ff2bd6',base:'#2b4580',
+  s:{scrap:'#ff4d4f',fabin:'#4d8dff',fabout:'#ffc233',eds:'#b17cff',pkg:'#ff7ac6',ship:'#3ddc84'}};
+var KO={prog:'',scrap:'Scrap 집중형',hold:'HOLD 정체형',p1:'긴급 P1형',lead:'선두 지연형',gap:'양호 격차형'};
+document.getElementById('lg').innerHTML=Q.KEYS.map(function(k){return '<span><b style="background:'+P.s[k]+'"></b>'+Q.LBL[k]+'</span>'}).join(' ');
+var T=D.agg.target;document.getElementById('sum').textContent=D.todayFull+' · 사고 '+D.agg.count+'건 · 대상 '+T.toLocaleString()+' wf · Scrap '+D.agg.scrap+' · 임박 '+Q.nImminent();
+var tmax=Math.max.apply(null,D.incidents.map(function(i){return i.target})),tmin=Math.min.apply(null,D.incidents.map(function(i){return i.target}));
+function typeOf(inc){var m=Q.metrics(inc),b=null;m.axes.forEach(function(a){if(a.k!=='prog'&&(!b||a.v>b.v))b=a});return b&&b.v>0.2?KO[b.k]:'균형형'}
+function pt(cx,cy,R,i){var a=(-90+60*i)*Math.PI/180;return [cx+R*Math.cos(a),cy+R*Math.sin(a)]}
+function radar(inc,cx,cy,R,big){
+  var m=Q.metrics(inc),o='',i,r,p,fs=big?15:12,fv=big?18:13,lo=big?24:15;
+  [1/3,2/3,1].forEach(function(k,j){o+='<polygon points="'+[0,1,2,3,4,5].map(function(i){return pt(cx,cy,R*k,i).join(',')}).join(' ')+'" fill="'+(j==2?'rgba(34,229,255,.05)':'none')+'" stroke="#2b4a8c" stroke-width="'+(j==2?1.4:.8)+'"'+(j<2?' stroke-dasharray="3 3"':'')+'/>'});
+  o+='<polygon points="'+[0,1,2,3,4,5].map(function(i){return pt(cx,cy,R*.66,i).join(',')}).join(' ')+'" fill="none" stroke="#ff2bd6" stroke-opacity=".55" stroke-dasharray="2 4"/>';
+  for(i=0;i<6;i++){p=pt(cx,cy,R,i);o+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" stroke="#2b4a8c"/>'}
+  var pts=m.axes.map(function(a,i){return pt(cx,cy,R*Math.max(.05,a.v),i)});
+  o+='<polygon points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' ')+'" fill="rgba(34,229,255,.16)" stroke="#22e5ff" stroke-width="'+(big?2:1.5)+'" stroke-linejoin="round"/>';
+  m.axes.forEach(function(a,i){var q=pts[i],hot=a.v>=.66,l=pt(cx,cy,R+lo,i),anc=Math.abs(l[0]-cx)<4?'middle':l[0]<cx?'end':'start';
+    o+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="'+(hot?(big?7:5):(big?4.5:3))+'" fill="'+(hot?'#ff2bd6':'#22e5ff')+'"'+'/>';
+    var dy=i===0?-fv-1:i===3?fs+fv-2:0;
+    o+='<text x="'+l[0].toFixed(1)+'" y="'+(l[1]+dy-2).toFixed(1)+'" text-anchor="'+anc+'" font-size="'+fs+'" fill="#8fa6cf">'+a.name+'</text>'+
+       '<text x="'+l[0].toFixed(1)+'" y="'+(l[1]+dy+fv-1).toFixed(1)+'" text-anchor="'+anc+'" font-size="'+fv+'" font-weight="700" fill="'+(hot?'#ff2bd6':'#e6f1ff')+'">'+a.raw+'</text>'});
+  return o;
+}
+function cell(inc,pos){
+  var m=Q.metrics(inc),sk=Q.skew(inc),R=44+38*Math.sqrt((inc.target-tmin)/(tmax-tmin)),im=Q.imminent(inc),mx=Math.max.apply(null,Q.KEYS.map(function(k){return inc.states[k]}));
+  var d=document.createElement('div');d.className='cell'+(im?' im':'');d.style.gridColumn=pos[0];d.style.gridRow=pos[1];d.dataset.id=inc.id;
+  var lw=pos[0]==='2'||pos[0]==='3'?496:448;
+  d.innerHTML='<div class="hd"><span class="id">'+inc.id+'</span><span class="t">'+Q.esc(inc.title)+'</span><span class="tag">'+typeOf(inc)+'</span></div>'+
+   '<svg class="rd" width="'+(lw-176)+'" height="300" viewBox="0 0 '+(lw-176)+' 300">'+radar(inc,(lw-176)/2+8,142,R,false)+
+   '<text x="10" y="294" font-size="12" fill="#8fa6cf">'+inc.sev+' · '+inc.product+' · '+inc.cause+'</text></svg>'+
+   '<div class="rt"><div class="dd"><b>'+(inc.lead?Q.dday(inc.leadEta):'이탈')+'</b><span>'+(inc.lead?'선두 '+inc.lead.lotid:'선두 없음')+' · FAB Out '+inc.fabOut+'</span></div>'+
+   '<div class="sb">'+Q.KEYS.map(function(k){return '<span>'+Q.LBL[k]+'</span><i style="width:'+Math.max(inc.states[k]?3:0,inc.states[k]/mx*100)+'%;background:'+P.s[k]+'"></i><em>'+inc.states[k]+'</em>'}).join('')+'</div>'+
+   '<div class="chips"><span class="'+(m.hold?'hot':'')+'">HOLD<b>'+m.hold+'</b></span><span class="'+(m.p1?'hot':'')+'">P1<b>'+m.p1+'</b></span></div>'+
+   '<div class="sk">제품 '+sk.product+' 쏠림 '+Math.round(sk.pShare*100)+'%<u><i style="width:'+sk.pShare*100+'%"></i></u></div>'+
+   '<div class="sk">원인 '+sk.cause+' '+Math.round(sk.cShare*100)+'%<u><i style="width:'+sk.cShare*100+'%"></i></u></div></div>';
+  d.onclick=function(){openM(inc)};document.getElementById('g').appendChild(d);
+}
+var ORDER=[['1','1'],['2','1'],['3','1'],['4','1'],['4','2'],['4','3'],['3','3'],['2','3'],['1','3'],['1','2']];
+D.incidents.forEach(function(inc,i){cell(inc,ORDER[i])});
+var k=document.createElement('div');k.className='kpi';
+k.innerHTML='<div><h3>원인별 wafer<small>빨강=Scrap</small></h3>'+Q.kpiCause(226,262,P)+'</div><div><h3>제품 TOP 4<small>상태 구성</small></h3>'+Q.kpiProduct(226,262,P)+'</div>'+
+ '<div><h3>양호 대 사고 비율</h3>'+Q.kpiRatio(226,262,P)+'</div><div><h3>단계 분포 · FAB Out 일정</h3>'+Q.kpiStage(226,262,P)+'</div>';
+document.getElementById('g').appendChild(k);
+function openM(inc){
+  Z78.modal(inc,{graphic:function(){
+    var m=Q.metrics(inc),W=880,H=452,o='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" font-family="Segoe UI,Malgun Gothic,sans-serif">'+radar(inc,200,222,128,true);
+    var x=420,y=22;o+='<text x="'+x+'" y="'+y+'" font-size="14" fill="#22e5ff">6축 정규화 (0~1) · 점선=경보 0.66</text>';
+    m.axes.forEach(function(a,i){var yy=48+i*40,hot=a.v>=.66;o+='<text x="'+x+'" y="'+(yy+16)+'" font-size="14" fill="#8fa6cf">'+a.name+'</text><rect x="'+(x+80)+'" y="'+yy+'" width="300" height="20" rx="3" fill="#17306a"/><rect x="'+(x+80)+'" y="'+yy+'" width="'+(300*a.v).toFixed(1)+'" height="20" rx="3" fill="'+(hot?'#ff2bd6':'#22e5ff')+'"/><text x="'+(x+392)+'" y="'+(yy+16)+'" font-size="15" font-weight="700" fill="'+(hot?'#ff2bd6':'#e6f1ff')+'">'+a.raw+'</text>'});
+    o+='<line x1="'+(x+80+300*.66)+'" x2="'+(x+80+300*.66)+'" y1="44" y2="290" stroke="#ff2bd6" stroke-dasharray="2 4"/>';
+    // 단계 구성 막대
+    o+='<text x="'+x+'" y="340" font-size="15" fill="#22e5ff">단계별 wafer (총 '+inc.target+')</text>';
+    var cx=x;Q.KEYS.forEach(function(k2){var w=inc.states[k2]/inc.target*450;if(w>0){o+='<rect x="'+cx.toFixed(1)+'" y="352" width="'+w.toFixed(1)+'" height="30" fill="'+P.s[k2]+'"/>';if(w>40)o+='<text x="'+(cx+w/2).toFixed(1)+'" y="373" font-size="15" font-weight="700" text-anchor="middle" fill="#081230">'+inc.states[k2]+'</text>';cx+=w}});
+    cx=x;Q.KEYS.forEach(function(k2){o+='<rect x="'+cx+'" y="400" width="10" height="10" fill="'+P.s[k2]+'"/><text x="'+(cx+13)+'" y="410" font-size="12" fill="#8fa6cf">'+Q.LBL[k2]+' '+inc.states[k2]+'</text>';cx+=75});
+    return o+'</svg>'}});
+}
+</script></body></html>

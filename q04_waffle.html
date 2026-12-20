@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>q04 와플 — 품질 사고 현황</title>
+<style>
+:root{--ink:#1f2230;--sub:#757885;--bg:#f5f4f1;--card:#fff;--m-bg:#fff;--m-ink:#1f2230;--m-line:#e2e0da;--m-acc:#4b4a6a;--m-sub:#7b7a90;--m-font:'Malgun Gothic','Noto Sans KR',sans-serif;--m-head:'Malgun Gothic','Noto Sans KR',sans-serif;--m-hold:#d6415a;--m-leadbg:#fff0b8;--m-radius:10px;--m-back:rgba(30,30,40,.4);--m-gfx:#fff}
+*{box-sizing:border-box}html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg);font-family:'Malgun Gothic','Noto Sans KR',sans-serif;color:var(--ink)}
+.hd{font-family:'Malgun Gothic','Noto Sans KR',sans-serif}
+#top{height:56px;display:flex;align-items:center;gap:24px;padding:0 24px}
+#top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}#top .sub{font-size:13px;color:var(--sub)}
+.pill{display:flex;align-items:baseline;gap:5px;font-size:12px;color:var(--sub)}.pill b{font-size:22px;color:var(--ink);font-weight:800}.pill.r b{color:#c9485b}.pill.y b{color:#b9770e}
+.leg{margin-left:auto;display:flex;gap:14px;font-size:13px;font-weight:600;color:#3b3f4f}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px;border:1px solid}
+#wall{position:relative;height:806px;margin:0 12px}
+.blk{position:absolute;background:var(--card);border-radius:8px;border:1px solid #dcdad3;cursor:pointer;padding:12px 16px;display:flex;flex-direction:column}
+.blk:hover{border-color:#1f2230}
+.bh{display:flex;align-items:flex-start;gap:8px}.bh .t{flex:1;min-width:0}.bh .id{font-size:12px;color:var(--sub);font-weight:600}.bh h3{margin:2px 0 0;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd{flex:0 0 auto;text-align:center;border-radius:4px;padding:3px 10px;border:1.5px solid #1f2230;color:#1f2230;min-width:72px}.dd b{display:block;font-size:23px;line-height:1.1;font-weight:800}.dd span{font-size:10px;font-weight:600;color:var(--sub)}
+.dd.soon{background:#c9485b;border-color:#c9485b;color:#fff}.dd.soon span{color:#fff}
+.chips{display:flex;gap:12px;margin:6px 0 4px;font-size:12px;font-weight:600;color:#3b3f4f}.chips .hold{color:#1f2230;font-weight:800}.chips .p1{color:#c9485b;font-weight:800}
+.wf{flex:1;min-height:0;position:relative}.wf svg{display:block;width:100%;height:100%}
+.ft{margin-top:8px;font-size:11.5px;color:var(--sub);font-weight:600}.ft .bar{display:flex;height:3px;overflow:hidden;background:#e5e3dd;margin-bottom:4px}.ft .bar i{display:block;background:#1f2230}
+.ft .st{display:flex;gap:2px;height:14px;margin-bottom:6px}.ft .st i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:700;border-radius:2px;min-width:4px;border:1px solid}
+.ft .row{display:flex;justify-content:space-between}
+#kp{position:absolute;left:12px;right:12px;bottom:10px;height:194px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kc{background:#fff;border-radius:8px;border:1px solid #dcdad3;padding:10px 16px;position:relative;overflow:hidden}
+.kc h4{margin:0 0 6px;font-size:15px;font-weight:800}.kc h4 small{font-size:11px;font-weight:500;color:var(--sub);font-family:'Malgun Gothic','Noto Sans KR',sans-serif;margin-left:6px}
+.kc svg{display:block}
+</style></head><body>
+<div id="top"><h1 class="hd">품질 사고 현황</h1><span class="sub">한 칸 = lot 1개 (25 wafer 만땅 기준, 채움 높이 = wafer) · 클릭 = 상세</span>
+<span class="pill"><b id="n1"></b>건</span><span class="pill"><b id="n2"></b>wafer</span><span class="pill r"><b id="n3"></b>Scrap</span><span class="pill"><b id="n4"></b>HOLD lot</span><span class="pill"><b id="n5"></b>P1 lot</span><span class="pill y"><b id="n6"></b>임박 ≤3일</span>
+<div class="leg" id="leg"></div></div>
+<div id="wall"></div>
+<div id="kp"></div>
+<script src="data.js"></script><script src="wave.js"></script><script src="z78_common.js"></script><script src="q34_kit.js"></script>
+<script>
+(function(){
+var Q=Q34,P=Q.PASTEL,I=Q.INK,E=Q.el,K=Q.kpi(),N=Z78.kpi().nums;
+['count','target','scrap','hold','p1','soon'].forEach(function(k,i){document.getElementById('n'+(i+1)).textContent=N[k].toLocaleString();});
+document.getElementById('leg').innerHTML=Q.KEYS.map(function(k){return '<span><i style="background:'+P[k]+';border-color:'+I[k]+'"></i>'+Q.LABEL[k]+'</span>';}).join('');
+function defs(svg,id){var d=E('defs',{},svg);Q.KEYS.forEach(function(k){});var p=E('pattern',{id:id,width:7,height:7,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},d);E('rect',{width:7,height:7,fill:P.scrap},p);E('rect',{width:2.4,height:7,fill:I.scrap,'fill-opacity':.55},p);}
+var ORDER=['fabin','fabout','eds','pkg','ship','scrap'];
+function ordered(inc){var out=[];ORDER.forEach(function(k){inc.lots.filter(function(l){return l.stage===k}).sort(function(a,b){return b.prog-a.prog}).forEach(function(l){out.push(l);});});return out;}
+function fillOf(k,pid){return k==='scrap'?'url(#'+pid+')':P[k];}
+
+/* 한 칸 그리기 (x,y,s) */
+function cell(svg,l,inc,x,y,s,pid,detail){
+  var lead=inc.lead&&l.lotid===inc.lead.lotid,k=l.stage,g=E('g',{},svg),r=Math.max(2,s*.06),fh=s*l.wf/25;
+  E('rect',{x:x,y:y,width:s,height:s,rx:r,fill:'#eeece7'},g);
+  var cp='c'+Math.random().toString(36).slice(2,8),cl=E('clipPath',{id:cp},g);E('rect',{x:x,y:y,width:s,height:s,rx:r},cl);
+  var f=E('g',{'clip-path':'url(#'+cp+')'},g);E('rect',{x:x,y:y+s-fh,width:s,height:fh,fill:fillOf(k,pid)},f);
+  E('line',{x1:x,x2:x+s,y1:y+s-fh,y2:y+s-fh,stroke:I[k],'stroke-width':1,'stroke-opacity':.6},f);
+  E('rect',{x:x+1,y:y+1,width:s-2,height:s-2,rx:r,fill:'none',stroke:I[k],'stroke-width':l.status==='HOLD'?0:1,'stroke-opacity':.8},g);
+  if(l.status==='HOLD')E('rect',{x:x+1.5,y:y+1.5,width:s-3,height:s-3,rx:r,fill:'none',stroke:'#1f2230','stroke-width':1.6,'stroke-dasharray':'4 3'},g);
+  if(l.prio==='P1')E('rect',{x:x+s-Math.max(9,s*.2)-3,y:y+3,width:Math.max(9,s*.2),height:Math.max(9,s*.2),fill:'#c9485b'},g);
+  if(lead){E('rect',{x:x-2,y:y-2,width:s+4,height:s+4,rx:r+2,fill:'none',stroke:'#1f2230','stroke-width':2.2},g);
+    var fx=x+s*.14,fy=y-s*.62;E('line',{x1:fx,y1:fy,x2:fx,y2:y-2,stroke:'#1f2230','stroke-width':1.6},g);E('path',{d:'M'+fx+','+fy+' l'+s*.5+','+s*.14+' l-'+s*.5+','+s*.14+'z',fill:'#1f2230'},g);}
+  if(detail){var fs=Math.max(9,Math.min(13,s*.2));
+    E('text',{x:x+s/2,y:y+s*.32,'font-size':fs,'font-weight':700,'text-anchor':'middle',fill:I[k]},g,l.lotid.replace('ZK',''));
+    E('text',{x:x+s/2,y:y+s*.55,'font-size':fs+1,'font-weight':700,'text-anchor':'middle',fill:'#1f2230'},g,l.wf+'wf');
+    E('text',{x:x+s/2,y:y+s*.8,'font-size':fs+3,'font-weight':700,'text-anchor':'middle',fill:lead?'#c01d3a':'#1f2230'},g,(lead?'선두 ':'')+Q.eta(l));}
+  else if(lead&&s>40)E('text',{x:x+s/2,y:y+s*.64,'font-size':Math.min(19,s*.34),'font-weight':700,'text-anchor':'middle',fill:'#1f2230'},g,Q.eta(l));
+  else if(s>38)E('text',{x:x+s/2,y:y+s*.62,'font-size':Math.min(14,s*.26),'font-weight':700,'text-anchor':'middle',fill:I[k]},g,l.wf);
+}
+
+/* 메이슨리 배치: 5열, 가장 낮은 열에 큰 순서대로 */
+var wall=document.getElementById('wall'),WW=1896,WH=816,GAP=12,CW=(WW-GAP*4)/5;
+var AH=806; // 와플 벽 높이
+var cols=[0,1,2,3,4].map(function(){return {w:0,list:[]};});
+Q.inc.slice().sort(function(a,b){return b.lots.length-a.lots.length;}).forEach(function(i){var c=cols.reduce(function(a,b){return b.w<a.w?b:a;});c.list.push(i);c.w+=i.lots.length+7;});
+cols.forEach(function(c,ci){var tot=c.list.reduce(function(a,i){return a+i.lots.length+7},0),y=0,avail=AH-GAP*(c.list.length-1);
+  c.list.forEach(function(inc){var h=avail*(inc.lots.length+7)/tot;block(inc,ci*(CW+GAP),y,CW,h);y+=h+GAP;});});
+
+function block(inc,x,y,w,h){
+  var d=document.createElement('div');d.className='blk';d.dataset.id=inc.id;d.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';
+  var soon=inc.leadEta!==null&&inc.leadEta<=3,hd=Z78.hold(inc),p1=Z78.p1(inc),sh=Q.share(inc);
+  d.innerHTML='<div class="bh"><div class="t"><div class="id">'+inc.id+' · '+inc.sev+' · '+inc.line+'</div><h3 class="hd">'+Z78.esc(inc.title)+'</h3></div>'+
+    '<div class="dd hd'+(soon?' soon':'')+'"><b>'+(inc.lead?Z78.dday(inc):'이탈')+'</b><span>'+(inc.lead?'선두 FAB Out':'선두 없음')+'</span></div></div>'+
+    '<div class="chips"><span>'+inc.product+' '+Math.round(Q.prodShare(inc)*100)+'%</span><span>'+inc.cause+' '+Math.round(Q.causeShare(inc)*100)+'%</span>'+(hd?'<span class="hold">HOLD '+hd+'</span>':'')+(p1?'<span class="p1">P1 '+p1+'</span>':'')+'</div>'+
+    '<div class="wf"></div>'+
+    '<div class="ft"><div class="st">'+Q.KEYS.filter(function(k){return inc.states[k]}).map(function(k){return '<i style="flex:'+inc.states[k]+';background:'+P[k]+';border-color:'+I[k]+';color:'+I[k]+'">'+(inc.states[k]/inc.target>.1?inc.states[k]:'')+'</i>';}).join('')+'</div>'+
+    '<div class="bar"><i style="width:'+sh*100+'%"></i></div><div class="row"><span>사고 '+inc.target+' wf</span><span>양호 '+inc.goodWafers+' wf</span></div></div>';
+  wall.appendChild(d);
+  var box=d.querySelector('.wf'),aw=box.clientWidth,ah=box.clientHeight,n=inc.lots.length,g=5,s=10;
+  for(var t=100;t>=14;t--){var cn=Math.floor((aw+g)/(t+g)),rows=Math.ceil(n/cn);if(cn>0&&rows*(t+g)-g<=ah-t*.5){s=t;break;}}
+  var cn=Math.max(1,Math.floor((aw+g)/(s+g))),rows=Math.ceil(n/cn),pid='h'+inc.id.slice(2);
+  var svg=E('svg',{viewBox:'0 0 '+aw+' '+ah,preserveAspectRatio:'xMinYMin meet'},box);defs(svg,pid);
+  var ox=(aw-(cn*(s+g)-g))/2,oy=(ah-(rows*(s+g)-g+s*.5))/2+s*.5;
+  ordered(inc).forEach(function(l,j){cell(svg,l,inc,ox+(j%cn)*(s+g),oy+Math.floor(j/cn)*(s+g),s,pid,false);});
+  d.addEventListener('click',function(){openM(inc);});
+}
+
+function openM(inc){Z78.modal(inc,{graphic:function(){
+  var W=876,H=540,svg=E('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H});defs(svg,'hm');
+  var groups=ORDER.map(function(k){return {k:k,l:inc.lots.filter(function(l){return l.stage===k}).sort(function(a,b){return b.prog-a.prog})};}).filter(function(g){return g.l.length;});
+  var mx=Math.max.apply(null,groups.map(function(g){return g.l.length})),rh=(H-44)/groups.length,s=Math.min(rh-10,(W-140)/mx-6,96);
+  groups.forEach(function(gr,j){var y=38+j*rh+(rh-s)/2;
+    E('rect',{x:6,y:y,width:112,height:s,rx:3,fill:P[gr.k],stroke:I[gr.k],'stroke-width':1},svg);
+    E('text',{x:62,y:y+s/2-2,'font-size':16,'font-weight':700,'text-anchor':'middle',fill:I[gr.k]},svg,Q.LABEL[gr.k]);
+    E('text',{x:62,y:y+s/2+16,'font-size':13,'font-weight':700,'text-anchor':'middle',fill:I[gr.k]},svg,inc.states[gr.k]+'wf · '+gr.l.length+'lot');
+    gr.l.forEach(function(l,c){cell(svg,l,inc,130+c*(s+6),y,s,'hm',true);});});
+  return svg;}});}
+
+/* ---------- KPI 4종 ---------- */
+var kp=document.getElementById('kp');
+function card(title,sub,inner,w,h){var c=document.createElement('div');c.className='kc';c.innerHTML='<h4 class="hd">'+title+'<small>'+sub+'</small></h4>';var s=E('svg',{width:w,height:h},null);c.appendChild(s);kp.appendChild(c);return s;}
+var CAUSEC='#9a8be0';
+function bars(svg,rows,max,col){defs(svg,'kh'+Math.random().toString(36).slice(2,5));var pid=svg.querySelector('pattern').id;rows.forEach(function(r,j){var y=j*30+2;
+  E('text',{x:0,y:y+16,'font-size':13.5,'font-weight':700,fill:'#1f2230'},svg,r.name);
+  var bw=r.target/max*250,x0=104;E('rect',{x:x0,y:y,width:bw,height:22,rx:2,fill:col},svg);
+  E('rect',{x:x0,y:y,width:Math.max(0,bw*r.scrap/r.target),height:22,rx:2,fill:'url(#'+pid+')'},svg);
+  E('text',{x:x0+bw+8,y:y+16,'font-size':13,'font-weight':700,fill:'#1f2230'},svg,r.target+' · '+r.count+'건');});}
+var max=Math.max.apply(null,K.causes.map(function(c){return c.target}));
+bars(card('원인별','wafer · 사선=Scrap',0,430,150),K.causes,max,'#9aa0b4');
+bars(card('제품 TOP 4','wafer · 사선=Scrap',0,430,150),K.prods,max,'#9aa0b4');
+// 양호 대 사고: 와플 100칸
+var s3=card('양호 대 사고','100칸 = 전체 wafer',0,430,150),tot=K.target+K.good;defs(s3,'g3');
+var nS=Math.round(K.scrap/tot*100),nI=Math.round((K.target-K.scrap)/tot*100);
+for(var q=0;q<100;q++){var r=Math.floor(q/20),c=q%20,k=q<nS?'scrap':q<nS+nI?'fabin':null;
+  E('rect',{x:c*16.5,y:r*28+2,width:14.5,height:24,rx:2,fill:k==='scrap'?'url(#g3)':k?'#3a4256':'#e1dfd9',stroke:k==='scrap'?I.scrap:k?'#3a4256':'#cfcdc6','stroke-width':1.4},s3);}
+[['사고',K.target-K.scrap,'#3a4256'],['Scrap',K.scrap,'url(#g3)'],['양호',K.good,'#e1dfd9']].forEach(function(r,j){var x=345,y=10+j*44;E('rect',{x:x-6,y:y,width:16,height:16,rx:5,fill:r[2],stroke:'#8a80b8'},s3);E('text',{x:x+16,y:y+13,'font-size':13,'font-weight':700,fill:'#1f2230'},s3,r[0]);E('text',{x:x-6,y:y+34,'font-size':16,'font-weight':700,fill:'#1f2230'},s3,r[1].toLocaleString());});
+// 단계 분포 + FAB Out 일정
+var s4=card('단계 분포 · FAB Out 일정','임박 ≤3일 = 분홍',0,430,150),sx=0,tt=K.stages.reduce(function(a,s){return a+s.wafers},0);defs(s4,'k4');
+K.stages.forEach(function(s){var w=s.wafers/tt*424;E('rect',{x:sx,y:0,width:Math.max(w-2,2),height:24,rx:2,fill:fillOf(s.key,'k4'),stroke:I[s.key],'stroke-width':1.5},s4);if(w>36)E('text',{x:sx+w/2-1,y:17,'font-size':12.5,'font-weight':700,'text-anchor':'middle',fill:I[s.key]},s4,s.wafers);sx+=w;});
+var dm=Math.max.apply(null,K.due.slice(0,15).map(function(d){return d.wafers}));
+K.due.slice(0,15).forEach(function(d,j){var bh=d.wafers/dm*60,x=j*28.5,im=j<=3;E('rect',{x:x,y:108-bh,width:23,height:Math.max(bh,2),rx:1,fill:im?'#f4a3ad':'#9aa0b4',stroke:im?I.scrap:'#7a5cd6','stroke-width':1.4},s4);
+  E('text',{x:x+11.5,y:124,'font-size':10.5,'font-weight':700,'text-anchor':'middle',fill:im?'#c9485b':'#757885'},s4,'D'+j);if(d.wafers)E('text',{x:x+11.5,y:104-bh,'font-size':10,'font-weight':700,'text-anchor':'middle',fill:'#1f2230'},s4,d.wafers);});
+E('text',{x:0,y:146,'font-size':12.5,'font-weight':700,fill:'#c9485b'},s4,'임박 '+K.soon.length+'건  '+K.soon.map(function(i){return i.id.slice(2)+' '+Z78.dday(i)}).join(' · '));
+})();
+</script></body></html>

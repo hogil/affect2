@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>q03 트리맵 — 품질 사고 현황</title>
+<style>
+:root{--m-bg:#fff;--m-ink:#111827;--m-line:#d7dce6;--m-acc:#111827;--m-sub:#5d6980;--m-font:'Malgun Gothic','Noto Sans KR',sans-serif;--m-hold:#d6455a;--m-leadbg:#fff3cf;--m-back:rgba(13,21,38,.62)}
+*{box-sizing:border-box}html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff;font-family:'Malgun Gothic','Noto Sans KR',sans-serif;color:#111827}
+#top{height:56px;display:flex;align-items:center;gap:24px;padding:0 24px;background:#fff;color:#111827;border-bottom:1px solid #d9dde5}
+#top h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}#top .sub{font-size:13px;color:#6b7280}
+.num{display:flex;align-items:baseline;gap:5px;font-size:12px;color:#6b7280}.num b{font-size:22px;color:#111827;font-weight:800}.num.r b{color:#d6455a}.num.y b{color:#c4780a}
+.leg{margin-left:auto;display:flex;gap:14px;font-size:13px;font-weight:600;color:#374151}.leg i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px}
+svg{display:block}svg text{font-family:'Malgun Gothic','Noto Sans KR',sans-serif}.inc{cursor:pointer}.inc:hover .frame{stroke:#111827;stroke-width:3}
+
+</style></head><body>
+<div id="top"><h1>품질 사고 현황</h1><span class="sub">면적 = 대상 wafer · 안쪽 = 단계(색) → lot · 클릭 = 상세</span>
+<span class="num"><b id="n1"></b>건</span><span class="num"><b id="n2"></b>wafer</span><span class="num r"><b id="n3"></b>Scrap</span><span class="num"><b id="n4"></b>HOLD lot</span><span class="num"><b id="n5"></b>P1 lot</span><span class="num y"><b id="n6"></b>임박(≤3일)</span>
+<div class="leg" id="leg"></div></div>
+<svg id="tm" width="1920" height="810"></svg>
+<svg id="kp" width="1920" height="214"></svg>
+<script src="data.js"></script><script src="wave.js"></script><script src="z78_common.js"></script><script src="q34_kit.js"></script>
+<script>
+(function(){
+var Q=Q34,C=Q.VIVID,E=Q.el,D=window.DATA,K=Q.kpi(),N=Z78.kpi().nums;
+['count','target','scrap','hold','p1','soon'].forEach(function(k,i){document.getElementById('n'+(i+1)).textContent=N[k].toLocaleString();});
+document.getElementById('leg').innerHTML=Q.KEYS.map(function(k){return '<span><i style="background:'+C[k]+(k==='scrap'?';background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.7) 0 2px,transparent 2px 5px)':'')+'"></i>'+Q.LABEL[k]+'</span>';}).join('');
+
+function defs(svg){var d=E('defs',{},svg);var p=E('pattern',{id:'hat'+(svg.id||''),width:9,height:9,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},d);E('rect',{width:9,height:9,fill:'#d6455a'},p);E('rect',{width:3,height:9,fill:'#fff','fill-opacity':.5},p);}
+function fillOf(k,svg){return k==='scrap'?'url(#hat'+(svg.id||'')+')':C[k];}
+function fit(txt,w,fs){var t=0,k=0;for(;k<txt.length;k++){t+=/[가-힣]/.test(txt[k])?fs*1.0:fs*.58;if(t>w)break;}return k<txt.length?txt.slice(0,Math.max(1,k-1))+'…':txt;}
+
+/* ---------- 메인 트리맵 ---------- */
+var tm=document.getElementById('tm');defs(tm);
+var items=Q.inc.map(function(i){return {v:i.target,i:i};});
+Q.squarify(items,0,0,1920,810).forEach(function(r){
+  var i=r.i,g=E('g',{'class':'inc','data-id':i.id},tm),pad=3,x=r.x+pad,y=r.y+pad,w=r.w-pad*2,h=r.h-pad*2;
+  E('rect',{'class':'frame',x:x,y:y,width:w,height:h,fill:'#fff',stroke:'#fff','stroke-width':0},g);
+  var HH=74,soon=i.leadEta!==null&&i.leadEta<=3;
+  E('rect',{x:x,y:y,width:w,height:HH,fill:'#fff'},g);
+  E('text',{x:x+8,y:y+18,'font-size':12,'font-weight':600,fill:'#6b7280'},g,i.id+'  ·  '+i.sev);
+  E('text',{x:x+8,y:y+41,'font-size':18,'font-weight':800,fill:'#111827'},g,fit(i.title,w-96,18));
+  var bw=72,bx=x+w-bw-4,fc=soon?'#d6455a':'#111827';
+  E('rect',{x:bx,y:y+6,width:bw,height:44,fill:soon?'#d6455a':'#fff',stroke:fc,'stroke-width':1.5},g);
+  E('text',{x:bx+bw/2,y:y+31,'font-size':24,'font-weight':800,fill:soon?'#fff':'#111827','text-anchor':'middle'},g,i.lead?Z78.dday(i):'이탈');
+  E('text',{x:bx+bw/2,y:y+44,'font-size':10,'font-weight':600,fill:soon?'#fff':'#6b7280','text-anchor':'middle'},g,i.lead?'선두 FAB Out':'선두 없음');
+  var hd=Z78.hold(i),p1=Z78.p1(i),mx=x+8,my=y+64;
+  var meta=[i.product+' '+Math.round(Q.prodShare(i)*100)+'%',i.cause+' '+Math.round(Q.causeShare(i)*100)+'%'];
+  E('text',{x:mx,y:my,'font-size':12,'font-weight':600,fill:'#374151'},g,fit(meta.join('  ·  '),w-16-(hd||p1?76:0),11.5));
+  var fx=x+w-8;
+  if(p1){E('text',{x:fx,y:my,'font-size':12,'font-weight':700,fill:'#d6455a','text-anchor':'end'},g,'P1 '+p1);fx-=40;}
+  if(hd){E('text',{x:fx,y:my,'font-size':12,'font-weight':700,fill:'#111827','text-anchor':'end'},g,'HOLD '+hd);}
+  var sh=Q.share(i);E('rect',{x:x,y:y+HH-3,width:w,height:3,fill:'#e5e7eb'},g);E('rect',{x:x,y:y+HH-3,width:w*sh,height:3,fill:'#111827'},g);
+  var st=Q.KEYS.map(function(k){return {v:i.states[k],k:k};});
+  Q.squarify(st,x,y+HH,w,h-HH).forEach(function(s){
+    var sg=E('g',{},g);E('rect',{x:s.x,y:s.y,width:s.w,height:s.h,fill:fillOf(s.k,tm),stroke:'#fff','stroke-width':2},sg);
+    var lots=i.lots.filter(function(l){return l.stage===s.k}).map(function(l){return {v:l.wf,l:l};});
+    Q.squarify(lots,s.x+1.5,s.y+1.5,s.w-3,s.h-3).forEach(function(c){
+      var l=c.l,isLead=i.lead&&l.lotid===i.lead.lotid;
+      E('rect',{x:c.x,y:c.y,width:c.w,height:c.h,fill:'none',stroke:'#fff','stroke-opacity':.7,'stroke-width':1},sg);
+      if(l.status==='HOLD'){E('path',{d:'M'+(c.x+c.w)+','+c.y+' l-'+Math.min(16,c.w)+',0 l'+Math.min(16,c.w)+','+Math.min(16,c.h)+'z',fill:'#111827'},sg);}
+      if(l.prio==='P1'&&c.w>30&&c.h>22)E('text',{x:c.x+4,y:c.y+c.h-5,'font-size':11,'font-weight':700,fill:'#fff'},sg,'P1');
+      if(isLead){E('rect',{x:c.x+2,y:c.y+2,width:c.w-4,height:c.h-4,fill:'none',stroke:'#111827','stroke-width':2.5},sg);
+        if(c.w>56&&c.h>46){E('text',{x:c.x+c.w/2,y:c.y+c.h-22,'font-size':Math.min(22,c.w/3.4),'font-weight':700,fill:'#fff','text-anchor':'middle'},sg,Q.eta(l));E('text',{x:c.x+c.w/2,y:c.y+c.h-9,'font-size':10,'font-weight':600,fill:'#fff','text-anchor':'middle'},sg,'선두 lot');}}
+    });
+    if(s.w>46&&s.h>30){var big=s.w>110&&s.h>70;
+      E('text',{x:s.x+7,y:s.y+(big?24:17),'font-size':big?19:13,'font-weight':700,fill:'#fff'},sg,Q.LABEL[s.k]);
+      E('text',{x:s.x+7,y:s.y+(big?46:31),'font-size':big?20:13,'font-weight':700,fill:'#fff'},sg,s.v+'wf');}
+  });
+  g.addEventListener('click',function(){openM(i);});
+});
+
+/* ---------- 모달 ---------- */
+function openM(inc){Z78.modal(inc,{graphic:function(){
+  var W=876,H=420,svg=E('svg',{id:'mg',width:W,height:H,viewBox:'0 0 '+W+' '+H});defs(svg);
+  E('rect',{width:W,height:H,fill:'#fff'},svg);
+  Q.squarify(Q.KEYS.map(function(k){return {v:inc.states[k],k:k};}),0,0,W,H).forEach(function(s){
+    E('rect',{x:s.x,y:s.y,width:s.w,height:s.h,fill:fillOf(s.k,svg),stroke:'#fff','stroke-width':5},svg);
+    var lots=inc.lots.filter(function(l){return l.stage===s.k}).map(function(l){return {v:l.wf,l:l};});
+    Q.squarify(lots,s.x+3,s.y+3,s.w-6,s.h-6).forEach(function(c){var l=c.l,lead=inc.lead&&l.lotid===inc.lead.lotid;
+      E('rect',{x:c.x,y:c.y,width:c.w,height:c.h,fill:'none',stroke:'#fff','stroke-width':1.6},svg);
+      if(l.status==='HOLD')E('path',{d:'M'+(c.x+c.w)+','+c.y+' l-18,0 l18,18z',fill:'#111827'},svg);
+      if(lead)E('rect',{x:c.x+2,y:c.y+2,width:c.w-4,height:c.h-4,fill:'none',stroke:'#111827','stroke-width':4},svg);
+      if(c.w>62&&c.h>40){var t=function(yy,s2,fs,wt){E('text',{x:c.x+6,y:c.y+yy,'font-size':fs,'font-weight':wt,fill:'#fff','paint-order':'stroke',stroke:'rgba(13,21,38,.6)','stroke-width':3},svg,s2);};
+        t(16,l.lotid,11.5,800);t(31,l.wf+'wf'+(l.prio==='P1'?' · P1':''),11.5,700);if(c.h>56)t(46,(lead?'▶선두 ':'')+Q.eta(l),12.5,900);}});
+    var big=s.w>130&&s.h>90;E('text',{x:s.x+10,y:s.y+s.h-12,'font-size':big?22:15,'font-weight':700,fill:'#fff'},svg,s.w>70?Q.LABEL[s.k]+' '+s.v:'');
+  });
+  return svg;}});}
+
+/* ---------- KPI 4종 ---------- */
+var kp=document.getElementById('kp');
+E('rect',{width:1920,height:214,fill:'#f6f7f9'},kp);E('line',{x1:0,x2:1920,y1:.5,y2:.5,stroke:'#d9dde5'},kp);
+function panel(n,title,sub){var x=n*480+10;var g=E('g',{transform:'translate('+x+',0)'},kp);
+  E('text',{x:8,y:26,'font-size':15,'font-weight':800,fill:'#111827'},g,title);E('text',{x:462,y:26,'text-anchor':'end','font-size':11,'font-weight':500,fill:'#6b7280'},g,sub);
+  if(n)E('line',{x1:-6,y1:12,x2:-6,y2:202,stroke:'#d9dde5'},g);return g;}
+function bars(g,rows,max){rows.forEach(function(r,j){var y=44+j*30;
+  E('text',{x:8,y:y+15,'font-size':13,'font-weight':600,fill:'#374151'},g,r.name);
+  var bw=r.target/max*195,x0=112;E('rect',{x:x0,y:y,width:bw,height:20,fill:'#3a4256'},g);
+  E('rect',{x:x0,y:y,width:bw*r.scrap/r.target,height:20,fill:'url(#hat)'},g);
+  E('text',{x:x0+bw+7,y:y+15,'font-size':13,'font-weight':700,fill:'#111827'},g,r.target+' · '+r.count+'건');});}
+defs(kp);
+var max=Math.max.apply(null,K.causes.map(function(c){return c.target}));
+bars(panel(0,'원인별','wafer · 사선=Scrap'),K.causes,max);
+bars(panel(1,'제품 TOP 4','wafer · 사선=Scrap'),K.prods,max);
+var g3=panel(2,'양호 대 사고','wafer 비율');var tot=K.target+K.good,cx=100,cy=122,R=62;
+var a0=-Math.PI/2;function arc(a,b,col){var r2=R-24;var p=function(a,r){return (cx+r*Math.cos(a))+','+(cy+r*Math.sin(a));};
+  E('path',{d:'M'+p(a,R)+' A'+R+','+R+' 0 '+((b-a)>Math.PI?1:0)+' 1 '+p(b,R)+' L'+p(b,r2)+' A'+r2+','+r2+' 0 '+((b-a)>Math.PI?1:0)+' 0 '+p(a,r2)+'z',fill:col,stroke:'#fff','stroke-width':2},g3);}
+var aS=a0+K.scrap/tot*Math.PI*2,aI=a0+K.target/tot*Math.PI*2;arc(a0,aS,'url(#hat)');arc(aS,aI,'#3a4256');arc(aI,a0+Math.PI*2-.001,'#b5bdcc');
+E('text',{x:cx,y:cy+2,'font-size':22,'font-weight':700,'text-anchor':'middle',fill:'#111827'},g3,Math.round(K.target/tot*100)+'%');E('text',{x:cx,y:cy+18,'font-size':11,'font-weight':700,'text-anchor':'middle',fill:'#5d6980'},g3,'사고');
+[['사고',K.target-K.scrap,'#3a4256'],['Scrap',K.scrap,'url(#hat)'],['양호',K.good,'#b5bdcc']].forEach(function(r,j){var y=62+j*40;E('rect',{x:200,y:y,width:20,height:20,fill:r[2]},g3);E('text',{x:228,y:y+15,'font-size':14,'font-weight':800,fill:'#111827'},g3,r[0]);E('text',{x:290,y:y+16,'font-size':17,'font-weight':700,fill:'#111827'},g3,r[1].toLocaleString()+' wf');});
+var g4=panel(3,'단계 분포 · FAB Out 일정','');var sx=8,sw=452,tt=K.stages.reduce(function(a,s){return a+s.wafers},0);
+K.stages.forEach(function(s){var w=s.wafers/tt*sw;E('rect',{x:sx,y:38,width:w,height:24,fill:fillOf(s.key,kp),stroke:'#fff','stroke-width':1.5},g4);
+  if(w>38)E('text',{x:sx+w/2,y:55,'font-size':12,'font-weight':700,fill:'#fff','text-anchor':'middle','paint-order':'stroke',stroke:'rgba(13,21,38,.5)','stroke-width':2.5},g4,s.wafers);sx+=w;});
+var dm=Math.max.apply(null,K.due.slice(0,15).map(function(d){return d.wafers}));
+K.due.slice(0,15).forEach(function(d,j){var bh=d.wafers/dm*70,x=8+j*30;E('rect',{x:x,y:150-bh,width:24,height:Math.max(bh,1),fill:j<=3?'#d6455a':'#9aa5b8'},g4);
+  E('text',{x:x+12,y:164,'font-size':11,'font-weight':800,'text-anchor':'middle',fill:j<=3?'#d6455a':'#6b7280'},g4,'D'+j);if(d.wafers)E('text',{x:x+12,y:146-bh,'font-size':10.5,'font-weight':800,'text-anchor':'middle',fill:'#111827'},g4,d.wafers);});
+E('text',{x:8,y:190,'font-size':13,'font-weight':700,fill:'#d6455a'},g4,'임박 '+K.soon.length+'건  '+K.soon.map(function(i){return i.id.slice(2)+' '+Z78.dday(i)}).join(' · '));
+})();
+</script></body></html>

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>q05 깔때기 파이프라인</title>
+<style>
+:root{--bg:#f3ead2;--paper:#fbf6e6;--ink:#14284b;--mute:#6d7690;--line:#d6c9a4;--loss:#b3202f;
+--m-bg:#fbf6e6;--m-ink:#14284b;--m-line:#cdbf98;--m-sub:#6d7690;--m-acc:#b3202f;--m-font:Batang,"Noto Serif KR",serif;--m-head:Batang,"Noto Serif KR",serif;--m-hold:#b3202f;--m-leadbg:#efe0b0;--m-back:rgba(20,40,75,.55);--m-radius:4px}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;min-height:1080px;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:"Malgun Gothic",sans-serif}
+.page{width:1920px;padding:16px 24px 24px;display:flex;flex-direction:column}
+.top{height:48px;display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--ink)}
+.top h1{margin:0;font:700 24px Georgia,Batang,serif}
+.top .sub{font-size:13px;color:var(--mute)}
+.top .lg{margin-left:auto;display:flex;gap:12px;font-size:12px;align-items:center}
+.lg i{display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px}
+.lg .rule{color:var(--mute);margin-left:8px}
+.sum{display:flex;gap:18px;font-size:13px}
+.sum b{font-size:19px}
+.hd{height:32px;display:grid;grid-template-columns:330px 940px 230px 190px 150px;padding:0 16px;align-items:end;font-size:11px;color:var(--mute);border-bottom:1px solid var(--ink)}
+.rows{flex:0 0 auto}
+.row{height:88px;display:grid;grid-template-columns:330px 940px 230px 190px 150px;padding:0 16px;align-items:center;border-bottom:1px solid var(--line);cursor:pointer;position:relative;background:transparent}
+.row:hover{background:var(--paper)}
+
+.row.imm::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:2px;background:var(--loss)}
+.c1{padding-right:12px;min-width:0}
+.c1 .id{font-size:12px;letter-spacing:.08em;color:var(--mute)}
+.c1 .id b{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--line);font-size:11px;letter-spacing:0}
+.c1 .id b.hi{border-color:var(--ink);background:var(--ink);color:#fff}
+.c1 h3{margin:2px 0 4px;font-size:17px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c1 .meta{font-size:12px;color:var(--mute);white-space:nowrap}
+.c3{padding:0 14px;font-size:12px}
+.c3 .bars{display:grid;grid-template-columns:34px 1fr 40px;gap:2px 6px;align-items:center}
+.c3 .bar{height:9px;background:rgba(20,40,75,.08)}
+.c3 .bar i{display:block;height:100%}
+.c3 .gap{margin-top:3px;display:flex;justify-content:space-between;color:var(--mute)}
+.c3 .gap b{color:var(--loss)}
+.c4{font-size:12px;padding-right:10px}
+.c4 .t{font-weight:700;margin-bottom:3px;white-space:nowrap}
+.c4 .seg{display:flex;height:10px;gap:1px}
+.c4 .seg i{display:block;height:100%}
+.c4 .tx{margin-top:2px;font-size:11px;color:var(--mute);white-space:nowrap}
+.c5{display:flex;align-items:center;gap:8px}
+.c5 .b{font-size:11px;display:flex;flex-direction:column;gap:3px}
+.c5 .b em{font-style:normal;padding:0 5px;border:1px solid var(--ink);white-space:nowrap}
+.c5 .b em.h{border-color:var(--loss);color:var(--loss);font-weight:700}
+.c5 .b em.p{background:var(--ink);color:#fff}
+.c5 .lid{font-size:10.5px;color:var(--mute)}
+.kpi{margin-top:24px;height:196px;display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.card{border-top:1px solid var(--ink);padding:8px 0 4px;position:relative}
+.card h4{margin:0 0 4px;font-size:13px;display:flex;justify-content:space-between}
+.card h4 span{font-size:11px;color:var(--mute);font-weight:400}
+svg{display:block}
+text{font-family:"Malgun Gothic",sans-serif}
+</style></head><body>
+<div class="page">
+ <div class="top"><h1>사고 파이프라인 현황</h1><span class="sub" id="date"></span><div class="sum" id="sum"></div>
+  <div class="lg" id="lg"></div></div>
+ <div class="hd"><div>사고</div><div id="hdsvg"></div><div style="padding-left:14px">양호 lot 대비</div><div>제품 · 원인 · step 쏠림</div><div>선두 FAB Out</div></div>
+ <div class="rows" id="rows"></div>
+ <div class="kpi" id="kpi"></div>
+</div>
+<script src="data.js"></script><script src="z78_common.js"></script><script src="q56_kit.js"></script>
+<script>
+(function(){
+var Q=Q56,D=DATA,C=Q.C,K=Q.K,INK='#14284b',LOSS='#b3202f';
+var TMAX=Math.max.apply(null,D.incidents.map(function(i){return i.target}));
+function geo(W,o){o=o||{};var x0=o.x0||8,fin=W*(o.fin||0.32),fc=W*(o.fc||0.128),fg=W*(o.fg||0.026),c=[{key:'fabin',x:x0,w:fin}],x=x0+fin+fg;
+ ['fabout','eds','pkg','ship'].forEach(function(k){c.push({key:k,x:x,w:fc});x+=fc+fg});return c}
+function f1(n){return Math.round(n*10)/10}
+function funnel(inc,o){
+ var S=Q.stat(inc),W=o.W,H=o.H,cy=o.cy,k=o.maxH/TMAX,cols=geo(W),big=o.big,st=inc.states,out=[];
+ out.push('<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">');
+ var hh=cols.map(function(c){return S.reached[c.key]*k});
+ // connectors
+ for(var i=0;i<cols.length-1;i++){var a=cols[i],b=cols[i+1],ha=hh[i],hb=hh[i+1];
+  out.push('<polygon points="'+f1(a.x+a.w)+','+f1(cy-ha/2)+' '+f1(b.x)+','+f1(cy-hb/2)+' '+f1(b.x)+','+f1(cy+hb/2)+' '+f1(a.x+a.w)+','+f1(cy+ha/2)+'" fill="'+INK+'" opacity=".08"/>')}
+ cols.forEach(function(c,i){var h=hh[i],top=cy-h/2,bot=cy+h/2,col=C[c.key];
+  if(h<0.6){out.push('<line x1="'+c.x+'" x2="'+(c.x+c.w)+'" y1="'+cy+'" y2="'+cy+'" stroke="'+col+'" stroke-dasharray="3 3" opacity=".7"/>')}
+  else out.push('<rect x="'+f1(c.x)+'" y="'+f1(top)+'" width="'+f1(c.w)+'" height="'+f1(h)+'" fill="'+col+'" opacity=".22" stroke="'+col+'" stroke-width="1"/>');
+  var sh=st[c.key]*k,y=bot;
+  if(c.key==='fabin'){var scH=st.scrap*k;if(scH>0){out.push('<rect x="'+f1(c.x)+'" y="'+f1(bot-scH)+'" width="'+f1(c.w)+'" height="'+f1(scH)+'" fill="'+C.scrap+'"/>')}y=bot-scH}
+  if(sh>0)out.push('<rect x="'+f1(c.x)+'" y="'+f1(y-sh)+'" width="'+f1(c.w)+'" height="'+f1(sh)+'" fill="'+col+'"/>');
+  // count
+  var n=st[c.key],ty=top-(big?7:4);
+  if(c.key==='fabin'){ if(sh>=(big?20:13))out.push('<text x="'+f1(c.x+c.w/2)+'" y="'+f1(y-sh/2+(big?6:4))+'" text-anchor="middle" font-size="'+(big?18:12)+'" font-weight="700" fill="#fff">'+n+'</text>');}
+  else out.push('<text x="'+f1(c.x+c.w/2)+'" y="'+f1(Math.max(ty,big?16:12))+'" text-anchor="middle" font-size="'+(big?18:12)+'" font-weight="700" fill="'+(n?col:'#9aa2b6')+'">'+n+'</text>');
+  if(big){out.push('<text x="'+f1(c.x+c.w/2)+'" y="'+(H-o.bot+16)+'" text-anchor="middle" font-size="14" font-weight="700" fill="'+col+'">'+Q.KO[c.key]+'</text>')}
+ });
+ // scrap branch
+ var fb=cols[0],bot0=cy+hh[0]/2,scH=st.scrap*k,x1=fb.x+fb.w,py=cy+o.maxH/2+(big?14:7),ph=Math.max(3,scH*0.55);
+ if(st.scrap>0){var yT=bot0-scH;
+  out.push('<path d="M'+f1(x1)+','+f1(yT)+' C'+f1(x1+20)+','+f1(yT)+' '+f1(x1+16)+','+f1(py-ph/2)+' '+f1(x1+42)+','+f1(py-ph/2)+' L'+f1(x1+42)+','+f1(py+ph/2)+' C'+f1(x1+16)+','+f1(py+ph/2)+' '+f1(x1+20)+','+f1(bot0)+' '+f1(x1)+','+f1(bot0)+' Z" fill="'+C.scrap+'" opacity=".85"/>');
+  out.push('<text x="'+f1(x1+47)+'" y="'+f1(py+4)+'" font-size="'+(big?15:11)+'" font-weight="700" fill="'+C.scrap+'">Scrap '+st.scrap+' ('+Math.round(S.scrapPct)+'%)</text>')}
+ // lots on FAB In axis
+ var fo=inc.fabOut,ty=o.tickY,r=big?5:3;
+ inc.lots.forEach(function(l){if(l.stage!=='fabin')return;var x=fb.x+l.prog/fo*fb.w,hold=l.status==='HOLD',p1=l.prio==='P1';
+  var isLead=inc.lead&&l.lotid===inc.lead.lotid;
+  out.push('<circle cx="'+f1(x)+'" cy="'+ty+'" r="'+r+'" fill="'+(hold?'#fff':p1?INK:'#c4c9d6')+'" stroke="'+(hold?'#7d0f1c':INK)+'" stroke-width="'+(hold?2:.8)+'"/>');
+  if(isLead){}});
+ if(inc.lead){var lx=fb.x+inc.lead.prog/fo*fb.w,ltop=cy-hh[0]/2;
+  out.push('<line x1="'+f1(lx)+'" x2="'+f1(lx)+'" y1="'+(ty+r)+'" y2="'+f1(cy+hh[0]/2)+'" stroke="'+INK+'" stroke-width="'+(big?2:1.5)+'"/>');
+  out.push('<polygon points="'+f1(lx-(big?7:5))+','+(ty-r-(big?9:6))+' '+f1(lx+(big?7:5))+','+(ty-r-(big?9:6))+' '+f1(lx)+','+(ty-r-1)+'" fill="'+INK+'"/>');
+  if(big)out.push('<text x="'+f1(lx+10)+'" y="'+(ty-r-1)+'" font-size="13" font-weight="700" fill="'+INK+'">선두 '+inc.lead.lotid+' · '+Q.dday(inc)+'</text>')}
+ if(big){var ax=H-o.bot-2;
+    out.push('<text x="'+fb.x+'" y="'+(H-4)+'" font-size="12" fill="'+'#6d7690'+'">0</text><text x="'+f1(fb.x+fb.w)+'" y="'+(H-4)+'" text-anchor="end" font-size="12" fill="#6d7690">FAB Out '+fo+'</text><text x="'+f1(fb.x+fb.w/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="12" fill="#6d7690">FAB In 진행도 ▶</text>')}
+ out.push('</svg>');return out.join('')}
+function ring(inc,R){var e=inc.leadEta,s=R*2+8,c=s/2,circ=2*Math.PI*R,imm=Q.imm(inc),col=imm?LOSS:INK;
+ var frac=e===null?0:Math.max(0.04,Math.min(1,e/20));
+ return '<svg width="'+s+'" height="'+s+'"><circle cx="'+c+'" cy="'+c+'" r="'+R+'" fill="'+(imm?'rgba(179,32,47,.12)':'none')+'" stroke="rgba(20,40,75,.15)" stroke-width="6"/>'+
+ '<circle cx="'+c+'" cy="'+c+'" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="6" stroke-dasharray="'+f1(circ*frac)+' '+f1(circ)+'" transform="rotate(-90 '+c+' '+c+')" stroke-linecap="butt"/>'+
+ '<text x="'+c+'" y="'+(c+5)+'" text-anchor="middle" font-size="'+(e===null?11:15)+'" font-weight="700" fill="'+col+'">'+Q.dday(inc)+'</text></svg>'}
+var STEPC=['#14284b','#4a5f8a','#8d9bb8','#c9d0df'];
+function row(inc,idx){var S=Q.stat(inc),vals=S.steps,imm=Q.imm(inc);
+ var mx=Math.max(inc.target,inc.goodWafers);
+ var g=(S.gap>=0?'+':'−')+Math.abs(S.gap).toFixed(1)+'p';
+ var el=document.createElement('div');el.className='row'+(imm?' imm':'');el.dataset.id=inc.id;
+ el.innerHTML='<div class="c1"><div class="id">'+inc.id+'<b class="'+(inc.sev==='긴급'?'hi':'')+'">'+inc.sev+'</b></div><h3>'+Q.esc(inc.title)+'</h3><div class="meta">'+inc.line+' '+inc.gen+' · '+inc.steps.join(' → ')+'</div></div>'+
+ '<div>'+funnel(inc,{W:940,H:88,cy:48,maxH:44,tickY:14})+'</div>'+
+ '<div class="c3"><div class="bars"><span>사고</span><div class="bar"><i style="width:'+inc.target/mx*100+'%;background:'+INK+'"></i></div><span>'+inc.target+'</span><span>양호</span><div class="bar"><i style="width:'+inc.goodWafers/mx*100+'%;background:#9aa2b6"></i></div><span>'+inc.goodWafers+'</span></div>'+
+ '<div class="gap"><span>중앙 진행도 <b>'+g+'</b></span><span>Scrap <b>'+S.scrapPct.toFixed(0)+'%</b></span></div></div>'+
+ '<div class="c4"><div class="t">'+inc.product+' · '+inc.cause+'</div><div class="seg">'+vals.slice(0,4).map(function(v,i){return '<i style="flex:'+v.wf+';background:'+STEPC[i]+'"></i>'}).join('')+'</div><div class="tx">'+vals.slice(0,2).map(function(v){return v.name+' '+Math.round(v.share)+'%'}).join(' · ')+'</div></div>'+
+ '<div class="c5">'+ring(inc,22)+'<div class="b"><span class="lid">'+(inc.lead?inc.lead.lotid:'선두 없음')+'</span>'+(S.hold?'<em class="h">HOLD '+S.hold+'</em>':'')+(S.p1?'<em class="p">P1 '+S.p1+'</em>':'')+'</div></div>';
+ el.onclick=function(){Q.open(inc,bigG)};return el}
+function bigG(inc){var S=Q.stat(inc),W=880,out=funnel(inc,{W:W,H:250,cy:112,maxH:140,tickY:28,big:true,bot:40});
+ // lot strip: 0..100
+ var sy=28,L=40,R=840,svg='<svg width="'+W+'" height="100"><text x="10" y="14" font-size="12" font-weight="700" fill="'+INK+'">전체 진행도 0–100 · 사고 lot(색=단계) vs 양호 lot(회색)</text>'+
+ '<line x1="'+L+'" x2="'+R+'" y1="62" y2="62" stroke="'+INK+'"/>';
+ for(var t=0;t<=100;t+=20)svg+='<text x="'+(L+t/100*(R-L))+'" y="92" text-anchor="middle" font-size="11" fill="#6d7690">'+t+'</text><line x1="'+(L+t/100*(R-L))+'" x2="'+(L+t/100*(R-L))+'" y1="62" y2="66" stroke="'+INK+'"/>';
+ var fx=L+inc.fabOut/100*(R-L);svg+='<line x1="'+fx+'" x2="'+fx+'" y1="24" y2="74" stroke="'+C.fabout+'" stroke-dasharray="3 3"/><text x="'+(fx+4)+'" y="36" font-size="11" fill="'+C.fabout+'">FAB Out</text>';
+ inc.goodLots.forEach(function(l){svg+='<path d="M'+(L+l.prog/100*(R-L))+',72 l-4,8 l8,0 z" fill="#9aa2b6"/>'});
+ var by={};inc.lots.slice().sort(function(a,b){return a.prog-b.prog}).forEach(function(l){var x=L+l.prog/100*(R-L),k=Math.round(x/9);by[k]=(by[k]||0)+1;
+  svg+='<circle cx="'+x+'" cy="'+(56-(by[k]-1)*9)+'" r="'+(3+l.wf/25*3)+'" fill="'+C[l.stage]+'" stroke="'+(l.status==='HOLD'?'#7d0f1c':'#fff')+'" stroke-width="'+(l.status==='HOLD'?2:.8)+'"/>'});
+ svg+='</svg>';return '<div style="padding:6px 0">'+out+'<div style="height:12px"></div>'+svg+'</div>'}
+var rows=document.getElementById('rows');D.incidents.forEach(function(i,n){rows.appendChild(row(i,n))});
+// header axis (same geometry)
+(function(){var cols=geo(940),s='<svg width="940" height="22">';cols.forEach(function(c){s+='<text x="'+(c.x+c.w/2)+'" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="'+C[c.key]+'">'+Q.KO[c.key]+(c.key==='fabin'?'  (진행도 0 ▸ FAB Out)':'')+'</text>'});
+ s+='</svg>';document.getElementById('hdsvg').innerHTML=s})();
+document.getElementById('date').textContent=D.todayFull+' 기준 · 막대 두께 = 도달 wafer(옅은 면) / 현재 위치(짙은 면)';
+var A=D.agg,imm=D.incidents.filter(Q.imm).length;
+document.getElementById('sum').innerHTML='<span>사고 <b>'+A.count+'</b></span><span>대상 <b>'+A.target+'</b>wf</span><span>Scrap <b style="color:'+LOSS+'">'+A.scrap+'</b></span><span>임박 <b style="color:'+LOSS+'">'+imm+'</b></span><span>HOLD <b>'+A.holdLots+'</b> · P1 <b>'+A.p1Lots+'</b></span>';
+document.getElementById('lg').innerHTML=K.map(function(k){return '<span><i style="background:'+C[k]+'"></i>'+Q.KO[k]+'</span>'}).join('')+'<span class="rule">○ HOLD(적색 테두리) ● P1 ▼ 선두</span>';
+// ---- KPI
+var KP=Q.kpi(),cards=[];
+function bars(){var w=420,m=Math.max.apply(null,KP.cause.map(function(c){return c.target})),s='<svg width="'+w+'" height="148">';
+ KP.cause.forEach(function(c,i){var y=4+i*29,bw=c.target/m*190;
+  s+='<text x="0" y="'+(y+15)+'" font-size="12">'+c.name+'</text><rect x="92" y="'+y+'" width="'+bw+'" height="20" fill="'+INK+'" opacity=".2"/><rect x="92" y="'+y+'" width="'+(c.scrap/m*190)+'" height="20" fill="'+C.scrap+'"/><text x="'+(98+bw)+'" y="'+(y+15)+'" font-size="12" font-weight="700">'+c.target+'</text><text x="'+(132+bw)+'" y="'+(y+15)+'" font-size="11" fill="#6d7690">Scrap '+c.scrap+' · '+c.count+'건</text>'});
+ return s+'</svg>'}
+function prod(){var p=KP.product,m=p[0].target,s='<svg width="420" height="148">';
+ p.forEach(function(c,i){var x=(420-p.length*104)/2+20+i*104,h=c.target/m*86,y=112-h;
+  s+='<rect x="'+x+'" y="'+y+'" width="64" height="'+h+'" fill="'+INK+'" opacity=".22"/><rect x="'+x+'" y="'+(112-c.scrap/m*86)+'" width="64" height="'+(c.scrap/m*86)+'" fill="'+C.scrap+'"/><text x="'+(x+32)+'" y="'+(y-4)+'" text-anchor="middle" font-size="13" font-weight="700">'+c.target+'</text><text x="'+(x+32)+'" y="128" text-anchor="middle" font-size="12">'+c.name+'</text><text x="'+(x+32)+'" y="142" text-anchor="middle" font-size="10" fill="#6d7690">Scrap '+c.scrap+'</text>'});
+ return s+'</svg>'}
+function ratio(){var g=KP.good,t=KP.target,tot=g+t,R=48,c=2*Math.PI*R,s='<svg width="420" height="148"><g transform="translate(76,74)"><circle r="'+R+'" fill="none" stroke="#9aa2b6" stroke-width="22"/><circle r="'+R+'" fill="none" stroke="'+INK+'" stroke-width="22" stroke-dasharray="'+(c*t/tot)+' '+c+'" transform="rotate(-90)"/>'+
+ '<text y="2" text-anchor="middle" font-size="20" font-weight="700">'+(t/tot*100).toFixed(0)+'%</text><text y="18" text-anchor="middle" font-size="10" fill="#6d7690">사고 비율</text></g>'+
+ '<g font-size="13"><rect x="156" y="34" width="14" height="14" fill="'+INK+'"/><text x="178" y="46">사고 대상 <tspan font-weight="700">'+t+'</tspan> wf</text><rect x="156" y="62" width="14" height="14" fill="#9aa2b6"/><text x="178" y="74">양호 lot <tspan font-weight="700">'+g+'</tspan> wf</text><rect x="156" y="90" width="14" height="14" fill="'+C.scrap+'"/><text x="178" y="102">Scrap 확정 <tspan font-weight="700">'+KP.nums.scrap+'</tspan> wf</text></g><text x="156" y="128" font-size="12" fill="#6d7690">양호 : 사고 = '+(g/t).toFixed(2)+' : 1</text></svg>';return s}
+function stage(){var w=396,tot=KP.stage.reduce(function(a,b){return a+b.wafers},0),x=0,s='<svg width="420" height="148">';
+ KP.stage.forEach(function(d){var bw=d.wafers/tot*w;s+='<rect x="'+x+'" y="4" width="'+bw+'" height="22" fill="'+C[d.key]+'"/>'+(bw>26?'<text x="'+(x+bw/2)+'" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">'+d.wafers+'</text>':'');x+=bw});
+ var m=Math.max.apply(null,KP.due.map(function(d){return d.wafers}))||1;s+='<text x="0" y="46" font-size="11" fill="#6d7690">선두~전체 FAB Out 도래 예정 wafer (D-day별)</text>';
+ KP.due.forEach(function(d,i){var bx=i*18.8,h=d.wafers/m*58,imm=d.day<=3;s+='<rect x="'+bx+'" y="'+(112-h)+'" width="15" height="'+Math.max(h,1)+'" fill="'+(imm?LOSS:C.fabout)+'" opacity="'+(imm?1:.7)+'"/>'+(i%3===0||imm?'<text x="'+(bx+7)+'" y="126" text-anchor="middle" font-size="9.5" fill="'+(imm?LOSS:'#6d7690')+'">'+d.day+'</text>':'')});
+ s+='<rect x="0" y="132" width="76" height="13" fill="none" stroke="'+LOSS+'"/><text x="82" y="143" font-size="11" fill="'+LOSS+'">임박 ≤D-3 · '+KP.nums.soon+'건</text></svg>';return s}
+var defs=[['원인별 사고 wafer','Scrap 적색 포함',bars],['제품 TOP 4','wafer · Scrap',prod],['양호 대 사고 비율','전체 wafer',ratio],['단계 분포 · FAB Out 일정','6단계 / D+0~20',stage]];
+document.getElementById('kpi').innerHTML=defs.map(function(d){return '<div class="card"><h4>'+d[0]+'<span>'+d[1]+'</span></h4>'+d[2]()+'</div>'}).join('');
+})();
+</script></body></html>
