@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>p09 심전도 기록지 — 품질 사고 현황</title>
+<meta name="viewport" content="width=1920">
+<style>
+:root{--paper:#fbe3e6;--g1:rgba(214,90,110,.20);--g2:rgba(200,50,75,.42);--ink:#16100f;--sub:#7a4a52;--red:#c4161f;
+--font:Consolas,'D2Coding','Malgun Gothic',monospace;
+--m-bg:#fff2f3;--m-ink:#16100f;--m-sub:#7a4a52;--m-line:rgba(170,40,60,.38);--m-acc:#b3141f;--m-font:var(--font);--m-radius:2px;--m-hold:#c4161f;--m-leadbg:rgba(232,160,16,.28);--m-back:rgba(40,10,16,.62);--m-gfx:#fff6f6}
+*{box-sizing:border-box}html,body{margin:0;width:1920px;height:1080px;overflow:hidden;font-family:var(--font);color:var(--ink)}
+body{background-color:var(--paper);
+background-image:linear-gradient(var(--g2) 1.2px,transparent 1.2px),linear-gradient(90deg,var(--g2) 1.2px,transparent 1.2px),linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px);
+background-size:50px 50px,50px 50px,10px 10px,10px 10px}
+.edge{position:absolute;top:0;bottom:0;width:16px;background-color:rgba(251,227,230,.92)}
+.edge::before{content:"";position:absolute;top:0;bottom:0;width:7px;background:repeating-linear-gradient(0deg,#3a1d22 0 1px,transparent 1px 10px)}
+.edge::after{content:"";position:absolute;top:0;bottom:0;width:14px;background:repeating-linear-gradient(0deg,#3a1d22 0 2px,transparent 2px 50px)}
+.edge.l::before,.edge.l::after{right:0}.edge.r::before,.edge.r::after{left:0}.edge.l{left:0}.edge.r{right:0}
+#hd{position:absolute;left:30px;right:30px;top:4px;height:142px;display:flex;gap:14px}
+.ttl{width:330px}.ttl h1{margin:0;font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.15}.ttl h1 i{color:var(--red);font-style:normal}
+.ttl p{margin:3px 0 6px;font-size:11px;color:var(--sub)}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 8px}.nums b{display:block;font-size:20px;line-height:1}.nums span{font-size:10px;color:var(--sub)}.nums .hot b{color:var(--red)}
+.kp{flex:1;background:rgba(255,248,248,.78);border:1.5px solid #3a1d22;position:relative}.kp svg{display:block}
+#paper{position:absolute;left:16px;right:16px;top:150px;height:900px}
+.row{position:absolute;left:0;right:0;height:90px;cursor:pointer;border-top:1.5px solid rgba(58,29,34,.55)}
+.row:hover{background:rgba(232,160,16,.14)}.row.soon{background:rgba(214,31,38,.09)}
+.row svg{position:absolute;left:0;top:0;display:block}
+#leg{position:absolute;left:30px;right:30px;bottom:3px;height:24px;display:flex;gap:18px;align-items:center;font-size:12px;color:var(--sub)}
+#leg i{display:inline-block;width:11px;height:11px;vertical-align:-1px;margin-right:4px}
+</style></head><body>
+<div class="edge l"></div><div class="edge r"></div>
+<div id="hd"></div><div id="paper"></div><div id="leg"></div>
+<script src="data.js"></script><script src="wave.js"></script><script src="z78_common.js"></script><script src="p910_kit.js"></script>
+<script>
+(function(){
+var D=DATA,Z=Z78,P=P910,ST=P.ST,f=P.f,INK='#16100f',SUB='#7a4a52',RED='#c4161f',GOOD=ST.good;
+var K=[[-12,0],[-10,.1],[-8,0],[-3,-.12],[0,1],[3,-.22],[5,0],[9,.18],[13,0]];
+function kern(dx){if(dx<=-12||dx>=13)return 0;for(var i=1;i<K.length;i++)if(dx<=K[i][0]){var a=K[i-1],c=K[i];return a[1]+(c[1]-a[1])*(dx-a[0])/(c[0]-a[0])}return 0}
+/* 기록지 한 줄: o={L,PW,b,A,top,bot,k,fs,big} */
+function strip(inc,o){
+  var d=Wave.compute(inc,{n:240}),fo=inc.fabOut,L=o.L,PW=o.PW,R=L+PW,b=o.b,A=o.A,k=o.k||1,fs=o.fs||10,s='',i;
+  var tot=d.inc.map(function(v,j){return v+d.scrap[j]}),mx=Math.max(d.max,Math.max.apply(null,tot));
+  var lots=inc.lots.filter(function(l){return P.inFab(l,fo)});
+  function amp(l){var j=Math.round(l.prog/fo*(tot.length-1));return Math.min(A*1.3,A*(l.wf/25)*(.45+.55*tot[j]/mx))}
+  function trace(ls){var pts=[],px,pf=true;for(px=L;px<=R;px+=1){var y=0;ls.forEach(function(l){var xl=L+l.prog/fo*PW,dx=(px-xl)/k;if(dx>-12&&dx<13)y+=kern(dx)*amp(l)});
+    y=Math.max(-A*.5,Math.min(A*1.35,y));var fl=Math.abs(y)<.05;pts.push((pf?'M':'L')+f(px)+' '+f(b-y));pf=fl}return pts.join('')}
+  var tA=trace(lots.filter(function(l){return l.stage!=='scrap'})),tS=trace(lots.filter(function(l){return l.stage==='scrap'}));
+  s+='<defs><filter id="bl'+o.pf+'"><feGaussianBlur stdDeviation="1.1"/></filter><linearGradient id="wg'+o.pf+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8a010" stop-opacity=".5"/><stop offset="1" stop-color="#e8a010" stop-opacity=".06"/></linearGradient></defs>';
+  s+='<path d="'+Wave.areaPath(d.xs,tot,L,R,b-A*1.05,b,mx)+'" fill="url(#wg'+o.pf+')"/>';
+  s+='<path d="'+Wave.areaPath(d.xs,d.good,L,R,b-A*1.05,b,mx)+'" fill="'+GOOD+'" opacity=".14"/>';
+  s+='<path d="'+Wave.linePath(d.xs,d.good,L,R,b-A*1.05,b,mx)+'" fill="none" stroke="'+GOOD+'" stroke-width="'+(o.big?2.4:1.7)+'" stroke-linejoin="round" stroke-dasharray="'+(o.big?'8 4':'5 3')+'"/>';
+  s+='<line x1="'+L+'" x2="'+R+'" y1="'+b+'" y2="'+b+'" stroke="'+INK+'" stroke-width=".6" opacity=".45"/>';
+  s+='<path d="'+tA+'" fill="none" stroke="'+INK+'" stroke-width="3.5" opacity=".28" filter="url(#bl'+o.pf+')"/><path d="'+tA+'" fill="none" stroke="'+INK+'" stroke-width="'+(o.big?2.2:1.6)+'" stroke-linejoin="round"/>';
+  s+='<path d="'+tS+'" fill="none" stroke="'+ST.scrap+'" stroke-width="'+(o.big?2.8:2.1)+'" stroke-linejoin="round"/>';
+  lots.forEach(function(l){var x=L+l.prog/fo*PW,y=b-amp(l),c=l.stage==='scrap'?ST.scrap:ST.fabin,r=(o.big?3:2.2)+l.wf/25*(o.big?2.2:1.5);
+    s+='<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r)+'" fill="'+c+'" stroke="'+INK+'" stroke-width=".8"/>';
+    if(l.status==='HOLD')s+='<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r+3.2)+'" fill="none" stroke="'+INK+'" stroke-width="1.5"/>';
+    if(l.prio==='P1')s+='<path d="M'+f(x-3.5)+' '+f(y-r-3)+'L'+f(x+3.5)+' '+f(y-r-3)+'L'+f(x)+' '+f(y-r-9)+'Z" fill="'+RED+'"/>'});
+  if(inc.lead&&inc.lead.prog<fo){var lx=L+inc.lead.prog/fo*PW,ly=b-amp(inc.lead);
+    s+='<line x1="'+f(lx)+'" x2="'+f(lx)+'" y1="'+f(ly)+'" y2="'+(o.bot)+'" stroke="'+INK+'" stroke-width="1" stroke-dasharray="2 2"/>';
+    s+='<circle cx="'+f(lx)+'" cy="'+f(ly)+'" r="'+(o.big?11:8)+'" fill="none" stroke="'+RED+'" stroke-width="2"/><circle cx="'+f(lx)+'" cy="'+f(ly)+'" r="'+(o.big?5:3.6)+'" fill="'+RED+'"/>';
+    var nr=lx>R-80;s+='<text x="'+f(nr?lx-(o.big?15:11):lx+(o.big?15:11))+'" y="'+f(ly-(o.big?8:5))+'" text-anchor="'+(nr?'end':'start')+'" font-size="'+(fs+2)+'" font-weight="700" fill="'+RED+'">'+Z.dday(inc)+'</text>'}
+  s+='<line x1="'+R+'" x2="'+R+'" y1="'+o.top+'" y2="'+o.bot+'" stroke="'+INK+'" stroke-width="3"/>';
+  s+='<text x="'+(R-5)+'" y="'+(o.top+fs)+'" font-size="'+fs+'" text-anchor="end" fill="'+INK+'" font-weight="700">FAB Out '+fo.toFixed(1)+'</text>';
+  s+='<line x1="'+L+'" x2="'+R+'" y1="'+o.bot+'" y2="'+o.bot+'" stroke="'+INK+'" stroke-width=".9"/>';
+  var step=fo<=40?10:20;for(var t=0;t<=fo+1e-6;t+=step){var tx=L+t/fo*PW;s+='<line x1="'+f(tx)+'" x2="'+f(tx)+'" y1="'+o.bot+'" y2="'+(o.bot+4)+'" stroke="'+INK+'"/><text x="'+f(tx)+'" y="'+(o.bot+4+fs)+'" font-size="'+fs+'" text-anchor="'+(t===0?'start':t>=fo?'end':'middle')+'" fill="'+SUB+'">'+t+'</text>'}
+  var p=d.post,bx=L+PW*1.03,bw=PW*.14,ks=['fabout','eds','pkg','ship'],kl=['FO','EDS','PKG','출하'],bh=o.bot-o.top-12,gap=bw/4;
+  ks.forEach(function(kk,j){var h=p[kk]?Math.max(3,p[kk]/(inc.target||1)*bh*(o.bscale||4.5)):0,x=bx+gap*(j+.5);h=Math.min(h,bh);
+    s+='<line x1="'+f(x)+'" x2="'+f(x)+'" y1="'+o.bot+'" y2="'+f(o.bot-h)+'" stroke="'+ST[kk]+'" stroke-width="'+f(gap*.52)+'"/>';
+    if(p[kk])s+='<text x="'+f(x)+'" y="'+f(o.bot-h-3)+'" font-size="'+fs+'" text-anchor="middle" fill="'+INK+'">'+p[kk]+'</text>';
+    s+='<text x="'+f(x)+'" y="'+(o.bot+4+fs)+'" font-size="'+(fs-1)+'" text-anchor="middle" fill="'+SUB+'">'+kl[j]+'</text>'});
+  s+='<line x1="'+f(bx)+'" x2="'+f(bx+bw)+'" y1="'+o.bot+'" y2="'+o.bot+'" stroke="'+INK+'" stroke-width=".9"/>';
+  s+='<text x="'+f(bx)+'" y="'+(o.top+fs)+'" font-size="'+fs+'" fill="'+SUB+'">이후(wf)</text>';
+  return s;
+}
+/* ---- 10줄 두루마리 ---- */
+var paper=document.getElementById('paper'),html='';
+D.incidents.forEach(function(inc,n){
+  var soon=Z.imminent(inc),L=368,PW=1040;
+  var sv=strip(inc,{L:L,PW:PW,b:62,A:44,top:6,bot:74,fs:10,k:1,pf:inc.id.slice(2)});
+  var hl=Z.hold(inc),p1=Z.p1(inc);
+  var lab='<text x="14" y="22" font-size="17" font-weight="700" fill="'+INK+'">'+inc.id+'</text><rect x="86" y="9" width="'+(inc.sev.length*13+10)+'" height="17" fill="'+(inc.sev==='긴급'?RED:'none')+'" stroke="'+INK+'"/><text x="91" y="22" font-size="12" fill="'+(inc.sev==='긴급'?'#fff':INK)+'">'+inc.sev+'</text>'+
+   '<text x="14" y="46" font-size="15" font-weight="700" fill="'+INK+'">'+Z.esc(inc.title)+'</text>'+
+   '<text x="14" y="64" font-size="11" fill="'+SUB+'">'+inc.line+' '+inc.gen+' · '+inc.product+' · '+inc.cause+'</text>'+
+   '<text x="14" y="80" font-size="11" fill="'+SUB+'">대상 '+inc.target+'wf · Scrap '+inc.scrap+' · 위험 '+inc.risk+'</text>';
+  var rc='<text x="1640" y="22" font-size="11" fill="'+SUB+'">선두 '+(inc.lead?inc.lead.lotid:'—')+'</text>'+
+   '<text x="1640" y="56" font-size="34" font-weight="700" fill="'+(soon?RED:INK)+'">'+Z.dday(inc)+'</text>'+
+   '<text x="1640" y="76" font-size="12" fill="'+INK+'">HOLD <tspan font-weight="700" fill="'+(hl?RED:INK)+'">'+hl+'</tspan>  P1 <tspan font-weight="700">'+p1+'</tspan>'+(soon?'  <tspan fill="'+RED+'" font-weight="700">임박</tspan>':'')+'</text>';
+  html+='<div class="row'+(soon?' soon':'')+'" data-i="'+n+'" style="top:'+(n*90)+'px"><svg width="1888" height="90" viewBox="0 0 1888 90">'+lab+sv+rc+'</svg></div>';
+});
+paper.innerHTML=html;
+paper.querySelectorAll('.row').forEach(function(r){r.onclick=function(){var inc=D.incidents[+r.dataset.i];
+  Z.modal(inc,{graphic:function(){return '<svg width="880" height="380" viewBox="0 0 880 380" style="display:block;background-image:linear-gradient(rgba(200,50,75,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(200,50,75,.4) 1px,transparent 1px),linear-gradient(rgba(214,90,110,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(214,90,110,.2) 1px,transparent 1px);background-size:50px 50px,50px 50px,10px 10px,10px 10px;background-color:#fde9eb">'+
+    strip(inc,{L:24,PW:700,b:270,A:150,top:20,bot:320,fs:13,k:1.7,big:1,bscale:5,pf:'m'})+'</svg>'}})}});
+/* ---- KPI: 펜 기록기 ---- */
+var kp=Z.kpi(),n=kp.nums,hd=document.getElementById('hd');
+function box(w,h,title,inner){return '<div class="kp"><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><text x="8" y="14" font-size="11" font-weight="700" fill="'+INK+'">'+title+'</text>'+inner+'</svg></div>'}
+var W=368,H=137;
+function k1(){var c=kp.cause,m=Math.max.apply(null,c.map(function(x){return x.target})),s='',bw=W/c.length;
+  c.forEach(function(x,i){var cx=bw*(i+.5),h=x.target/m*54,y0=100,sh=x.scrap/m*54;
+    s+='<line x1="'+f(cx)+'" x2="'+f(cx)+'" y1="'+y0+'" y2="'+f(y0-h)+'" stroke="'+INK+'" stroke-width="2"/><line x1="'+f(cx)+'" x2="'+f(cx)+'" y1="'+y0+'" y2="'+f(y0-sh)+'" stroke="'+ST.scrap+'" stroke-width="8"/>'+
+    '<circle cx="'+f(cx)+'" cy="'+f(y0-h)+'" r="4.5" fill="'+ST.fabin+'" stroke="'+INK+'"/><text x="'+f(cx)+'" y="'+f(y0-h-8)+'" font-size="12" font-weight="700" text-anchor="middle" fill="'+INK+'">'+x.target+'</text>'+
+    '<text x="'+f(cx)+'" y="116" font-size="10" text-anchor="middle" fill="'+SUB+'">'+x.name.replace('자재/소모품','자재').replace('오염/Particle','Particle')+'</text><text x="'+f(cx)+'" y="129" font-size="10" text-anchor="middle" fill="'+SUB+'">'+x.count+'건</text>'});
+  return box(W,H,'원인별 wafer (적=Scrap)',s+'<line x1="6" x2="'+(W-6)+'" y1="100" y2="100" stroke="'+INK+'" stroke-width=".8"/>')}
+function k2(){var c=kp.product,m=c[0].target,s='';
+  c.forEach(function(x,i){var y=34+i*25,w=x.target/m*215;
+    s+='<text x="8" y="'+(y+4)+'" font-size="12" font-weight="700" fill="'+INK+'">'+x.name+'</text><line x1="92" x2="'+f(92+w)+'" y1="'+y+'" y2="'+y+'" stroke="'+INK+'" stroke-width="2"/>'+
+    '<line x1="92" x2="'+f(92+x.scrap/m*215)+'" y1="'+y+'" y2="'+y+'" stroke="'+ST.scrap+'" stroke-width="9"/><circle cx="'+f(92+w)+'" cy="'+y+'" r="5" fill="'+ST.fabin+'" stroke="'+INK+'"/>'+
+    '<text x="'+f(92+w+10)+'" y="'+(y+4)+'" font-size="12" fill="'+INK+'">'+x.target+' <tspan fill="'+SUB+'" font-size="10">('+x.count+'건)</tspan></text>'});
+  return box(W,H,'제품 TOP4 wafer',s)}
+function k3(){var t=kp.target,g=kp.good,tot=t+g,wi=(W-24)*t/tot,pc=Math.round(g/tot*100),s='';
+  s+='<text x="12" y="62" font-size="38" font-weight="700" fill="'+INK+'">'+pc+'<tspan font-size="16">% 양호</tspan></text>';
+  s+='<text x="'+(W-10)+'" y="40" font-size="11" text-anchor="end" fill="'+SUB+'">사고 '+t+' / 양호 '+g+' wf</text>';
+  s+='<rect x="12" y="78" width="'+f(wi)+'" height="22" fill="'+INK+'"/><rect x="'+f(12+wi)+'" y="78" width="'+f(W-24-wi)+'" height="22" fill="'+GOOD+'"/>';
+  s+='<path d="M12 120 ';var x=12;for(var i=0;i<24;i++){var hi=(i%2)?1:0;s+='L'+f(x)+' '+(hi?112:120)+' ';x+=(W-24)/24;s+='L'+f(x)+' '+(hi?112:120)+' '}s+='" fill="none" stroke="'+SUB+'" stroke-width="1" opacity=".5"/>';
+  s+='<text x="14" y="94" font-size="11" fill="#fff" font-weight="700">사고</text><text x="'+(W-14)+'" y="94" font-size="11" fill="#fff" font-weight="700" text-anchor="end">양호</text>';
+  return box(W,H,'사고 vs 양호 물량 비율',s)}
+function k4(){var T=kp.stage,tot=T.reduce(function(a,x){return a+x.wafers},0),x=8,s='',ww=W-16;
+  T.forEach(function(q){var w=q.wafers/tot*ww;s+='<rect x="'+f(x)+'" y="22" width="'+f(w)+'" height="15" fill="'+ST[q.key]+'"/>';if(w>26)s+='<text x="'+f(x+w/2)+'" y="33" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">'+q.wafers+'</text>';x+=w});
+  var lx=8;T.forEach(function(q){s+='<text x="'+lx+'" y="49" font-size="9.5" fill="'+SUB+'">'+q.label+'</text>';lx+=ww/6});
+  var due=kp.due,m=Math.max.apply(null,due.map(function(q){return q.wafers}))||1,bw=ww/21,y0=122;
+  s+='<rect x="8" y="58" width="'+f(bw*4)+'" height="64" fill="'+RED+'" opacity=".14"/><text x="10" y="68" font-size="9.5" fill="'+RED+'" font-weight="700">임박 ≤3일</text>';
+  due.forEach(function(q,i){var cx=8+bw*(i+.5),h=q.wafers/m*50;if(!q.wafers)return;s+='<line x1="'+f(cx)+'" x2="'+f(cx)+'" y1="'+y0+'" y2="'+f(y0-h)+'" stroke="'+(i<=3?RED:INK)+'" stroke-width="'+f(bw*.45)+'"/>'});
+  s+='<line x1="8" x2="'+(W-8)+'" y1="'+y0+'" y2="'+y0+'" stroke="'+INK+'" stroke-width=".8"/>';
+  [0,5,10,15,20].forEach(function(d){s+='<text x="'+f(8+bw*(d+.5))+'" y="134" font-size="9.5" text-anchor="middle" fill="'+SUB+'">D'+(d?'+'+d:'-0')+'</text>'});
+  return box(W,H,'단계 분포 · FAB Out 일정',s)}
+hd.innerHTML='<div class="ttl"><h1>ECG-QI <i>●</i> 품질사고 기록지</h1><p>'+D.todayFull+' 기준 · 높이·밀집=lot 밀도</p>'+
+ '<div class="nums"><div><b>'+n.count+'</b><span>사고</span></div><div><b>'+n.target+'</b><span>대상 wf</span></div><div class="hot"><b>'+n.scrap+'</b><span>Scrap</span></div><div class="hot"><b>'+n.hold+'</b><span>HOLD lot</span></div><div><b>'+n.p1+'</b><span>P1 lot</span></div><div class="hot"><b>'+n.soon+'</b><span>임박 ≤3일</span></div></div></div>'+k1()+k2()+k3()+k4();
+var lg=[['Scrap',ST.scrap],['FAB In',ST.fabin],['FAB Out',ST.fabout],['EDS',ST.eds],['PKG',ST.pkg],['출하',ST.ship],['양호 파형(점선)',GOOD]];
+document.getElementById('leg').innerHTML=lg.map(function(q){return '<span><i style="background:'+q[1]+'"></i>'+q[0]+'</span>'}).join('')+'<span>◎ 적색 링 = 선두 펜 · ○ 이중 링 = HOLD · ▼ 적 = P1 · 점 크기 = wafer</span>';
+})();
+</script></body></html>

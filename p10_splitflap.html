@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>p10 스플릿플랩 안내판 — 품질 사고 현황</title>
+<meta name="viewport" content="width=1920">
+<style>
+:root{--bg:#070708;--panel:#0f0f11;--line:#2a2a2e;--yel:#ffd400;--wht:#f1efe6;--sub:#8d8d92;
+--font:'Malgun Gothic','Noto Sans KR','Apple SD Gothic Neo','Arial Narrow',sans-serif;
+--m-bg:#0b0b0c;--m-ink:#f1efe6;--m-sub:#9a9aa0;--m-line:rgba(255,255,255,.2);--m-acc:#ffd400;--m-font:var(--font);--m-radius:3px;--m-hold:#ff6a55;--m-leadbg:rgba(255,212,0,.22);--m-back:rgba(0,0,0,.72);--m-gfx:#000;--m-border:2px solid #3a3a3e;--m-shadow:0 30px 80px rgba(0,0,0,.8)}
+*{box-sizing:border-box}html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--wht);font-family:var(--font)}
+body{background:radial-gradient(1400px 800px at 50% 30%,#141416,#070708 70%)}
+#hd{position:absolute;left:16px;right:16px;top:6px;height:140px;display:flex;gap:12px}
+#hd svg{display:block;flex:0 0 auto;background:var(--panel);border:2px solid #232327;border-radius:4px}
+#board{position:absolute;left:16px;right:16px;top:152px;height:898px}
+.row{position:absolute;left:0;right:0;cursor:pointer;background:#0d0d0f;border-top:2px solid #26262a;border-bottom:1px solid #000}
+.row:hover{background:#17171a;outline:2px solid var(--yel);outline-offset:-2px;z-index:2}
+.row.soon{background:#14120a}.row svg{display:block}
+#leg{position:absolute;left:16px;right:16px;bottom:4px;height:24px;display:flex;gap:18px;align-items:center;font-size:12px;color:var(--sub)}
+#leg i{display:inline-block;width:12px;height:8px;vertical-align:0;margin-right:4px}
+</style></head><body>
+<div id="hd"></div><div id="board"></div><div id="leg"></div>
+<script src="data.js"></script><script src="wave.js"></script><script src="z78_common.js"></script><script src="p910_kit.js"></script>
+<script>
+(function(){
+var D=DATA,Z=Z78,P=P910,ST=P.ST,f=P.f,YEL='#ffd400',WHT='#f1efe6',SUB='#8d8d92',GOOD=ST.good;
+function shade(h,k){var n=parseInt(h.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return 'rgb('+Math.round(r*k)+','+Math.round(g*k)+','+Math.round(b*k)+')'}
+var GCOL={scrap:ST.scrap,fabin:ST.fabin,fabout:ST.fabout,eds:ST.eds,pkg:ST.pkg,ship:ST.ship,blk:'#222226',yel:YEL,wht:'#e9e6da',red:'#ff5a36'};
+function defs(pf){var s='<defs>';Object.keys(GCOL).forEach(function(k){var c=GCOL[k];if(c.charAt(0)!=='#')return;
+  s+='<linearGradient id="'+pf+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+shade(c,1.08)+'"/><stop offset=".49" stop-color="'+shade(c,.98)+'"/><stop offset=".5" stop-color="'+shade(c,.6)+'"/><stop offset="1" stop-color="'+shade(c,.78)+'"/></linearGradient>'});
+  return s+'</defs>'}
+function tile(pf,x,y,w,h,col){return '<rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(w)+'" height="'+f(h)+'" rx="1.2" fill="url(#'+pf+col+')"/>'}
+/* 글자 플랩: 어두운 타일 + 흰/노랑 글자 + 중앙 틈 */
+function ch(pf,x,y,w,h,c,fg,bg,fs){fg=fg||WHT;bg=bg||'blk';
+  return tile(pf,x,y,w,h,bg)+'<text x="'+f(x+w/2)+'" y="'+f(y+h/2+fs*.36)+'" font-size="'+fs+'" font-weight="700" text-anchor="middle" fill="'+fg+'">'+c+'</text><line x1="'+f(x)+'" x2="'+f(x+w)+'" y1="'+f(y+h/2)+'" y2="'+f(y+h/2)+'" stroke="#000" stroke-width="1.3"/>'}
+function chs(pf,x,y,w,h,str,fg,bg,fs,gap){var s='',i,k=0;gap=gap==null?2:gap;for(i=0;i<str.length;i++){if(str.charAt(i)===' '){k+=.5;continue}s+=ch(pf,x+k*(w+gap),y,w,h,str.charAt(i),fg,bg,fs);k++}return s}
+function esc(t){return Z.esc(t)}
+/* 안내판 한 행의 밀도 보드: o={L,PW,H,N,unit,fs,big,pf} */
+function board(inc,o){
+  var fo=inc.fabOut,C=P.cols(inc,o.N),cols=C.cols,pf=o.pf,H=o.H,unit=o.unit,yb=H-(o.big?36:27),Lmax=Math.floor((yb-(o.big?22:6))/unit),
+      colw=o.PW/o.N,tw=colw-(o.big?3:3),th=unit-1,s='',c,j,L=o.L,R=L+o.PW,fs=o.fs;
+  /* 격자 레일 */
+  for(j=0;j<=Lmax;j+=(o.big?5:Lmax>8?4:3))s+='<line x1="'+L+'" x2="'+R+'" y1="'+f(yb-j*unit)+'" y2="'+f(yb-j*unit)+'" stroke="#fff" stroke-opacity=".06"/>';
+  var gtop=[];
+  for(c=0;c<o.N;c++){var q=cols[c],n=Math.round((q.a+q.s)*Lmax),x=L+c*colw+(colw-tw)/2;
+    if(n<1&&q.a+q.s>.05)n=1;
+    var ns=q.a+q.s>0?Math.round(n*q.s/(q.a+q.s)):0;if(q.s/(q.a+q.s||1)>.12&&n>=1&&ns<1)ns=1;
+    for(j=0;j<n;j++)s+=tile(pf,x,yb-(j+1)*unit+1,tw,th,j<ns?'scrap':'fabin');
+    var ng=Math.round(q.g*Lmax);gtop.push(ng);
+    if(!n&&!ng)s+='<rect x="'+f(x)+'" y="'+f(yb-2)+'" width="'+f(tw)+'" height="1.5" fill="#fff" opacity=".14"/>'}
+  /* 양호 파형: 계단선(겹침) */
+  var gp='';for(c=0;c<o.N;c++){var gx0=L+c*colw,yy=yb-gtop[c]*unit+(gtop[c]?0:0);gp+=(c?'L':'M')+f(gx0)+' '+f(yy)+'L'+f(gx0+colw)+' '+f(yy)}
+  s+='<path d="'+gp+'" fill="none" stroke="#000" stroke-width="'+(o.big?5:4)+'" opacity=".55" stroke-linejoin="round"/><path d="'+gp+'" fill="none" stroke="'+GOOD+'" stroke-width="'+(o.big?3:2.2)+'" stroke-linejoin="round"/>';
+  s+='<line x1="'+L+'" x2="'+R+'" y1="'+yb+'" y2="'+yb+'" stroke="#555" stroke-width="1"/>';
+  /* HOLD / P1 */
+  inc.lots.forEach(function(l){if(!P.inFab(l,fo))return;var x=L+l.prog/fo*o.PW,my=yb+(o.big?5:3),m=o.big?9:6;
+    if(l.status==='HOLD')s+='<path d="M'+f(x-m*.6)+' '+f(my+m)+'L'+f(x+m*.6)+' '+f(my+m)+'L'+f(x)+' '+f(my)+'Z" fill="#fff" stroke="#000" stroke-width=".6"/>';
+    if(l.prio==='P1')s+='<path d="M'+f(x)+' '+f(my)+'L'+f(x+m*.55)+' '+f(my+m*.5)+'L'+f(x)+' '+f(my+m)+'L'+f(x-m*.55)+' '+f(my+m*.5)+'Z" fill="'+GCOL.red+'" stroke="#000" stroke-width=".6" transform="translate('+(l.status==='HOLD'?m*1.1:0)+' 0)"/>'});
+  /* 축 */
+  var ay=H-(o.big?18:14),step=fo<=40?10:20,t;
+  s+='<line x1="'+L+'" x2="'+R+'" y1="'+ay+'" y2="'+ay+'" stroke="#666" stroke-width=".8"/>';
+  for(t=0;t<=fo+1e-6;t+=step){var tx=L+t/fo*o.PW;s+='<line x1="'+f(tx)+'" x2="'+f(tx)+'" y1="'+ay+'" y2="'+(ay+4)+'" stroke="#777"/><text x="'+f(tx)+'" y="'+(H-2)+'" font-size="'+fs+'" text-anchor="'+(t===0?'start':t>=fo?'end':'middle')+'" fill="'+SUB+'">'+t+'</text>'}
+  /* FAB Out 레일 */
+  s+='<line x1="'+f(R+1)+'" x2="'+f(R+1)+'" y1="2" y2="'+ay+'" stroke="'+WHT+'" stroke-width="3"/>';
+  s+='<text x="'+f(R-4)+'" y="'+(fs+1)+'" font-size="'+fs+'" text-anchor="end" fill="'+SUB+'" font-weight="700">FAB Out '+fo.toFixed(1)+'</text>';
+  /* 선두 = 노란 줄 */
+  if(inc.lead&&inc.lead.prog<fo){var lx=L+inc.lead.prog/fo*o.PW,tw2=o.big?52:40,tg=Z.dday(inc);
+    s+='<line x1="'+f(lx)+'" x2="'+f(lx)+'" y1="4" y2="'+ay+'" stroke="'+YEL+'" stroke-width="'+(o.big?4:3)+'"/>';
+    var tx0=lx+tw2>R+4?lx-tw2:lx;
+    s+='<rect x="'+f(tx0)+'" y="'+(ay+(o.big?1:1))+'" width="'+tw2+'" height="'+(H-ay-1)+'" fill="'+YEL+'"/><text x="'+f(tx0+tw2/2)+'" y="'+(H-2)+'" font-size="'+(fs+1)+'" font-weight="900" text-anchor="middle" fill="#000">'+tg+'</text>'}
+  /* 이후 버킷 */
+  var p=C.post,bx=L+o.PW*1.03,bw=o.PW*.14,ks=['fabout','eds','pkg','ship'],kl=['FO','EDS','PKG','출하'],cw=bw/4;
+  ks.forEach(function(kk,i){var n=p[kk]?Math.max(1,Math.round(p[kk]/(inc.target||1)*Lmax*3.6)):0;n=Math.min(n,Lmax-1);var x=bx+cw*i+2;
+    for(j=0;j<n;j++)s+=tile(pf,x,yb-(j+1)*unit+1,cw-4,th,kk);
+    if(p[kk])s+='<text x="'+f(x+(cw-4)/2)+'" y="'+f(yb-n*unit-3)+'" font-size="'+fs+'" font-weight="700" text-anchor="middle" fill="'+WHT+'">'+p[kk]+'</text>';
+    s+='<text x="'+f(x+(cw-4)/2)+'" y="'+(H-2)+'" font-size="'+(fs-1)+'" text-anchor="middle" fill="'+SUB+'">'+kl[i]+'</text>'});
+  s+='<line x1="'+f(bx)+'" x2="'+f(bx+bw)+'" y1="'+yb+'" y2="'+yb+'" stroke="#555"/>';
+  return s;
+}
+/* ---- 10행, 불규칙 행 높이 ---- */
+var inc=D.incidents,tmax=Math.max.apply(null,inc.map(function(i){return i.target})),tmin=Math.min.apply(null,inc.map(function(i){return i.target}));
+var ws=inc.map(function(i){return 76+(i.target-tmin)/(tmax-tmin)*34}),sw=ws.reduce(function(a,b){return a+b},0),TOT=898,hs=ws.map(function(w){return w/sw*TOT}),y=0,html='';
+inc.forEach(function(it,n){
+  var H=Math.floor(hs[n]),soon=Z.imminent(it),hl=Z.hold(it),p1=Z.p1(it),pf='r'+n,L=392,PW=1040;
+  var th=Math.min(26,H*.3);
+  var svg=defs(pf);
+  svg+=chs(pf,10,6,20,26,it.id,YEL,'blk',17,2);
+  var sevc=it.sev==='긴급'?'scrap':'blk';
+  svg+=tile(pf,178,6,46,26,sevc)+'<text x="201" y="24" font-size="13" font-weight="700" text-anchor="middle" fill="'+WHT+'">'+it.sev+'</text>';
+  var tt=it.title.replace(/\s+/g,' ').slice(0,16),tw=Math.max(14,Math.min(21,Math.floor(360/(tt.replace(/ /g,'').length+tt.split(' ').length*.5))-2));
+  svg+=chs(pf,10,36,tw,20,tt,WHT,'blk',tw>18?15:12,2);
+  svg+='<text x="10" y="'+(H-5)+'" font-size="12" fill="'+SUB+'">'+it.line+' '+it.gen+' · '+it.product+' · '+it.cause+' · 대상 '+it.target+'wf · Scrap '+it.scrap+'</text>';
+  svg+=board(it,{L:L,PW:PW,H:H,N:52,unit:7,fs:10,pf:pf});
+  /* 우측: D-day 플랩 + HOLD/P1 */
+  var dd=Z.dday(it),fg=soon?'#000':WHT,bg=soon?'yel':'blk',X=1636;
+  svg+='<text x="'+X+'" y="14" font-size="11" fill="'+SUB+'">선두 '+(it.lead?it.lead.lotid:'—')+'</text>';
+  svg+=chs(pf,X,18,30,H-52>46?46:H-52,dd,fg,bg,26,3);
+  var yy=H-28;
+  svg+='<text x="'+X+'" y="'+(yy+16)+'" font-size="11" fill="'+SUB+'">HOLD</text>'+chs(pf,X+36,yy,17,22,String(hl),hl?'#ff6a55':WHT,'blk',15,2)+
+       '<text x="'+(X+80)+'" y="'+(yy+16)+'" font-size="11" fill="'+SUB+'">P1</text>'+chs(pf,X+96,yy,17,22,(p1<10?'':String(p1).charAt(0))+(p1<10?String(p1):String(p1).charAt(1)),WHT,'blk',15,2);
+  if(soon)svg+='<text x="'+(X+150)+'" y="'+(yy+16)+'" font-size="13" font-weight="900" fill="'+YEL+'">▶ 임박</text>';
+  html+='<div class="row'+(soon?' soon':'')+'" data-i="'+n+'" style="top:'+y+'px;height:'+H+'px"><svg width="1888" height="'+H+'" viewBox="0 0 1888 '+H+'">'+svg+'</svg></div>';
+  y+=H;
+});
+document.getElementById('board').innerHTML=html;
+document.querySelectorAll('.row').forEach(function(r){r.onclick=function(){var it=inc[+r.dataset.i];
+  Z.modal(it,{graphic:function(){var pf='m';return '<svg width="880" height="380" viewBox="0 0 880 380" style="display:block;background:#000">'+defs(pf)+board(it,{L:20,PW:700,H:380,N:40,unit:12,fs:13,big:1,pf:pf})+'</svg>'}})}});
+/* ---- KPI: 플랩 타일 ---- */
+var kp=Z.kpi(),nm=kp.nums,hd=document.getElementById('hd'),W=352,HH=134;
+function panel(title,inner,pf){return '<svg width="'+W+'" height="'+HH+'" viewBox="0 0 '+W+' '+HH+'">'+defs(pf)+'<text x="8" y="14" font-size="11" font-weight="700" fill="'+YEL+'">'+title+'</text>'+inner+'</svg>'}
+function tbar(pf,x,y,n,tw,th,col,s2,c2){var s='',i;for(i=0;i<n;i++)s+=tile(pf,x+i*(tw+1),y,tw,th,i<s2?c2:col);return s}
+function k1(){var c=kp.cause,m=c[0].target,u=Math.ceil(m/20),s='';c.forEach(function(q,i){var y=22+i*22,n=Math.max(1,Math.round(q.target/u)),ns=Math.round(q.scrap/u);
+  s+='<text x="8" y="'+(y+13)+'" font-size="11" fill="'+WHT+'">'+q.name.replace('자재/소모품','자재/소모').replace('오염/Particle','오염/Particle')+'</text>'+tbar('k1',92,y,n,8,16,'fabin',ns,'scrap')+'<text x="'+(92+n*9+6)+'" y="'+(y+13)+'" font-size="12" font-weight="700" fill="'+WHT+'">'+q.target+'<tspan fill="'+SUB+'" font-size="10"> '+q.count+'건</tspan></text>'});
+  return panel('원인별 wafer  (1타일 ≈ '+u+'wf, 적=Scrap)',s,'k1')}
+function k2(){var c=kp.product,m=c[0].target,u=Math.ceil(m/17),s='';c.forEach(function(q,i){var y=24+i*27,n=Math.max(1,Math.round(q.target/u)),ns=Math.round(q.scrap/u);
+  s+=chs('k2',8,y,12,20,q.name.slice(0,7).toUpperCase(),WHT,'blk',12,1).replace(/>/,'>');})
+  return ''}
+function k2b(){var c=kp.product,m=c[0].target,u=Math.ceil(m/17),s='';c.forEach(function(q,i){var y=24+i*27,n=Math.max(1,Math.round(q.target/u)),ns=Math.round(q.scrap/u);
+  s+='<text x="8" y="'+(y+16)+'" font-size="12" font-weight="700" fill="'+WHT+'">'+q.name+'</text>'+tbar('k2',84,y,n,9,20,'fabin',ns,'scrap')+'<text x="'+(84+n*10+6)+'" y="'+(y+16)+'" font-size="12" font-weight="700" fill="'+WHT+'">'+q.target+'<tspan fill="'+SUB+'" font-size="10"> '+q.count+'건</tspan></text>'});
+  return panel('제품 TOP4 wafer  (1타일 ≈ '+u+'wf)',s,'k2')}
+function k3(){var t=kp.target,g=kp.good,tot=t+g,pc=String(Math.round(g/tot*100)),u=Math.ceil(Math.max(t,g)/22),s='';
+  s+=chs('k3',10,26,34,50,pc,YEL,'blk',34,3)+'<text x="'+(14+pc.length*37)+'" y="66" font-size="22" font-weight="700" fill="'+YEL+'">%</text><text x="10" y="90" font-size="10" fill="'+SUB+'">양호 / (양호+사고)</text>';
+  s+='<text x="150" y="42" font-size="11" fill="'+WHT+'">사고 '+t+'</text>'+tbar('k3',150,48,Math.round(t/u),8,13,'fabin',0,'scrap');
+  s+='<text x="150" y="86" font-size="11" fill="'+WHT+'">양호 '+g+'</text>';
+  for(var i=0;i<Math.round(g/u);i++)s+='<rect x="'+(150+i*9)+'.5" y="92" width="8" height="13" rx="1" fill="none" stroke="'+GOOD+'" stroke-width="1.6"/>';
+  return panel('사고 vs 양호 물량',s,'k3')}
+function k4(){var T=kp.stage,tot=T.reduce(function(a,q){return a+q.wafers},0),N=44,s='',x=8,i,acc=0;
+  T.forEach(function(q){var n=Math.round(q.wafers/tot*N);for(i=0;i<n&&acc<N;i++,acc++)s+=tile('k4',8+acc*7.7,22,7,16,q.key)});
+  var lx=8;T.forEach(function(q){s+='<rect x="'+lx+'" y="45" width="7" height="7" fill="'+shade(ST[q.key],1)+'"/><text x="'+(lx+10)+'" y="52" font-size="9.5" fill="'+SUB+'">'+q.label+'</text>';lx+=58});
+  var due=kp.due,m=Math.max.apply(null,due.map(function(q){return q.wafers}))||1,u=Math.ceil(m/6),cw=(W-16)/21,yb=124;
+  s+='<rect x="6" y="60" width="'+f(cw*4+2)+'" height="'+(yb-56)+'" fill="'+YEL+'" opacity=".16"/><text x="9" y="70" font-size="9.5" font-weight="700" fill="'+YEL+'">임박 ≤3일</text>';
+  due.forEach(function(q,d){var n=Math.round(q.wafers/u);for(i=0;i<n;i++)s+=tile('k4',8+d*cw+1,yb-(i+1)*9,cw-2,8,d<=3?'yel':'fabin')});
+  s+='<line x1="8" x2="'+(W-8)+'" y1="'+yb+'" y2="'+yb+'" stroke="#555"/>';
+  [0,5,10,15,20].forEach(function(d){s+='<text x="'+f(8+d*cw+cw/2)+'" y="133" font-size="9" text-anchor="middle" fill="'+SUB+'">D'+(d?'+'+d:'-0')+'</text>'});
+  return panel('단계 분포 · FAB Out 일정',s,'k4')}
+var head='<svg width="404" height="'+HH+'" viewBox="0 0 404 '+HH+'">'+defs('hh')+chs('hh',8,8,34,46,'품질사고현황',YEL,'blk',26,3)+
+ '<text x="8" y="72" font-size="11" fill="'+SUB+'">QUALITY INCIDENTS · DEPARTURES · '+D.todayFull+'</text>';
+[['사고',nm.count],['대상wf',nm.target],['Scrap',nm.scrap],['HOLD',nm.hold],['P1',nm.p1],['임박≤3일',nm.soon]].forEach(function(q,i){var x=8+i*66,str=String(q[1]);
+  head+='<text x="'+x+'" y="94" font-size="10" fill="'+SUB+'">'+q[0]+'</text>'+chs('hh',x,99,13,26,str,(q[0]==='Scrap'||q[0]==='HOLD'||q[0]==='임박≤3일')?'#ff6a55':WHT,'blk',17,1)});
+head+='</svg>';
+hd.innerHTML=head+k1()+k2b()+k3()+k4();
+var lg=[['Scrap',ST.scrap],['FAB In',ST.fabin],['FAB Out',ST.fabout],['EDS',ST.eds],['PKG',ST.pkg],['출하',ST.ship],['양호 계단선',GOOD],['선두 줄',YEL]];
+document.getElementById('leg').innerHTML=lg.map(function(q){return '<span><i style="background:'+q[1]+'"></i>'+q[0]+'</span>'}).join('')+'<span>▲ 흰색 = HOLD · ◆ 주황 = P1 · 열 높이(타일 수) = lot 밀도 · 행 높이 = 대상 규모</span>';
+})();
+</script></body></html>

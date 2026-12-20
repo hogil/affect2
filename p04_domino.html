@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>p04 도미노 라인 — 품질 사고 현황</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ivory:#f6ecd2; --ink:#f6ecd2; --sub:#c9b48a; --wood:#8a5a2e; --dark:#2a190c; --dark2:#38220f; --edge:#120a04;
+  --font:'Black Han Sans','Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  --m-bg:#2a190c; --m-ink:#f6ecd2; --m-line:#6a4826; --m-sub:#c9b48a; --m-acc:#ffc94a; --m-font:var(--font); --m-head:var(--font);
+  --m-hold:#ff6b6f; --m-gfx:#38220f; --m-border:6px solid #120a04; --m-radius:14px; --m-back:rgba(20,10,3,.7); --m-leadbg:rgba(255,201,74,.2);
+  --k-ink:#f6ecd2; --k-sub:#c9b48a; --k-line:#6a4826; --k-bar:#d9a566; --k-panel:#2a190c; --k-font:var(--font); --k-head:var(--font);
+  --k-border:3px solid #120a04; --k-radius:12px; --k-shadow:inset 0 2px 0 rgba(255,230,180,.12),0 3px 6px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;font-family:var(--font);color:var(--ink)}
+body{background:
+  repeating-linear-gradient(90deg,transparent 0 238px,rgba(20,8,0,.55) 238px 241px),
+  repeating-linear-gradient(88deg,rgba(255,225,170,.05) 0 2px,transparent 2px 9px),
+  repeating-linear-gradient(0deg,rgba(60,30,5,.10) 0 1px,transparent 1px 5px),
+  linear-gradient(180deg,#94632f,#80522a)}
+header{position:absolute;left:0;top:0;width:1920px;height:54px;display:flex;align-items:center;gap:22px;padding:0 24px;background:linear-gradient(#3b2411,#2a190c);border-bottom:4px solid #120a04;font-size:15px}
+header h1{margin:0;font-size:28px;font-weight:400;letter-spacing:.03em}
+header h1 i{font-style:normal;color:#ffc94a}
+.nums{display:flex;gap:9px;margin-left:auto}
+.nums span{background:#f6ecd2;color:#2a190c;border-radius:6px;padding:3px 12px;font-size:14px}
+.nums span b{font-weight:400;font-size:19px;margin-left:5px}
+.nums span.hot{background:#e5484d;color:#fff}
+.leg{display:flex;gap:11px;align-items:center;font-size:13px;color:var(--sub)}
+.leg i{display:inline-block;width:11px;height:15px;border-radius:2px;margin-right:4px;vertical-align:-3px;border:1.5px solid #120a04}
+#board{position:absolute;left:0;top:54px;width:1920px;height:836px}
+#rail{position:absolute;left:0;top:0;width:1920px;height:836px;pointer-events:none}
+.seg{position:absolute;width:904px;height:150px;background:linear-gradient(#3a2412,#2a190c);border:3px solid #120a04;border-radius:12px;box-shadow:inset 0 2px 0 rgba(255,225,170,.14),0 5px 0 #4b2e14,0 8px 12px rgba(0,0,0,.4);cursor:pointer;overflow:hidden;transition:transform .12s}
+.seg:hover{transform:translateY(-3px)}
+.seg.hot{border-color:#e5484d;box-shadow:inset 0 2px 0 rgba(255,225,170,.14),0 5px 0 #7a1c20,0 0 0 3px rgba(229,72,77,.5),0 8px 16px rgba(120,10,10,.5)}
+.seg .hd{height:26px;display:flex;align-items:center;gap:8px;padding:0 10px 0 0;background:#1b0f06;border-bottom:2px solid #120a04}
+.seg .no{height:100%;width:30px;display:flex;align-items:center;justify-content:center;font-size:16px;background:#f6ecd2;color:#2a190c}
+.seg .id{font-size:15px;color:#ffc94a}
+.seg .hd b{font-weight:400;font-size:16px;white-space:nowrap}
+.seg .sv{font-size:11px;padding:1px 7px;border-radius:4px;color:#fff;background:#5c4a2e}
+.seg .sv.s1{background:#c4262b}.seg .sv.s2{background:#d9822b}.seg .sv.s3{background:#4f7a45}
+.seg .meta{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}
+.chip{font-size:11.5px;border-radius:4px;padding:0 7px;line-height:17px;background:#f6ecd2;color:#2a190c;white-space:nowrap}
+.chip.hold{background:#e5484d;color:#fff}.chip.p1{background:#ffc94a}
+.seg .dd{font-size:15px;line-height:19px;padding:0 10px;border-radius:5px;background:#ffc94a;color:#2a190c;white-space:nowrap}
+.seg.hot .dd{background:#e5484d;color:#fff}
+.seg svg{display:block;width:898px;height:118px}
+#kpi{position:absolute;left:24px;top:898px;width:1872px;height:174px}
+</style>
+</head>
+<body>
+<header>
+  <h1>품질 사고 <i>DOMINO LINE</i> · 10구간</h1>
+  <div class="leg"><span><i style="background:#e5484d"></i>Scrap</span><span><i style="background:#f2a93b"></i>FAB In</span><span><i style="background:#3b82f6"></i>FAB Out</span><span><i style="background:#8b5cf6"></i>EDS</span><span><i style="background:#ec4899"></i>PKG</span><span><i style="background:#22c55e"></i>출하</span><span><i style="background:#14b8a6"></i>양호 겹침</span><span>세워진 도미노 = 미도달</span></div>
+  <div class="nums" id="nums"></div>
+</header>
+<div id="board"><svg id="rail"></svg></div>
+<div id="kpi"></div>
+<script src="data.js"></script>
+<script src="wave.js"></script>
+<script src="z78_common.js"></script>
+<script src="p34_kit.js"></script>
+<script>
+(function () {
+  var D = DATA, C = P34.C, f = function (v) { return v.toFixed(1); }, MAXS = 10, ID = 0;
+  var IV = '#f6ecd2', INK = '#1c1109';
+  function tile(cx, y, len, th, col, i, k) { // 쌓인 평평한 도미노
+    var j = ((i * 7 + k * 13) % 9) - 4, dx = ((i * 5 + k * 11) % 7) - 3;
+    return '<g transform="translate(' + f(cx + dx * len * .045) + ' ' + f(y - th / 2) + ') rotate(' + (j * .8) + ')"><rect x="' + f(-len / 2) + '" y="' + f(-th / 2) + '" width="' + f(len) + '" height="' + f(th) + '" rx="1.6" fill="' + col + '" stroke="' + IV + '" stroke-opacity=".85" stroke-width=".9"/>' +
+      '<line x1="0" x2="0" y1="' + f(-th / 2) + '" y2="' + f(th / 2) + '" stroke="' + IV + '" stroke-opacity=".7" stroke-width=".8"/></g>';
+  }
+  function dom(px, py, dw, dh, ang, col, lead, glow) { // 오른쪽 아래 모서리를 축으로 기울어진 도미노(측면)
+    var s = '<g transform="translate(' + f(px) + ' ' + f(py) + ') rotate(' + f(ang) + ')"' + (glow ? ' filter="url(#' + glow + ')"' : '') + '>';
+    s += '<rect x="' + f(-dw) + '" y="' + f(-dh) + '" width="' + f(dw) + '" height="' + f(dh) + '" rx="1.6" fill="' + IV + '" stroke="' + (lead ? '#ffc94a' : INK) + '" stroke-width="' + (lead ? 2.6 : 1.1) + '"/>';
+    if (col) s += '<rect x="' + f(-dw + .8) + '" y="' + f(-dh + .8) + '" width="' + f(dw - 1.6) + '" height="' + f(dh * .5) + '" fill="' + col + '"/>';
+    s += '<line x1="' + f(-dw) + '" x2="0" y1="' + f(-dh * .5) + '" y2="' + f(-dh * .5) + '" stroke="' + INK + '" stroke-width="1.1"/>';
+    s += '<circle cx="' + f(-dw / 2) + '" cy="' + f(-dh * .3) + '" r="' + f(dw * .13) + '" fill="' + INK + '"/><circle cx="' + f(-dw / 2) + '" cy="' + f(-dh * .14) + '" r="' + f(dw * .13) + '" fill="' + INK + '"/>';
+    return s + '</g>';
+  }
+  function seg(inc, W, H, u, NB) {
+    var G = Wave.geom(W, 14, 0), b = P34.bins(inc, NB), cw = G.pw / NB, t = 6.2 * u, dw = cw * .52, dh = 27 * u, fl = cw * 1.55;
+    var baseY = H - 22 * (u > 1 ? 1.35 : 1), gid = 'gl' + (ID++), s = '', i, k, hot = P34.imminent(inc);
+    s += '<defs><filter id="' + gid + '" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feFlood flood-color="#ffc94a" flood-opacity=".95"/><feComposite in2="b" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+    // 프런티어: 마지막으로 lot 이 있는 빈 (그 오른쪽은 미도달 = 서 있음)
+    var fi = -1; for (i = 0; i < NB; i++) if (b.cnt[i] > 0) fi = i;
+    var li = inc.lead && inc.lead.prog < inc.fabOut ? Math.min(NB - 1, Math.floor(inc.lead.prog / inc.fabOut * NB)) : -1;
+    var gp = [];
+    for (i = 0; i < NB; i++) gp.push([G.L + (i + .5) * cw, baseY - b.good[i] * MAXS * t]);
+    // 양호 파형: 홈통 뒤 청록 면
+    var area = 'M' + f(gp[0][0]) + ' ' + f(baseY) + gp.map(function (p) { return 'L' + f(p[0]) + ' ' + f(p[1]); }).join('') + 'L' + f(gp[NB - 1][0]) + ' ' + f(baseY) + 'Z';
+    s += '<path d="' + area + '" fill="' + C.good + '" opacity=".26"/>';
+    // 홈통(트랙)
+    s += '<rect x="' + f(G.L - 4) + '" y="' + f(baseY) + '" width="' + f(G.pw + 8) + '" height="' + f(4 * u) + '" rx="2" fill="#0f0803"/><rect x="' + f(G.L - 4) + '" y="' + f(baseY) + '" width="' + f(G.pw + 8) + '" height="1.2" fill="#6a4826"/>';
+    for (i = 0; i < NB; i++) {
+      var cx = G.L + (i + .5) * cw, tot = b.acc[i] + b.scr[i], m = Math.round(tot * MAXS);
+      if (m < 1 && b.cnt[i] > 0) m = 1;
+      if (i > fi) { s += dom(cx + dw / 2, baseY, dw, dh, 0, null, false); continue; }
+      var ms = b.scr[i] > 0 ? Math.min(m, Math.max(b.scr[i] / (tot || 1) > .12 ? 1 : 0, Math.round(m * b.scr[i] / (tot || 1)))) : 0;
+      for (k = 0; k < m; k++) s += tile(cx, baseY - k * t, fl, t * .92, k < ms ? C.scrap : C.fabin, i, k);
+      var ang = Math.min(80, 16 + 66 * Math.min(1, tot * 1.1)), col = ms > 0 && ms * 2 >= m ? C.scrap : C.fabin;
+      s += dom(cx + dw / 2, baseY - m * t, dw, dh, ang, col, i === li, i === li ? gid : null);
+    }
+    s += '<path d="' + gp.map(function (p, j) { return (j ? 'L' : 'M') + f(p[0]) + ' ' + f(p[1]); }).join('') + '" fill="none" stroke="' + C.good + '" stroke-width="' + f(2.3 * (u > 1 ? 1.2 : 1)) + '" stroke-linejoin="round"/>';
+    // 선두 도미노 라벨
+    if (li >= 0) {
+      var lx = G.L + inc.lead.prog / inc.fabOut * G.pw, lw = 50 * (u > 1 ? 1.15 : 1);
+      var lm = Math.round((b.acc[li] + b.scr[li]) * MAXS) || 1, ly = baseY - lm * t - dh * .6 - 12;
+      s += '<g transform="translate(' + f(Math.min(lx, G.R - lw / 2 + 4)) + ' ' + f(Math.max(10, ly)) + ')"><path d="M-5 9 L0 15 L5 9Z" fill="' + (hot ? '#e5484d' : '#ffc94a') + '"/><rect x="' + f(-lw / 2) + '" y="-10" width="' + f(lw) + '" height="20" rx="5" fill="' + (hot ? '#e5484d' : '#ffc94a') + '"/>' +
+        '<text x="0" y="5" font-size="' + f(14 * (u > 1 ? 1.1 : 1)) + '" text-anchor="middle" fill="' + (hot ? '#fff' : '#2a190c') + '" font-family="Black Han Sans,Malgun Gothic,sans-serif">' + P34.dday(inc) + '</text></g>';
+    }
+    // 결승선(FAB Out) + 이후 4열 더미
+    s += '<line x1="' + f(G.R + 2) + '" x2="' + f(G.R + 2) + '" y1="' + f(baseY - (MAXS + 2) * t) + '" y2="' + f(baseY + 4) + '" stroke="' + IV + '" stroke-width="2.4"/>';
+    for (k = 0; k < 4; k++) for (i = 0; i < 2; i++) s += '<rect x="' + f(G.R + 2 + i * 7) + '" y="' + f(baseY - (MAXS + 2) * t + k * 7) + '" width="7" height="7" fill="' + ((k + i) % 2 ? INK : IV) + '"/>';
+    var p = b.post, bw4 = G.bw / 4, ptot = p.fabout + p.eds + p.pkg + p.ship;
+    ['fabout', 'eds', 'pkg', 'ship'].forEach(function (st, j) {
+      var cxp = G.bx + (j + .5) * bw4 + 3, n = p[st] > 0 ? Math.max(1, Math.min(MAXS + 1, Math.round(p[st] / inc.target * MAXS * 1.8))) : 0, z;
+      for (z = 0; z < n; z++) s += tile(cxp, baseY - z * t, bw4 * .92, t * .92, C[st], j * 3, z);
+      if (p[st] > 0) s += '<text x="' + f(cxp) + '" y="' + f(baseY - n * t - 3) + '" font-size="' + f(10.5 * (u > 1 ? 1.15 : 1)) + '" text-anchor="middle" fill="' + IV + '" font-family="Black Han Sans,Malgun Gothic,sans-serif">' + p[st] + '</text>';
+    });
+    // 축
+    var ay = baseY + 4 * u + 1, step = inc.fabOut <= 40 ? 10 : 20, fs = 10.5 * (u > 1 ? 1.25 : 1);
+    for (var tt = 0; tt <= inc.fabOut + 1e-6; tt += step) {
+      var tx = G.L + tt / inc.fabOut * G.pw;
+      s += '<line x1="' + f(tx) + '" x2="' + f(tx) + '" y1="' + f(ay) + '" y2="' + f(ay + 4) + '" stroke="#c9b48a"/><text x="' + f(tx) + '" y="' + f(ay + 5 + fs) + '" font-size="' + f(fs) + '" text-anchor="' + (tt === 0 ? 'start' : tt >= inc.fabOut ? 'end' : 'middle') + '" fill="#c9b48a" font-family="Black Han Sans,Malgun Gothic,sans-serif">' + tt + (tt >= inc.fabOut ? ' FAB Out' : '') + '</text>';
+    }
+    s += '<text x="' + f(G.bx + G.bw / 2) + '" y="' + f(ay + 5 + fs) + '" font-size="' + f(fs) + '" text-anchor="middle" fill="#c9b48a" font-family="Black Han Sans,Malgun Gothic,sans-serif">이후 ' + ptot + '</text>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">' + s + '</svg>';
+  }
+  var board = document.getElementById('board'), html = '', rail = '';
+  var X = [24, 992], PITCH = 167, TOP = 6;
+  D.incidents.forEach(function (inc, n) {
+    var r = Math.floor(n / 2), c = n % 2, hot = P34.imminent(inc), hold = P34.hold(inc), p1 = P34.p1(inc), sv = inc.sev === '긴급' ? 's1' : inc.sev === '주의' ? 's2' : 's3';
+    html += '<div class="seg' + (hot ? ' hot' : '') + '" data-i="' + n + '" style="left:' + X[c] + 'px;top:' + (TOP + r * PITCH) + 'px">' +
+      '<div class="hd"><span class="no">' + (n + 1) + '</span><span class="id">' + inc.id + '</span><span class="sv ' + sv + '">' + inc.sev + '</span><b>' + Z78.esc(inc.title) + '</b>' +
+      (hold ? '<span class="chip hold">HOLD ' + hold + '</span>' : '') + (p1 ? '<span class="chip p1">P1 ' + p1 + '</span>' : '') +
+      '<span class="meta">' + inc.product + ' · ' + inc.line + ' · ' + (inc.lead ? inc.lead.lotid : '선두 이탈') + ' · 대상 ' + inc.target + '</span><span class="dd">' + P34.dday(inc) + '</span></div>' +
+      seg(inc, 898, 118, 1, 46) + '</div>';
+  });
+  // 사행 코스: A→B 연결, 행 끝 헤어핀
+  for (var r = 0; r < 5; r++) {
+    var b0 = TOP + r * PITCH + 26 + 96 + 3, b1 = b0 + PITCH, g = b0 + 33;
+    rail += '<path d="M928 ' + b0 + ' L992 ' + b0 + '" stroke="#ffc94a" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round" fill="none"/><path d="M960 ' + (b0 - 5) + ' l7 5 l-7 5" stroke="#ffc94a" stroke-width="3" fill="none" stroke-linecap="round"/>';
+    if (r < 4) rail += '<path d="M1896 ' + b0 + ' C1916 ' + b0 + ' 1916 ' + g + ' 1896 ' + g + ' L24 ' + g + ' C4 ' + g + ' 4 ' + b1 + ' 24 ' + b1 + '" stroke="#ffc94a" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round" fill="none" opacity=".85"/>';
+  }
+  board.insertAdjacentHTML('beforeend', html);
+  document.getElementById('rail').innerHTML = rail;
+  board.addEventListener('click', function (e) {
+    var el = e.target.closest('.seg'); if (!el) return;
+    Z78.modal(D.incidents[+el.dataset.i], { graphic: function (inc) { return seg(inc, 560, 300, 2.15, 30); } });
+  });
+  var A = D.agg, soon = D.incidents.filter(P34.imminent).length;
+  document.getElementById('nums').innerHTML = '<span>사고 <b>' + A.count + '</b></span><span>대상 wafer <b>' + A.target + '</b></span><span>Scrap <b>' + A.scrap + '</b></span><span>잔여 위험 <b>' + A.risk + '</b></span><span>HOLD <b>' + A.holdLots + '</b></span><span>P1 <b>' + A.p1Lots + '</b></span><span class="hot">임박 <b>' + soon + '</b></span>';
+  P34.kpi(document.getElementById('kpi'));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>z01 variable type</title>
+<meta name="viewport" content="width=1920">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ea;--ink:#111;--mut:#6d6a60;--rule:#cfcbbd;--lime:#c8ff2e;--red:#e5484d;--good:#0f9d8e;
+ --zm-bg:#f3f1ea;--zm-ink:#111;--zm-mut:#6d6a60;--zm-rule:#cfcbbd;--zm-acc:#111;--zm-font:'Malgun Gothic',sans-serif;--zm-hf:'Anybody','Arial Narrow',sans-serif;--zm-hw:800;--zm-shade:rgba(17,17,17,.6);--zm-border:3px solid #111}
+*{box-sizing:border-box}html,body{margin:0;height:1080px;width:1920px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Malgun Gothic',sans-serif}
+header{height:190px;padding:8px 28px 0;border-bottom:4px solid var(--ink);position:relative}
+.top{display:flex;align-items:flex-end;gap:36px;height:60px;padding-bottom:6px}
+.top h1{margin:0;font-family:'Anybody','Arial Narrow',sans-serif;font-stretch:60%;font-size:34px;font-weight:900;letter-spacing:.02em}
+.top .n{font-size:13px;color:var(--mut)}.top .n b{display:block;font-family:'Anybody','Arial Narrow',sans-serif;font-size:26px;color:var(--ink);line-height:1}
+.top .n.hl b{background:var(--lime);padding:0 6px;margin:-2px -6px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:34px;height:118px}
+.kp svg{width:100%;height:118px;display:block}
+.row{height:89px;display:grid;grid-template-columns:230px 1190px 1fr;align-items:center;border-bottom:1px solid var(--rule);cursor:pointer;padding:0 28px;position:relative}
+.row:hover{background:#fff}.row:hover .lb .id{background:var(--lime)}
+.lb .id{font-size:12px;font-weight:700;display:inline-block;padding:0 3px;margin-left:-3px}
+.lb .tt{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:215px;margin:1px 0}
+.lb .pp{font-size:11px;color:var(--mut)}
+.row svg.ch{width:1190px;height:89px;display:block}
+.nums{display:grid;grid-template-columns:150px 80px 80px 70px 70px 1fr;align-items:center;gap:6px;padding-left:12px}
+.nums .dd{font-family:'Anybody','Arial Narrow',sans-serif;font-stretch:70%;font-weight:900;font-size:44px;line-height:1}
+.nums .dd small{display:block;font-family:'Malgun Gothic';font-size:11px;font-weight:400;color:var(--mut);font-stretch:100%}
+.nums .dd.soon span{background:var(--lime);padding:0 6px;margin-left:-6px}
+.nums .c{font-size:11px;color:var(--mut)}.nums .c b{display:block;font-size:22px;color:var(--ink);font-family:'Anybody','Arial Narrow',sans-serif;font-weight:800}
+.nums .c b.r{color:var(--red)}
+.bar{display:flex;height:10px;width:100%}.bar i{display:block;height:100%}
+</style></head><body>
+<header><div class="top" id="top"></div><div class="kp" id="kp"></div></header>
+<main id="rows"></main>
+<script src="data.js"></script><script src="wave.js"></script><script src="z_common.js"></script>
+<script>
+const {COL,num,k}=Z;
+const FONT="font-family=\"Anybody,'Arial Narrow',Arial,sans-serif\"";
+// header numbers
+const items=[['진행 사고',k.count],['대상 wafer',num(k.target)],['Scrap',num(k.scrap)],['잔여 위험',num(k.risk)],['HOLD lot',k.hold],['P1 lot',k.p1],['임박 선두 ≤3일',k.soon]];
+document.getElementById('top').innerHTML='<h1>QUALITY INCIDENTS 사고 현황</h1>'+items.map((a,i)=>`<div class="n${i==6?' hl':''}">${a[0]}<b>${a[1]}</b></div>`).join('')+`<div class="n" style="margin-left:auto">${DATA.todayFull}</div>`;
+// KPI graphics
+function hbars(title,rows,color,w,h){
+  const mx=Math.max(...rows.map(r=>r[1])),lw=92,dy=(h-20)/rows.length;
+  return `<text x="0" y="12" font-size="13" font-weight="700">${title}</text>`+rows.map((r,i)=>{const y=20+i*dy,bw=(w-lw-46)*r[1]/mx;
+   return `<text x="0" y="${y+dy*.62}" font-size="11.5" fill="#6d6a60">${r[0]}</text><rect x="${lw}" y="${y+2}" width="${bw}" height="${dy-6}" fill="${color}"/><text x="${lw+bw+4}" y="${y+dy*.62}" font-size="11.5" font-weight="700">${num(r[1])}</text>`}).join('');}
+const W=420,H=118;
+const g1=hbars('원인별 대상 wafer',k.causes.map(c=>[c.name,c.target]),'#111',W,H);
+const g2=hbars('제품 TOP',k.products.slice(0,5).map(c=>[c.name,c.target]),'#111',W,H);
+const tot=k.target+k.good;
+const g3=`<text x="0" y="12" font-size="13" font-weight="700">양호 대 사고 wafer</text>
+<rect x="0" y="34" width="${W*k.target/tot}" height="34" fill="#111"/><rect x="${W*k.target/tot}" y="34" width="${W*k.good/tot}" height="34" fill="${'#0f9d8e'}"/>
+<text x="6" y="57" font-size="15" font-weight="700" fill="#fff">사고 ${num(k.target)}</text><text x="${W*k.target/tot+6}" y="57" font-size="15" font-weight="700" fill="#fff">양호 ${num(k.good)}</text>
+<text x="0" y="96" font-size="30" font-weight="900" ${FONT}>${(k.good/k.target).toFixed(1)}×</text><text x="90" y="100" font-size="12" fill="#6d6a60">양호 물량이 사고 물량의 배수</text>`;
+const mxd=Math.max(...k.due.map(d=>d.wafers)),bw=(W-30)/21;
+let g4=`<text x="0" y="12" font-size="13" font-weight="700">FAB Out 도래 (선두 D-day 별 wafer)</text>`;
+k.due.forEach((d,i)=>{const hh=d.wafers/mxd*64;g4+=`<rect x="${i*bw}" y="${94-hh}" width="${bw-2}" height="${Math.max(hh,1)}" fill="${i<=3?'#c8ff2e':'#111'}" stroke="${i<=3?'#111':'none'}"/>`;});
+g4+=`<line x1="0" x2="${W-30}" y1="94" y2="94" stroke="#111"/>`+[0,5,10,15,20].map(t=>`<text x="${t*bw}" y="110" font-size="11" fill="#6d6a60">D-${t}</text>`).join('');
+document.getElementById('kp').innerHTML=[g1,g2,g3,g4].map(g=>`<svg viewBox="0 0 ${W} ${H}">${g}</svg>`).join('');
+
+// typographic wave row
+function rowSvg(inc,w,h,o){
+  o=o||{};const d=Wave.compute(inc,{n:200}),fo=inc.fabOut,N=40,PL=6,PR=w*(o.big?.9:.915),cw=(PR-PL)/N;
+  const base=h-(o.big?24:17),H=base-6,fs=100,capH=72,sx=o.big?cw/46*1.0:cw/52;
+  const word=inc.steps.join('').replace(/[^A-Za-z0-9]/g,'').toUpperCase()||'WAFER',ld=inc.lead;
+  const leadI=ld&&ld.prog<fo?Math.min(N-1,Math.floor(ld.prog/fo*N)):-1;
+  let s=`<defs>`,out='';
+  for(let i=0;i<N;i++){
+    const idx=Math.round((i+.5)/N*199),a=d.inc[idx]/d.max,sc=d.scrap[idx]/d.max,g=d.good[idx]/d.max,ch=word[i%word.length],cx=PL+(i+.5)*cw;
+    const sy=v=>Math.max(.07,v*H/capH),tf=v=>`translate(${cx.toFixed(1)} ${base}) scale(${sx.toFixed(3)} ${sy(v).toFixed(3)})`;
+    const gl=(v,extra)=>`<text transform="${tf(v)}" text-anchor="middle" font-size="${fs}" ${FONT} style="font-variation-settings:'wght' ${Math.round(100+800*Math.min(1,v*1.2))},'wdth' 60;font-weight:900" ${extra}>${ch}</text>`;
+    if(i===leadI)out+=`<rect x="${(cx-cw/2).toFixed(1)}" y="0" width="${cw.toFixed(1)}" height="${base+3}" fill="#c8ff2e"/>`;
+    out+=gl(a,`fill="#111" stroke="#111" stroke-width="${(2+a*9).toFixed(1)}"`);
+    if(sc>0.01){const hs=Math.max(1,sc*H);s+=`<clipPath id="${o.p}c${i}"><rect x="${cx-cw}" y="${base-hs}" width="${cw*2}" height="${hs}"/></clipPath>`;
+      out+=`<g clip-path="url(#${o.p}c${i})">`+gl(a,`fill="#e5484d" stroke="#e5484d" stroke-width="${(2+a*9).toFixed(1)}"`)+`</g>`;}
+    if(g>0.01)out+=gl(g,`fill="none" stroke="#0f9d8e" stroke-width="2.2"`);
+  }
+  s+='</defs>'+out;
+  s+=`<line x1="${PL}" x2="${PR}" y1="${base+1.5}" y2="${base+1.5}" stroke="#111" stroke-width="1"/>`;
+  const st=fo<=40?10:20;for(let t=0;t<=fo;t+=st){const x=PL+t/fo*(PR-PL);s+=`<line x1="${x}" x2="${x}" y1="${base+1.5}" y2="${base+5}" stroke="#111"/><text x="${x}" y="${h-4}" font-size="${o.big?13:10.5}" text-anchor="${t==0?'start':t>=fo?'end':'middle'}" fill="#6d6a60">${t}</text>`;}
+  s+=`<rect x="${PR}" y="4" width="5" height="${base-2}" fill="#111"/><text x="${PR-3}" y="${h-4}" font-size="${o.big?13:10.5}" text-anchor="end" font-weight="700">FAB Out ${fo.toFixed(0)}</text>`;
+  // bucket
+  const p=d.post,bx=PR+16,bwid=o.big?36:26,bh=H;let yy=base;
+  ['fabout','eds','pkg','ship'].forEach(kk=>{const hh=p[kk]/inc.target*bh;if(hh<=0)return;yy-=hh;s+=`<rect x="${bx}" y="${yy.toFixed(1)}" width="${bwid}" height="${hh.toFixed(1)}" fill="${COL[kk]}"/>`;});
+  const pt=p.fabout+p.eds+p.pkg+p.ship;
+  s+=`<text x="${bx+bwid+5}" y="${base-1}" font-size="${o.big?18:14}" font-weight="800" ${FONT}>${pt}</text><text x="${bx}" y="${o.big?16:12}" font-size="${o.big?12:10}" fill="#6d6a60">이후</text>`;
+  if(p.goodPost>0)s+=`<text x="${bx}" y="${o.big?32:24}" font-size="${o.big?12:10}" fill="#0f9d8e">양호 ${p.goodPost}</text>`;
+  if(p.leadOut)s+=`<text x="${bx}" y="${o.big?48:36}" font-size="${o.big?11:9}" fill="#6d6a60">선두 이탈</text>`;
+  return s;
+}
+const rows=document.getElementById('rows');
+DATA.incidents.forEach((inc,n)=>{
+  const c=Z.counts(inc),ld=Z.lead(inc),S=inc.states,t=inc.target;
+  const el=document.createElement('div');el.className='row';el.dataset.i=n;
+  el.innerHTML=`<div class="lb"><span class="id">${inc.id} ${inc.sev}</span><div class="tt">${inc.title}</div><div class="pp">${inc.product} · ${inc.line} · 0–${inc.fabOut.toFixed(0)}</div></div>
+  <svg class="ch" viewBox="0 0 1190 89">${rowSvg(inc,1190,89,{p:'r'+n})}</svg>
+  <div class="nums"><div class="dd ${ld.soon?'soon':''}"><span>${ld.d}</span><small>선두 ${ld.lot||'-'}</small></div>
+   <div class="c">Scrap<b class="r">${S.scrap}</b></div><div class="c">잔여<b>${inc.risk}</b></div><div class="c">HOLD<b>${c.hold}</b></div><div class="c">P1<b>${c.p1}</b></div>
+   <div><div class="bar">${Z.KEYS.map(kk=>`<i style="width:${S[kk]/t*100}%;background:${COL[kk]}"></i>`).join('')}</div></div></div>`;
+  el.onclick=()=>Z.modal(inc,(host,inc,w,h)=>{host.innerHTML=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${rowSvg(inc,w,h,{big:1,p:'m'})}</svg>`;});
+  rows.appendChild(el);
+});
+</script></body></html>

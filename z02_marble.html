@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>z02 marble</title>
+<meta name="viewport" content="width=1920">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Noto+Serif+KR:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f3f1ea;--mut:#a9b2c6;--gold:#d9b45a;--gold2:#f3d98a;--glass:rgba(8,13,30,.66);--line:rgba(217,180,90,.35);--serif:'Cormorant Garamond','Noto Serif KR','Batang',serif;
+ --zm-bg:#0b1226;--zm-ink:#f3f1ea;--zm-mut:#a9b2c6;--zm-rule:rgba(217,180,90,.35);--zm-acc:#f3d98a;--zm-font:'Noto Serif KR','Batang',serif;--zm-hf:'Cormorant Garamond','Noto Serif KR',serif;--zm-hw:600;--zm-r:6px;--zm-shade:rgba(2,4,12,.7);--zm-border:1px solid #d9b45a}
+*{box-sizing:border-box}html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#05070f;color:var(--ink);font-family:var(--serif);font-weight:300}
+#bg{position:fixed;left:0;top:0;width:1920px;height:1080px}
+.rib{position:absolute;left:44px;right:44px;top:10px;height:50px;display:flex;align-items:center;gap:34px;background:var(--glass);border:1px solid var(--line);border-radius:6px;padding:0 22px;backdrop-filter:blur(8px)}
+.rib h1{margin:0;font-size:28px;font-weight:600;letter-spacing:.04em;color:var(--gold2)}
+.rib .n{font-size:13px;color:var(--mut);display:flex;align-items:baseline;gap:8px}.rib .n b{font-size:26px;color:var(--ink);font-weight:600}.rib .n.hl b{color:var(--gold2)}
+.p{position:absolute;width:440px;height:320px;background:var(--glass);border:1px solid var(--line);border-radius:8px;backdrop-filter:blur(8px);box-shadow:0 10px 40px rgba(0,0,0,.45);cursor:pointer;transition:border-color .2s,transform .2s}
+.p:hover{border-color:var(--gold2);transform:translateY(-3px)}
+.p .hd{position:absolute;left:16px;right:16px;top:8px}
+.p .id{font-size:12px;color:var(--gold);letter-spacing:.08em}.p .tt{font-family:'Noto Serif KR',serif;font-size:17px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:290px}
+.p .dd{position:absolute;right:16px;top:6px;text-align:right;font-size:34px;font-weight:600;line-height:1;color:var(--ink)}.p .dd.soon{color:var(--gold2);text-shadow:0 0 14px rgba(243,217,138,.7)}
+.p .dd small{display:block;font-size:11px;color:var(--mut);font-weight:300;margin-top:3px}
+.p canvas{position:absolute;left:12px;top:64px}
+.p svg{position:absolute;left:0;top:0}
+.p .ft{position:absolute;left:16px;right:16px;bottom:8px;font-size:12.5px;color:var(--mut);display:flex;gap:14px;font-family:'Noto Serif KR',serif}.p .ft b{color:var(--ink);font-weight:600}
+.bar{position:absolute;left:12px;width:356px;bottom:32px;height:6px;display:flex}.bar i{height:100%}
+.k text{font-family:'Noto Serif KR',serif}
+</style></head><body>
+<canvas id="bg" width="960" height="540"></canvas>
+<div class="rib" id="rib"></div>
+<div id="stage"></div>
+<script src="data.js"></script><script src="wave.js"></script><script src="z_common.js"></script>
+<script>
+const {COL,num,k}=Z;
+// ---- noise ----
+function h2(x,y){let n=Math.imul(x,374761393)+Math.imul(y,668265263)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296}
+function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+ return h2(xi,yi)*(1-u)*(1-v)+h2(xi+1,yi)*u*(1-v)+h2(xi,yi+1)*(1-u)*v+h2(xi+1,yi+1)*u*v}
+function fbm(x,y){let s=0,a=.5;for(let i=0;i<4;i++){s+=a*vn(x,y);x=x*2.03+17;y=y*2.03+9;a*=.5}return s}
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+// ---- background slab ----
+(function(){const c=document.getElementById('bg'),g=c.getContext('2d'),im=g.createImageData(960,540);
+ for(let y=0;y<540;y++)for(let x=0;x<960;x++){const X=x/110,Y=y/110;
+  const qx=fbm(X,Y),qy=fbm(X+5.2,Y+1.3),rx=fbm(X+4*qx+1.7,Y+4*qy+9.2),ry=fbm(X+4*qx+8.3,Y+4*qy+2.8);
+  const f=fbm(X+4*rx,Y+4*ry),v=Math.abs(Math.sin((X*1.3+Y*.7+f*5)*3.1));const vein=Math.pow(1-v,14);
+  let col=mix([5,9,22],[26,42,84],sm(.25,.8,f));col=mix(col,[235,238,250],vein*.75);
+  const gold=Math.pow(1-Math.abs(Math.sin((X*.6-Y*1.1+rx*6)*2.2)),30);col=mix(col,[217,180,90],gold*.8);
+  const i=(y*960+x)*4;im.data[i]=col[0];im.data[i+1]=col[1];im.data[i+2]=col[2];im.data[i+3]=255}
+ g.putImageData(im,0,0)})();
+// ---- plot marble ----
+const AMB=[242,169,59],BLU=[59,130,246],RED=[229,72,77];
+function samp(arr,u){u=Math.max(0,Math.min(1,u))*(arr.length-1);const i=Math.floor(u),j=Math.min(arr.length-1,i+1);return arr[i]+(arr[j]-arr[i])*(u-i)}
+function paint(cv,inc,gx,gy){
+ const w=cv.width,h=cv.height,g=cv.getContext('2d'),im=g.createImageData(w,h),d=Wave.compute(inc,{n:200});
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const u=x/w,v=1-y/h,X=(gx+x)/70,Y=(gy+y)/70;
+  const wx=fbm(X,Y),wy=fbm(X+3.1,Y+7.7);
+  const a0=samp(d.inc,u)/d.max;
+  const amp=.035+.05*a0;
+  const uu=u+(wx-.5)*amp*2.2,vv=v+(wy-.5)*amp*1.6;
+  const a=samp(d.inc,uu)/d.max,s=samp(d.scrap,uu)/d.max;
+  const ha=a*.96,al=sm(0,.012,ha-vv);
+  const i=(y*w+x)*4;
+  if(al<=0){im.data[i+3]=0;continue}
+  const sw=2.5+a*5,fq=fbm(X*1.2+wx*sw,Y*1.2+wy*sw),vn1=Math.abs(Math.sin((X*2.1+fq*sw*2)*2.4));
+  const dark=Math.pow(1-vn1,5),white=Math.pow(vn1,22);
+  let base=mix(AMB,BLU,Math.pow(u,1.6));
+  const depth=sm(0,.5,(ha-vv)/Math.max(ha,.05));
+  base=mix(mix(base,[255,246,220],.35*(1-depth)),base,depth);
+  base=mix(base,[22,28,58],dark*.55*(.4+depth));
+  if(vv<s*.96){base=mix(RED,[110,18,30],dark*.7)}
+  base=mix(base,[255,255,255],white*.55);
+  im.data[i]=base[0];im.data[i+1]=base[1];im.data[i+2]=base[2];im.data[i+3]=Math.round(255*al)}
+ g.putImageData(im,0,0)}
+// plot geometry + overlay svg
+function overlay(inc,L,top,pw,ph,o){
+ o=o||{};const d=Wave.compute(inc,{n:200}),fo=inc.fabOut,R=L+pw,base=top+ph;let s='';
+ s+=`<path d="${Wave.linePath(d.xs,d.good,L,R,top,base,d.max)}" fill="none" stroke="#f3d98a" stroke-width="${o.big?2.6:1.8}" style="filter:drop-shadow(0 0 3px #d9b45a)"/>`;
+ s+=`<line x1="${L}" x2="${R}" y1="${base}" y2="${base}" stroke="#a9b2c6" stroke-width=".8"/>`;
+ const st=fo<=40?10:20,fs=o.big?13:10.5;
+ for(let t=0;t<=fo;t+=st){const x=L+t/fo*pw;s+=`<line x1="${x}" x2="${x}" y1="${base}" y2="${base+4}" stroke="#a9b2c6"/><text x="${x}" y="${base+(o.big?18:14)}" font-size="${fs}" fill="#a9b2c6" text-anchor="${t==0?'start':t>=fo?'end':'middle'}">${t}</text>`;}
+ s+=`<line x1="${R}" x2="${R}" y1="${top-2}" y2="${base}" stroke="#f3d98a" stroke-width="3"/><text x="${R-4}" y="${top+10}" font-size="${fs}" fill="#f3d98a" text-anchor="end">FAB Out ${fo.toFixed(0)}</text>`;
+ if(inc.lead&&inc.lead.prog<fo){const lx=L+inc.lead.prog/fo*pw,i=Math.round(inc.lead.prog/fo*199),ly=base-Math.max(d.inc[i],d.good[i])/d.max*ph;
+  s+=`<line x1="${lx}" x2="${lx}" y1="${ly-12}" y2="${ly}" stroke="#fff" stroke-width="1.5"/><circle cx="${lx}" cy="${ly-15}" r="4" fill="none" stroke="#fff" stroke-width="1.8"/>`;}
+ const p=d.post,bw=o.big?40:30,bx=R+14,pt=p.fabout+p.eds+p.pkg+p.ship;let yy=base;
+ ['fabout','eds','pkg','ship'].forEach(kk=>{const hh=p[kk]/inc.target*ph;if(hh<=0)return;yy-=hh;s+=`<rect x="${bx}" y="${yy}" width="${bw}" height="${hh}" fill="${COL[kk]}" opacity=".9"/>`});
+ s+=`<text x="${bx}" y="${top+10}" font-size="${fs}" fill="#a9b2c6">이후</text><text x="${bx+bw+4}" y="${base-2}" font-size="${o.big?18:14}" fill="#fff">${pt}</text>`;
+ if(p.goodPost>0)s+=`<text x="${bx}" y="${top+(o.big?26:23)}" font-size="${fs}" fill="#f3d98a">양호 ${p.goodPost}</text>`;
+ if(p.leadOut)s+=`<text x="${bx}" y="${top+(o.big?42:36)}" font-size="${fs-1}" fill="#a9b2c6">선두 이탈</text>`;
+ return s}
+// ---- ribbon ----
+const items=[['진행 사고',k.count],['대상',num(k.target)],['Scrap',num(k.scrap)],['잔여 위험',num(k.risk)],['HOLD',k.hold],['P1',k.p1],['임박 ≤3일',k.soon]];
+document.getElementById('rib').innerHTML='<h1>Quality Incidents · 사고 현황</h1>'+items.map((a,i)=>`<div class="n${i==6?' hl':''}">${a[0]}<b>${a[1]}</b></div>`).join('')+`<div class="n" style="margin-left:auto">${DATA.todayFull}</div>`;
+// ---- layout ----
+const J=[[0,0],[6,-4],[-4,6],[2,2],null,[-6,-2],[4,6],[2,-4],null,[-4,0],[6,4],null];
+const pos=[],xs0=44,gap=24,ys=[70,404,738];
+for(let r=0;r<3;r++)for(let c=0;c<4;c++)pos.push([xs0+c*(440+gap),ys[r]]);
+const order=[0,1,2,3,'K1',4,5,6,7,8,9,'K2'],stage=document.getElementById('stage');
+const J2=[[0,0],[8,-6],[-6,8],[4,-2],[0,0],[-8,-2],[6,10],[0,-6],[-4,6],[-8,2],[8,-4],[0,0]];
+function hb(t,rows,w,h,col){const mx=Math.max(...rows.map(r=>r[1])),dy=(h-20)/rows.length;
+ return `<text x="0" y="12" font-size="14" fill="#f3d98a">${t}</text>`+rows.map((r,i)=>{const y=22+i*dy,bw=(w-130)*r[1]/mx;return `<text x="0" y="${y+dy*.6}" font-size="12" fill="#a9b2c6">${r[0]}</text><rect x="92" y="${y+3}" width="${bw}" height="2.5" fill="${col}"/><circle cx="${92+bw}" cy="${y+4.2}" r="3.5" fill="${col}"/><text x="${92+bw+10}" y="${y+dy*.6}" font-size="12" fill="#f3f1ea">${num(r[1])}</text>`}).join('')}
+order.forEach((o,i)=>{
+ const [px,py]=pos[i],[dx,dy]=J2[i],el=document.createElement('div');el.className='p';el.style.left=(px+dx)+'px';el.style.top=(py+dy)+'px';
+ if(typeof o==='string'){
+  let body;
+  if(o==='K1')body=`<g transform="translate(18 14)">${hb('원인별 대상 wafer',k.causes.map(c=>[c.name,c.target]),404,138,'#f3d98a')}</g><g transform="translate(18 168)">${hb('제품 TOP',k.products.slice(0,4).map(c=>[c.name,c.target]),404,138,'#ffffff')}</g>`;
+  else{const tot=k.target+k.good,fr=k.target/tot,r=44,C=2*Math.PI*r;
+   const mxd=Math.max(...k.due.map(d=>d.wafers)),bw=400/21;
+   body=`<g transform="translate(18 14)"><text x="0" y="12" font-size="14" fill="#f3d98a">양호 대 사고 wafer</text>
+   <g transform="translate(52 76)"><circle r="${r}" fill="none" stroke="#f3d98a" stroke-width="10" opacity=".9"/><circle r="${r}" fill="none" stroke="#e5484d" stroke-width="10" stroke-dasharray="${C*fr} ${C}" transform="rotate(-90)"/></g>
+   <text x="118" y="60" font-size="13" fill="#e5484d">사고 ${num(k.target)}</text><text x="118" y="82" font-size="13" fill="#f3d98a">양호 ${num(k.good)}</text><text x="118" y="104" font-size="12" fill="#a9b2c6">양호 ${(k.good/k.target).toFixed(1)}배</text>
+   <g transform="translate(270 24)">${k.stages.map((s,j)=>`<rect x="0" y="${j*13}" width="${s.wafers/Math.max(...k.stages.map(z=>z.wafers))*80}" height="8" fill="${COL[s.key]}"/><text x="${s.wafers/Math.max(...k.stages.map(z=>z.wafers))*80+4}" y="${j*13+8}" font-size="10" fill="#a9b2c6">${s.label} ${num(s.wafers)}</text>`).join('')}</g></g>
+   <g transform="translate(18 150)"><text x="0" y="12" font-size="14" fill="#f3d98a">FAB Out 도래 (선두 D-day 별 wafer)</text>${k.due.map((d,j)=>{const hh=d.wafers/mxd*86;return `<rect x="${j*bw}" y="${130-hh}" width="${bw-3}" height="${Math.max(hh,1)}" fill="${j<=3?'#f3d98a':'#8a94b4'}" ${j<=3?'style="filter:drop-shadow(0 0 4px #f3d98a)"':''}/>`}).join('')}<line x1="0" x2="400" y1="130" y2="130" stroke="#a9b2c6"/>${[0,5,10,15,20].map(t=>`<text x="${t*bw}" y="146" font-size="11" fill="#a9b2c6">D-${t}</text>`).join('')}</g>`}
+  el.style.cursor='default';el.innerHTML=`<svg class="k" width="440" height="320">${body}</svg>`;stage.appendChild(el);el.style.pointerEvents='none';return}
+ const inc=DATA.incidents[o],c=Z.counts(inc),ld=Z.lead(inc),S=inc.states,t=inc.target;
+ const L=12,pw=(440-24)/1.17,ptop=64,ph=170;
+ el.dataset.i=o;
+ el.innerHTML=`<div class="hd"><div class="id">${inc.id} · ${inc.sev} · ${inc.product} ${inc.line}</div><div class="tt">${inc.title}</div></div>
+ <div class="dd ${ld.soon?'soon':''}">${ld.d}<small>선두 ${ld.lot||'-'}</small></div><canvas width="${Math.round(pw)}" height="${ph}"></canvas>
+ <svg width="440" height="320">${overlay(inc,L,ptop,pw,ph)}</svg>
+ <div class="bar">${Z.KEYS.map(kk=>`<i style="width:${S[kk]/t*100}%;background:${COL[kk]}"></i>`).join('')}</div>
+ <div class="ft"><span>Scrap <b style="color:#ff7a80">${S.scrap}</b></span><span>잔여 <b>${inc.risk}</b></span><span>HOLD <b>${c.hold}</b></span><span>P1 <b>${c.p1}</b></span><span style="margin-left:auto">대상 <b>${t}</b></span></div>`;
+ el.onclick=()=>Z.modal(inc,(host,inc,w,h)=>{
+  const cv=document.createElement('canvas'),L2=24,pw2=(w-48)/1.17,top2=14,ph2=h-62;cv.width=Math.round(pw2);cv.height=ph2;cv.style.cssText=`position:absolute;left:${L2}px;top:${top2}px`;host.appendChild(cv);
+  paint(cv,inc,120,300);host.insertAdjacentHTML('beforeend',`<svg width="${w}" height="${h}" style="position:absolute;left:0;top:0">${overlay(inc,L2,top2,pw2,ph2,{big:1})}</svg>`)});
+ stage.appendChild(el);
+ requestAnimationFrame(()=>paint(el.querySelector('canvas'),inc,px+dx+L,py+dy+ptop));
+});
+</script></body></html>

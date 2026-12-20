@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>z06 트레이딩 카드</title>
+<style>
+:root{--bg:#0d0b1a;--ink:#ece9ff;--mute:#9a95c4;--holo:conic-gradient(from 20deg,#ff6ec7,#ffd86e,#6effa8,#6ec9ff,#b36eff,#ff6ec7)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:radial-gradient(circle at 50% 0,#2a1d5a,#0d0b1a 70%);color:var(--ink);font-family:"Malgun Gothic","Noto Sans KR",sans-serif}
+body{padding:8px 19px}
+.top{height:34px;display:flex;justify-content:space-between;align-items:center}
+.top h1{font-size:24px;letter-spacing:.14em;background:var(--holo);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+.top span{font-size:12px;color:var(--mute)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;height:150px;margin:4px 0 6px}
+.kp{border:1px solid #4b3f8f;background:rgba(30,22,70,.7);border-radius:10px;padding:6px 10px;overflow:hidden}
+.kp h3{font-size:13px;display:flex;justify-content:space-between;border-bottom:1px solid #4b3f8f;padding-bottom:2px;margin-bottom:3px;color:#ffd86e}
+.kp h3 span{font-weight:400;color:var(--mute);font-size:11px}
+.kp svg{display:block}
+.rows{display:grid;grid-template-columns:repeat(5,350px);justify-content:space-between;row-gap:12px;padding:4px 6px}
+.card{width:350px;height:403px;border-radius:16px;padding:6px;background:var(--holo);cursor:pointer;position:relative;transition:transform .15s;box-shadow:0 6px 18px #000a}
+.card:nth-child(odd){transform:rotate(-1.1deg)}.card:nth-child(even){transform:rotate(1deg)}
+.card:hover{transform:rotate(0) scale(1.03);z-index:3}
+.in{height:100%;border-radius:11px;background:linear-gradient(170deg,#1c1545,#120d30);padding:7px 8px;display:flex;flex-direction:column;gap:5px;position:relative;overflow:hidden}
+.nm{display:flex;justify-content:space-between;align-items:center}
+.nm b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:235px}
+.nm i{font-style:normal;font-size:11px;color:#ffd86e;letter-spacing:-1px}
+.id{font-size:11px;color:var(--mute);margin-top:-3px}
+.art{height:178px;border-radius:6px;border:2px solid #d9c36e;position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(255,110,199,.28),rgba(110,201,255,.22) 40%,rgba(110,255,168,.2) 70%,rgba(179,110,255,.3)),#0a0820}
+.art svg{position:absolute;left:0;top:0}
+.dday{position:absolute;left:4px;top:3px;background:#0a0820cc;border:1px solid #ffd86e;border-radius:6px;padding:1px 7px;text-align:left;line-height:1.1}
+.dday b{font-size:22px;color:#ffd86e}.dday.hot b{color:#ff5f73}.dday em{display:block;font-style:normal;font-size:10px;color:var(--mute)}
+.ty{font-size:11px;color:var(--mute);display:flex;justify-content:space-between;border-top:1px solid #4b3f8f;border-bottom:1px solid #4b3f8f;padding:2px 0}
+.sl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sl div{border:1px solid #6a5cc0;border-radius:8px;background:#1a1450;text-align:center;padding:2px 0;font-size:11px;color:var(--mute);line-height:1.15}
+.sl b{display:block;font-size:22px;color:var(--ink)}
+.sl .r{background:#7a1830;border-color:#ff5f73}.sl .r b{color:#fff}
+.sb{display:flex;height:9px;border-radius:4px;overflow:hidden}.sb i{display:block}
+.sg{display:flex;justify-content:space-between;font-size:10px;color:var(--mute)}
+.sg u{display:inline-block;width:7px;height:7px;margin-right:2px;text-decoration:none;border-radius:2px}
+.fl{font-size:11px;color:#c5c1ea;line-height:1.35;height:30px;overflow:hidden;font-style:italic}
+.ft{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute)}
+.modal{position:fixed;inset:0;background:rgba(5,3,16,.8);display:none;align-items:center;justify-content:center;z-index:9}
+.modal.on{display:flex}
+.mp{width:1780px;height:1000px;border-radius:20px;padding:6px;background:var(--holo);position:relative}
+.mi{height:100%;border-radius:15px;background:linear-gradient(170deg,#1c1545,#0f0a28);padding:18px 24px;display:grid;grid-template-columns:780px 1fr;grid-template-rows:auto 1fr;gap:10px 26px}
+.x{position:absolute;right:22px;top:12px;font-size:32px;cursor:pointer;z-index:2}
+.mh{grid-column:1/3;display:flex;align-items:baseline;gap:14px;border-bottom:1px solid #4b3f8f;padding-bottom:6px}
+.mh h2{font-size:28px}.mh i{font-style:normal;color:#ffd86e;font-size:18px}.mh span{color:var(--mute);font-size:13px}
+.big{border:3px solid #d9c36e;border-radius:10px;position:relative;overflow:hidden;height:660px;background:linear-gradient(135deg,rgba(255,110,199,.28),rgba(110,201,255,.22) 40%,rgba(110,255,168,.2) 70%,rgba(179,110,255,.3)),#0a0820}
+.big svg{position:absolute;left:0;top:0}
+.big .dday{transform:scale(1.5);transform-origin:top left;left:12px;top:12px}
+.ml .sl{margin-top:12px}.ml .sl div{font-size:13px;padding:6px 0}.ml .sl b{font-size:34px}
+.ml .sb{height:16px;margin-top:14px}.ml .sg{font-size:12px;margin-top:5px}
+.mr h4{color:#ffd86e;border-bottom:1px solid #4b3f8f;margin:6px 0 4px;font-size:14px}
+.mr p,.mr li{font-size:14px;line-height:1.55}.mr ul{padding-left:20px}
+.mg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}
+.mg div{border:1px solid #6a5cc0;border-radius:8px;background:#1a1450;text-align:center;padding:3px 0;font-size:11px;color:var(--mute)}
+.mg b{display:block;font-size:20px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px}
+th{background:#2d2370;font-weight:400;padding:3px;color:#ffd86e}
+td{text-align:center;padding:2px 3px;border-bottom:1px solid #2d2370;height:27px;font-size:12.5px}
+tr.h td{background:#5a1428;color:#ffb3bd;font-weight:700}
+</style>
+</head>
+<body>
+<div class="top"><h1>INCIDENT TRADING CARDS</h1><span>카드 아트 = 밀도 파형 (x: 0 → FAB Out) · 스탯 = Scrap / HOLD / P1 · 별 = 등급 · 클릭 = 상세</span></div>
+<div class="kpi" id="kpi"></div>
+<div class="rows" id="rows"></div>
+<div class="modal" id="modal"></div>
+<script src="data.js"></script>
+<script src="wave.js"></script>
+<script>
+(function(){
+var D=window.DATA,INC=D.incidents;
+var SC={scrap:'#ff5f73',fabin:'#f2a93b',fabout:'#4f8dff',eds:'#9b6bff',pkg:'#ff6ec7',ship:'#3ddc84',good:'#2dd4bf'};
+var SN={scrap:'Scrap',fabin:'FAB In',fabout:'FAB Out',eds:'EDS',pkg:'PKG',ship:'출하'};
+var STAR={'긴급':5,'주의':4,'관찰':3,'종결임박':2},f1=function(v){return v.toFixed(1)};
+function T(x,y,s,o){o=o||{};return '<text x="'+f1(x)+'" y="'+f1(y)+'" font-size="'+(o.s||10)+'" fill="'+(o.c||'#9a95c4')+'" text-anchor="'+(o.a||'start')+'"'+(o.b?' font-weight="700"':'')+'>'+s+'</text>';}
+function bar(x,y,w,h,c){return '<rect x="'+f1(x)+'" y="'+f1(y)+'" width="'+f1(Math.max(0,w))+'" height="'+h+'" fill="'+c+'"/>';}
+function kpi(){
+  var A=D.agg,W=430,s='';
+  // 1 cause
+  var mx=Math.max.apply(null,A.byCause.map(function(c){return c.target}));
+  var k1='<svg width="'+W+'" height="112">';
+  A.byCause.forEach(function(c,i){var y=i*21+2,bw=(c.target/mx)*250;
+    k1+=T(0,y+13,c.name,{c:'#ece9ff',s:12})+bar(104,y+2,bw*(1-c.scrap/c.target),14,'#7aa2ff')+bar(104+bw*(1-c.scrap/c.target),y+2,bw*c.scrap/c.target,14,SC.scrap)+T(110+bw,y+13,c.count+'건 · '+c.target,{c:'#ece9ff',s:11});});
+  k1+='</svg>';
+  s+='<div class="kp"><h3>원인별 사고 물량<span>wafer · 적색=Scrap</span></h3>'+k1+'</div>';
+  // 2 product
+  var pm=Math.max.apply(null,A.byProduct.map(function(c){return c.target}));
+  var k2='<svg width="'+W+'" height="112">';
+  A.byProduct.slice(0,4).forEach(function(c,i){var y=i*27+2,bw=c.target/pm*270,sc=c.scrap/c.target*bw,rk=c.risk/c.target*bw;
+    k2+=T(0,y+16,(i+1)+'. '+c.name,{c:'#ece9ff',s:12,b:1})+bar(100,y+3,sc,18,SC.scrap)+bar(100+sc,y+3,rk,18,SC.fabin)+bar(100+sc+rk,y+3,bw-sc-rk,18,'#5b5690')+T(106+bw,y+17,c.target+' ('+c.count+'건)',{c:'#ece9ff',s:11});});
+  k2+=T(100,108,'■ Scrap  ■ 위험(FAB In~EDS)  ■ 기타',{s:10});
+  k2+='</svg>';
+  s+='<div class="kp"><h3>제품 TOP<span>사고 물량 순</span></h3>'+k2+'</div>';
+  // 3 good vs incident donut
+  var tot=A.target+A.good,r=40,cx=52,cy=56,C=2*Math.PI*r,ig=A.target/tot*C;
+  var k3='<svg width="'+W+'" height="112"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+SC.good+'" stroke-width="16"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+SC.fabin+'" stroke-width="16" stroke-dasharray="'+f1(ig)+' '+f1(C)+'" transform="rotate(-90 '+cx+' '+cy+')"/>'
+   +T(cx,cy+2,Math.round(A.target/tot*100)+'%',{a:'middle',s:18,c:'#ece9ff',b:1,f:'Batang'})+T(cx,cy+16,'사고',{a:'middle',s:10});
+  k3+=T(120,22,'사고 '+A.target.toLocaleString()+' wafer',{s:14,c:'#ece9ff',b:1})+T(120,44,'양호 '+A.good.toLocaleString()+' wafer (겹침)',{s:14,c:SC.good,b:1})
+    +T(120,68,'Scrap '+A.scrap.toLocaleString()+'  ·  위험 '+A.risk.toLocaleString(),{s:12,c:'#ece9ff'})+T(120,88,'HOLD lot '+A.holdLots+' · P1 lot '+A.p1Lots,{s:12,c:'#ff5f73',b:1})+'</svg>';
+  s+='<div class="kp"><h3>양호 대 사고 비율<span>wafer 기준</span></h3>'+k3+'</div>';
+  // 4 stage + schedule
+  var st=A.stageTotals,sum=st.reduce(function(a,x){return a+x.wafers},0),x0=0;
+  var k4='<svg width="'+W+'" height="112">';
+  st.forEach(function(q){var w=q.wafers/sum*W;k4+=bar(x0,0,w,14,SC[q.key])+(w>26?T(x0+w/2,11,q.wafers,{a:'middle',s:10,c:'#fff',b:1}):'');x0+=w;});
+  var lg=0;st.forEach(function(q,i){k4+=bar(i*70,20,8,8,SC[q.key])+T(i*70+11,28,SN[q.key],{s:10,c:'#ece9ff'});});
+  var dm=Math.max.apply(null,A.due.map(function(q){return q.wafers}))||1,bwid=(W-30)/21;
+  A.due.forEach(function(q,i){var h=q.wafers/dm*46;k4+=bar(i*bwid+2,90-h,bwid-2,h,i<=3?SC.scrap:SC.fabout);if(i%5===0)k4+=T(i*bwid+bwid/2,104,'D+'+i,{a:'middle',s:10});});
+  var im=A.due.slice(0,4).reduce(function(a,q){return a+q.wafers},0);
+  k4+=T(W,40,'FAB Out 도래 예정 · 임박(D+3 이내) '+im+' wafer',{a:'end',s:11,c:SC.scrap,b:1})+'<line x1="0" x2="'+W+'" y1="90" y2="90" stroke="#6a5cc0"/></svg>';
+  s+='<div class="kp"><h3>단계 분포 · FAB Out 일정<span>적색=임박 ≤D+3</span></h3>'+k4+'</div>';
+  document.getElementById('kpi').innerHTML=s;
+}
+
+
+function stars(n){return '★★★★★'.slice(0,n)}
+function art(inc,w,h,px){return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+Wave.svg(inc,{w:w,h:h,pad:10,legend:false,prefix:px,colors:{good:'#2dd4bf',scrap:'#ff5f73',axis:'#9a95c4',text:'#c5c1ea',fabin:'#f2a93b',fabout:'#4f8dff',eds:'#9b6bff',pkg:'#ff6ec7',ship:'#3ddc84'}})+'</svg>';}
+function stat(inc){var L=inc.lots;return {hold:L.filter(function(l){return l.status==='HOLD'}).length,p1:L.filter(function(l){return l.prio==='P1'}).length,wait:L.filter(function(l){return l.status==='WAIT'}).length};}
+function sbar(inc){return '<div class="sb">'+D.stages.map(function(g){var n=inc.states[g.key];return n?'<i style="width:'+n/inc.target*100+'%;background:'+SC[g.key]+'"></i>':''}).join('')+'</div>';}
+function sleg(inc){return '<div class="sg">'+D.stages.map(function(g){return '<span><u style="background:'+SC[g.key]+'"></u>'+SN[g.key].replace('FAB ','')+' '+inc.states[g.key]+'</span>'}).join('')+'</div>';}
+function slots(inc){var s=stat(inc);return '<div class="sl"><div><b style="color:#ff5f73">'+inc.scrap+'</b>Scrap</div><div class="'+(s.hold?'r':'')+'"><b>'+s.hold+'</b>HOLD</div><div><b>'+s.p1+'</b>P1</div></div>';}
+function dday(inc){var hot=inc.leadEta!==null&&inc.leadEta<=3;return '<div class="dday'+(hot?' hot':'')+'"><b>'+(inc.lead?'D-'+inc.leadEta:'이탈')+'</b><em>'+(inc.lead?inc.lead.lotid:'선두 FAB Out 통과')+'</em></div>';}
+var rows=document.getElementById('rows');
+INC.forEach(function(inc,i){
+  rows.insertAdjacentHTML('beforeend','<div class="card" data-i="'+i+'"><div class="in"><div class="nm"><b>'+inc.title+'</b><i>'+stars(STAR[inc.sev]||2)+'</i></div><div class="id">'+inc.id+' · '+inc.sev+' · '+inc.product+' '+inc.line+'</div>'
+   +'<div class="art">'+art(inc,324,178,'c'+i+'_')+dday(inc)+'</div><div class="ty"><span>'+inc.cause+'</span><span>0–'+inc.fabOut+' · '+inc.gen+'</span></div>'+slots(inc)+sbar(inc)+sleg(inc)
+   +'<div class="fl">'+inc.report.split('.')[0]+'.</div><div class="ft"><span>양호 '+inc.goodWafers+' (겹침)</span><span>사고 '+inc.target+' wafer</span></div></div></div>');
+});
+function openModal(i){
+  var inc=INC[i],m=document.getElementById('modal'),ls=inc.lots.slice().sort(function(a,b){return b.prog-a.prog}),s=stat(inc);
+  m.innerHTML='<div class="mp"><span class="x" id="mx">&times;</span><div class="mi"><div class="mh"><h2>'+inc.id+' '+inc.title+'</h2><i>'+stars(STAR[inc.sev]||2)+' '+inc.sev+'</i><span>'+inc.cause+' · '+inc.product+' · '+inc.line+' · '+inc.gen+' · '+inc.steps.join(', ')+'</span></div>'
+   +'<div class="ml"><div class="big">'+art(inc,768,660,'m_')+dday(inc)+'</div>'+slots(inc)+sbar(inc)+sleg(inc)+'</div>'
+   +'<div class="mr"><h4>보고서 요약</h4><p>'+inc.report+'</p><h4>조치</h4><ul>'+inc.actions.map(function(a){return '<li>'+a+'</li>'}).join('')+'</ul><h4>지표</h4><div class="mg"><div><b>'+inc.target+'</b>대상</div><div><b>'+inc.risk+'</b>위험</div><div><b style="color:#2dd4bf">'+inc.goodWafers+'</b>양호</div><div><b>'+ls.length+'</b>사고 lot</div><div><b>'+s.wait+'</b>WAIT</div><div><b>'+(inc.lead?inc.lead.prog:'-')+'</b>선두 진행도</div></div>'
+   +'<h4>전체 lot ('+ls.length+')</h4><table><tr><th>Lot</th><th>wf</th><th>단계</th><th>Step</th><th>진행도</th><th>FAB Out</th><th>D-day</th><th>상태</th><th>우선</th></tr>'+ls.map(function(l){var d=l.etaDays==null?'-':(l.etaDays>0?'D-'+l.etaDays:'D+'+(-l.etaDays));return '<tr class="'+(l.status==='HOLD'?'h':'')+'"><td>'+l.lotid+'</td><td>'+l.wf+'</td><td style="color:'+SC[l.stage]+'">'+SN[l.stage]+'</td><td>'+(l.step||'-')+'</td><td>'+l.prog+'</td><td>'+(l.fabOut||'-')+'</td><td>'+d+'</td><td>'+(l.status||'-')+'</td><td>'+(l.prio||'-')+'</td></tr>'}).join('')+'</table></div></div></div>';
+  m.classList.add('on');document.getElementById('mx').onclick=function(){m.classList.remove('on')};
+}
+var md=document.getElementById('modal');md.addEventListener('click',function(e){if(e.target===md)md.classList.remove('on')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')md.classList.remove('on')});
+rows.addEventListener('click',function(e){var c=e.target.closest('.card');if(c)openModal(+c.dataset.i)});
+kpi();
+})();
+</script>
+</body>
+</html>

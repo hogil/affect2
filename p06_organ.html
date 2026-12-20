@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>p06 파이프 오르간 — 품질 사고 현황</title>
+<meta name="viewport" content="width=1920">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Serif+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--brass:#d9b25a;--brass2:#a8802e;--ivory:#f0e6cc;--sub:#b9a780;--dark:#1a0f07;
+--m-bg:#2a1809;--m-ink:#f0e6cc;--m-sub:#b9a780;--m-line:rgba(217,178,90,.38);--m-acc:#e9c15f;--m-font:'Noto Serif KR','Batang',serif;--m-head:'Cormorant Garamond','Noto Serif KR',serif;--m-radius:6px;--m-border:2px solid #b88a35;--m-hold:#ff6a55;--m-leadbg:rgba(217,178,90,.22);--m-back:rgba(8,4,1,.72);--m-gfx:#150b04;--m-shadow:0 30px 80px rgba(0,0,0,.8)}
+*{box-sizing:border-box}html,body{margin:0;width:1920px;height:1080px;overflow:hidden;color:var(--ivory);font-family:'Noto Serif KR','Batang',serif}
+body{background:radial-gradient(1500px 900px at 50% 30%,#3a2110,#1d1008 75%,#120804),#1d1008}
+body:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,200,120,.035) 0 1px,transparent 1px 9px),repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 23px)}
+#hd{position:absolute;left:20px;top:6px;width:1880px;height:56px;display:flex;align-items:center;gap:18px}
+#hd h1{margin:0;font-family:'Cormorant Garamond','Noto Serif KR',serif;font-size:34px;font-weight:700;letter-spacing:.04em;color:var(--brass);text-shadow:0 2px 0 #000,0 0 14px rgba(217,178,90,.35);white-space:nowrap}
+#hd h1 small{font-size:15px;font-weight:600;color:var(--sub);margin-left:12px;letter-spacing:.08em}
+.pl{display:flex;gap:8px;margin-left:auto}
+.pl div{min-width:104px;padding:3px 12px 4px;border:1.5px solid var(--brass2);background:linear-gradient(180deg,#5a3a14,#2e1b09);border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,230,160,.3),0 2px 4px rgba(0,0,0,.5)}
+.pl b{display:block;font-family:'Cormorant Garamond','Noto Serif KR',serif;font-size:25px;line-height:1.05;color:#f6dd96}
+.pl span{font-size:11px;color:var(--sub)}.pl .hot b{color:#ff8a6a}
+#grid{position:absolute;left:20px;top:68px;width:1880px}
+.cell{position:absolute;width:364px;height:392px;cursor:pointer;border-radius:10px 10px 4px 4px;border:2px solid #7a5420;background:linear-gradient(180deg,#46270f,#2b1709);box-shadow:inset 0 0 0 1px rgba(255,220,140,.18),0 8px 18px rgba(0,0,0,.55);transition:filter .2s,transform .2s}
+.cell:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.cell.soon{border-color:#e4573c;box-shadow:inset 0 0 0 1px rgba(255,120,90,.4),0 0 20px rgba(228,87,60,.35),0 8px 18px rgba(0,0,0,.55)}
+.cell svg{display:block}
+#console{position:absolute;left:20px;top:866px;width:1880px;height:206px;display:flex;gap:20px}
+.kp{width:455px;height:206px;border:2px solid #7a5420;border-radius:8px;background:linear-gradient(180deg,#3d2210,#24130a);box-shadow:inset 0 0 0 1px rgba(255,220,140,.18),0 6px 14px rgba(0,0,0,.6)}
+.kp svg{display:block}
+</style></head><body>
+<div id="hd"></div><div id="grid"></div><div id="console"></div>
+<script src="data.js"></script><script src="wave.js"></script><script src="z78_common.js"></script>
+<script>
+(function(){
+var D=DATA,Z=Z78,K=Z.kpi();
+var C={scrap:'#e5483a',fabin:'#ffc24a',fabout:'#3b9cf0',eds:'#9a6ae0',pkg:'#e8509a',ship:'#46c070'};
+var GOOD='#46d6c0',BR='#d9b25a',IV='#f0e6cc',SUB='#b9a780';
+var f=function(v){return v.toFixed(1)};
+var SERIF="'Noto Serif KR','Batang',serif",DISP="'Cormorant Garamond','Noto Serif KR',serif";
+
+function defs(px){
+  return '<defs>'+
+  '<linearGradient id="'+px+'br" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5c3d10"/><stop offset=".22" stop-color="#c79a3c"/><stop offset=".42" stop-color="#fff1b4"/><stop offset=".62" stop-color="#d9ac48"/><stop offset="1" stop-color="#4c320c"/></linearGradient>'+
+  '<linearGradient id="'+px+'rd" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#5a0f08"/><stop offset=".35" stop-color="#ef5a48"/><stop offset=".5" stop-color="#ffa090"/><stop offset=".75" stop-color="#c8301f"/><stop offset="1" stop-color="#4a0b06"/></linearGradient>'+
+  '<linearGradient id="'+px+'iv" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff8e4"/><stop offset="1" stop-color="#d8c9a0"/></linearGradient>'+
+  '<linearGradient id="'+px+'vl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0d0603"/><stop offset="1" stop-color="#26140a"/></linearGradient>'+
+  '<radialGradient id="'+px+'lamp"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
+  '</defs>';
+}
+function enam(px,c){return '<linearGradient id="'+px+'e'+c.slice(1)+'" x1="0" x2="1"><stop offset="0" stop-color="'+c+'" stop-opacity=".55"/><stop offset=".4" stop-color="'+c+'"/><stop offset=".55" stop-color="#fff" stop-opacity=".7"/><stop offset=".8" stop-color="'+c+'"/><stop offset="1" stop-color="'+c+'" stop-opacity=".5"/></linearGradient>'}
+
+/* ---------- 파이프 군 (메인/모달 공용) ---------- */
+function group(inc,o){
+  var px=o.px,w=o.w,pad=o.pad,m=o.mouth,hmax=o.hmax,n=o.n,fs=o.fs,fo=inc.fabOut;
+  var G=Wave.geom(w,pad),L=G.L,pw=G.pw,pit=pw/n,pwd=pit*0.78,d=Wave.compute(inc,{n:240}),N=d.xs.length;
+  function at(i,arr){return arr[Math.min(N-1,Math.round((i+0.5)/n*(N-1)))]}
+  var M=Math.max.apply(null,d.inc.map(function(v,i){return v+d.scrap[i]}).concat(d.good))||1;
+  var s=defs(px);
+  s+='<defs>'+['#3b9cf0','#9a6ae0','#e8509a','#46c070'].map(function(c){return enam(px,c)}).join('')+'</defs>';
+  /* 파이프 뒤 벨벳 + 양호 은색(청록) 막대 */
+  s+='<rect x="'+f(L-6)+'" y="'+f(m-hmax-10)+'" width="'+f(G.bx+G.bw-L+12)+'" height="'+f(hmax+10+14*fs)+'" rx="5" fill="url(#'+px+'vl)" stroke="rgba(217,178,90,.45)" stroke-width="1"/>';
+  for(var g=1;g<=4;g++)s+='<line x1="'+f(L-4)+'" x2="'+f(G.bx+G.bw+4)+'" y1="'+f(m-hmax*g/4.4)+'" y2="'+f(m-hmax*g/4.4)+'" stroke="rgba(217,178,90,.08)"/>';
+  var gTop=[],i;
+  for(i=0;i<n;i++){var gh=at(i,d.good)/M*hmax,x=L+i*pit;gTop.push([x+pit/2,m-gh]);
+    s+='<rect x="'+f(x+0.3)+'" y="'+f(m-gh)+'" width="'+f(pit-0.6)+'" height="'+f(gh)+'" fill="'+GOOD+'" opacity=".36"/>'}
+  /* 파이프 */
+  for(i=0;i<n;i++){
+    var a=at(i,d.inc),sc=at(i,d.scrap),h=(a+sc)/M*hmax,sh=sc/M*hmax,x=L+i*pit+(pit-pwd)/2;
+    if(h<0.8)continue;
+    s+='<polygon points="'+f(x)+','+f(m)+' '+f(x+pwd)+','+f(m)+' '+f(x+pwd/2)+','+f(m+11*fs)+'" fill="#4e330d"/>';
+    s+='<rect x="'+f(x)+'" y="'+f(m-h)+'" width="'+f(pwd)+'" height="'+f(h)+'" fill="url(#'+px+'br)"/>';
+    if(sh>0.5)s+='<rect x="'+f(x)+'" y="'+f(m-sh)+'" width="'+f(pwd)+'" height="'+f(sh)+'" fill="url(#'+px+'rd)"/>';
+    s+='<ellipse cx="'+f(x+pwd/2)+'" cy="'+f(m-h)+'" rx="'+f(pwd/2)+'" ry="'+f(1.5*fs)+'" fill="#2a1a06" stroke="#f5d98a" stroke-width=".5"/>';
+    if(h>30*fs)s+='<rect x="'+f(x+pwd*0.12)+'" y="'+f(m-20*fs)+'" width="'+f(pwd*0.76)+'" height="'+f(5*fs)+'" fill="#150b03"/><rect x="'+f(x+pwd*0.12)+'" y="'+f(m-15*fs)+'" width="'+f(pwd*0.76)+'" height="'+f(1.3*fs)+'" fill="#ffe7a0" opacity=".85"/>';
+  }
+  /* 양호 파형 선 (겹침) */
+  s+='<path d="'+gTop.map(function(p,j){return(j?'L':'M')+f(p[0])+' '+f(p[1])}).join('')+'" fill="none" stroke="'+GOOD+'" stroke-width="'+f(2.4*fs)+'" stroke-linejoin="round" opacity=".95"/>';
+  gTop.forEach(function(p){s+='<circle cx="'+f(p[0])+'" cy="'+f(p[1])+'" r="'+f(1.4*fs)+'" fill="#d8fff6"/>'});
+  /* 받침 레일 */
+  s+='<rect x="'+f(L-8)+'" y="'+f(m+3)+'" width="'+f(G.bx+G.bw-L+16)+'" height="'+f(5*fs)+'" fill="url(#'+px+'br)" rx="2"/>';
+  /* lot = 입구 불빛 */
+  var cnt={};
+  inc.lots.forEach(function(l){
+    if(l.stage!=='fabin'&&l.stage!=='scrap'||l.prog>=fo)return;
+    var b=Math.min(n-1,Math.floor(l.prog/fo*n)),k=cnt[b]=(cnt[b]||0)+1,r=(2.0+Math.sqrt(l.wf)*0.4)*fs,cx=L+b*pit+pit/2,cy=m-8*fs-(k-1)*(r*1.7+1);
+    var col=l.stage==='scrap'?C.scrap:C.fabin;
+    s+='<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(r*2.1)+'" fill="'+col+'" opacity=".28"/><circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(r)+'" fill="'+col+'" stroke="'+(l.status==='HOLD'?'#ff2d2d':'#fff6d0')+'" stroke-width="'+f(l.status==='HOLD'?2.1*fs:0.8*fs)+'"/>';
+    if(l.status==='HOLD')s+='<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(r+2.6*fs)+'" fill="none" stroke="#fff" stroke-width="'+f(0.8*fs)+'" opacity=".8"/>';
+  });
+  /* 선두 lot 깃발 */
+  var ld=inc.lead;
+  if(ld&&ld.prog<fo){var b=Math.min(n-1,Math.floor(ld.prog/fo*n)),cx=L+b*pit+pit/2,hh=(at(b,d.inc)+at(b,d.scrap))/M*hmax,fy=Math.max(m-hmax-4,m-hh-26*fs);
+    s+='<line x1="'+f(cx)+'" x2="'+f(cx)+'" y1="'+f(fy)+'" y2="'+f(m-hh)+'" stroke="#fff6d0" stroke-width="'+f(1.2*fs)+'"/><rect x="'+f(cx)+'" y="'+f(fy)+'" width="'+f(34*fs)+'" height="'+f(15*fs)+'" fill="#e5483a" stroke="#fff6d0" stroke-width=".8"/><text x="'+f(cx+17*fs)+'" y="'+f(fy+11.5*fs)+'" font-size="'+f(11.5*fs)+'" font-weight="900" fill="#fff" text-anchor="middle">'+Z.dday(inc)+'</text>';
+    s+='<circle cx="'+f(cx)+'" cy="'+f(m-8*fs)+'" r="'+f(7.5*fs)+'" fill="none" stroke="#fff" stroke-width="'+f(1.4*fs)+'" stroke-dasharray="'+f(2*fs)+' '+f(2*fs)+'"/>'}
+  /* FAB Out: 이후 = 4개 에나멜 파이프 */
+  var P=d.post,keys=['fabout','eds','pkg','ship'],bwp=G.bw/4,tot=P.fabout+P.eds+P.pkg+P.ship,ec={fabout:'#3b9cf0',eds:'#9a6ae0',pkg:'#e8509a',ship:'#46c070'};
+  keys.forEach(function(k,j){var h=P[k]/(inc.target||1)*hmax,x=G.bx+j*bwp+bwp*0.1,ww=bwp*0.8;if(h>0&&h<3)h=3;
+    s+='<polygon points="'+f(x)+','+f(m)+' '+f(x+ww)+','+f(m)+' '+f(x+ww/2)+','+f(m+11*fs)+'" fill="#4e330d"/>';
+    if(h>0){s+='<rect x="'+f(x)+'" y="'+f(m-h)+'" width="'+f(ww)+'" height="'+f(h)+'" fill="url(#'+px+'e'+ec[k].slice(1)+')"/><ellipse cx="'+f(x+ww/2)+'" cy="'+f(m-h)+'" rx="'+f(ww/2)+'" ry="'+f(1.5*fs)+'" fill="#1b0f05" stroke="#fff3c8" stroke-width=".5"/>';
+      s+='<text x="'+f(x+ww/2)+'" y="'+f(m-h-4*fs)+'" font-size="'+f(10*fs)+'" font-weight="700" fill="'+ec[k]+'" text-anchor="middle">'+P[k]+'</text>'}
+  });
+  /* 건반: 진행도 칸 + FAB Out 이후 4건반 */
+  var ky=m+13*fs,kh=22*fs;
+  for(i=0;i<n;i++)s+='<rect x="'+f(L+i*pit)+'" y="'+f(ky)+'" width="'+f(pit-0.7)+'" height="'+f(kh)+'" fill="url(#'+px+'iv)" stroke="#6a5a40" stroke-width=".5"/>';
+  keys.forEach(function(k,j){var x=G.bx+j*bwp;s+='<rect x="'+f(x+0.4)+'" y="'+f(ky)+'" width="'+f(bwp-0.8)+'" height="'+f(kh)+'" fill="'+ec[k]+'" opacity="'+(P[k]>0?1:0.3)+'" stroke="#201005" stroke-width=".6"/>'});
+  s+='<rect x="'+f(G.L+pw-0.6)+'" y="'+f(ky-3)+'" width="'+f(2.4*fs)+'" height="'+f(kh+6)+'" fill="'+BR+'"/>';
+  /* 눈금 */
+  var step=fo<=40?10:20,ty=ky+kh+12*fs;
+  for(var t=0;t<fo-step*0.99;t+=step)s+='<text x="'+f(L+t/fo*pw)+'" y="'+f(ty)+'" font-size="'+f(10*fs)+'" fill="'+BR+'" text-anchor="'+(t===0?'start':'middle')+'">'+t+'</text>';
+  s+='<text x="'+f(L+pw-3)+'" y="'+f(ty)+'" font-size="'+f(10*fs)+'" font-weight="700" fill="#ffe6a0" text-anchor="end">FAB Out '+fo.toFixed(1)+'</text>';
+  s+='<text x="'+f(G.bx)+'" y="'+f(ty)+'" font-size="'+f(10*fs)+'" fill="'+SUB+'">이후 '+(tot||'-')+'</text>';
+  return s;
+}
+
+/* ---------- 헤더 ---------- */
+var N=K.nums;
+document.getElementById('hd').innerHTML='<h1>품질 사고 현황<small>QUALITY INCIDENT ORGAN · '+D.today+'</small></h1><div class="pl">'+
+ [['사고',N.count],['대상 wafer',N.target],['Scrap',N.scrap,1],['잔여 위험',N.risk],['HOLD lot',N.hold,1],['P1 lot',N.p1],['FAB Out ≤3일',N.soon,1]].map(function(x){return '<div class="'+(x[2]?'hot':'')+'"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join('')+'</div>';
+
+/* ---------- 10개 파이프 군 ---------- */
+var grid=document.getElementById('grid');
+D.incidents.forEach(function(inc,i){
+  var col=i%5,row=Math.floor(i/5),el=document.createElement('div');
+  el.className='cell'+(Z.imminent(inc)?' soon':'');el.style.left=(col*(364+15))+'px';el.style.top=(row*(392+6))+'px';
+  var hold=Z.hold(inc),p1=Z.p1(inc),lead=inc.lead;
+  var s='<svg width="364" height="392" viewBox="0 0 364 392">';
+  s+='<text x="12" y="23" font-family="'+DISP+'" font-size="23" font-weight="700" fill="'+BR+'">'+inc.id+'</text>';
+  s+='<rect x="'+(12+80)+'" y="9" width="'+(inc.sev.length*11+12)+'" height="17" rx="3" fill="'+(inc.sev==='긴급'?'#c9372a':'none')+'" stroke="'+(inc.sev==='긴급'?'#c9372a':BR)+'"/><text x="'+(12+86)+'" y="22" font-size="11.5" font-weight="700" fill="'+(inc.sev==='긴급'?'#fff':BR)+'">'+inc.sev+'</text>';
+  s+='<text x="'+(12+80+inc.sev.length*11+18)+'" y="22" font-size="11" fill="'+SUB+'">'+inc.cause+' · '+inc.line+' '+inc.gen+' · '+inc.product+'</text>';
+  s+='<text x="12" y="42" font-size="14.5" font-weight="700" fill="'+IV+'">'+Z.esc(inc.title)+'</text>';
+  s+=group(inc,{px:'g'+i+'_',w:364,pad:12,mouth:296,hmax:232,n:26,fs:1});
+  /* 하단 명판 */
+  s+='<rect x="8" y="356" width="348" height="30" rx="3" fill="rgba(0,0,0,.35)" stroke="rgba(217,178,90,.35)"/>';
+  s+='<text x="14" y="369" font-size="11" fill="'+SUB+'">'+(lead?'선두 '+lead.lotid:'선두 FAB 밖')+'</text>';
+  s+='<rect x="'+(lead?112:90)+'" y="358" width="'+(Z.dday(inc).length*10+14)+'" height="15" rx="2" fill="'+(lead?(Z.imminent(inc)?'#e5483a':'#8a5a1c'):'#555')+'"/><text x="'+((lead?112:90)+7)+'" y="369.5" font-size="11.5" font-weight="900" fill="#fff">'+Z.dday(inc)+'</text>';
+  s+='<rect x="236" y="358" width="58" height="15" rx="2" fill="'+(hold?'#b32a1d':'none')+'" stroke="'+(hold?'#e5483a':BR)+'"/><text x="265" y="369.5" font-size="11" font-weight="700" fill="'+(hold?'#fff':BR)+'" text-anchor="middle">HOLD '+hold+'</text>';
+  s+='<rect x="298" y="358" width="52" height="15" rx="2" fill="none" stroke="'+BR+'"/><text x="324" y="369.5" font-size="11" font-weight="700" fill="'+BR+'" text-anchor="middle">P1 '+p1+'</text>';
+  s+='<text x="14" y="382" font-size="11" fill="'+IV+'">대상 <tspan font-weight="700">'+inc.target+'</tspan> · Scrap <tspan font-weight="700" fill="#ff8a7a">'+inc.scrap+'</tspan> · 위험 <tspan font-weight="700">'+inc.risk+'</tspan> · 양호 '+inc.goodWafers+'</text>';
+  el.innerHTML=s+'</svg>';
+  el.onclick=function(){Z.modal(inc,{graphic:function(x){return '<svg width="880" height="440" viewBox="0 0 880 440" style="display:block">'+group(x,{px:'mm_',w:880,pad:16,mouth:360,hmax:320,n:44,fs:1.35})+'</svg>'}})};
+  grid.appendChild(el);
+});
+
+/* ---------- 콘솔 KPI ---------- */
+var con=document.getElementById('console');
+function panel(title,inner){var d=document.createElement('div');d.className='kp';
+  d.innerHTML='<svg width="451" height="202" viewBox="0 0 451 202">'+defs('k'+con.children.length+'_')+'<rect x="10" y="7" width="431" height="22" rx="3" fill="url(#k'+con.children.length+'_br)" stroke="#6a4a14"/><text x="225.5" y="22.5" font-size="13.5" font-weight="900" fill="#2a1706" text-anchor="middle">'+title+'</text>'+inner+'</svg>';con.appendChild(d);}
+(function(){ // 1 원인별 : 눕힌 파이프
+  var mx=Math.max.apply(null,K.cause.map(function(c){return c.target})),s='',id='k0_';
+  K.cause.forEach(function(c,i){var y=38+i*32,len=c.target/mx*270;
+    s+='<text x="16" y="'+(y+15)+'" font-size="12.5" fill="'+IV+'">'+c.name+'</text>'+
+       '<rect x="112" y="'+y+'" width="'+f(len)+'" height="21" fill="url(#'+id+'br)" rx="2"/><rect x="112" y="'+y+'" width="'+f(c.scrap/mx*270)+'" height="21" fill="url(#'+id+'rd)" rx="2"/>'+
+       '<rect x="'+f(112+len-14)+'" y="'+(y+6)+'" width="5" height="9" fill="#150b03"/><ellipse cx="112" cy="'+(y+10.5)+'" rx="2.4" ry="10.5" fill="#2a1a06" stroke="#f5d98a" stroke-width=".6"/>'+
+       '<text x="'+f(112+len+8)+'" y="'+(y+15)+'" font-size="13" font-weight="700" fill="#f6dd96">'+c.target+'<tspan font-size="11" fill="'+SUB+'"> · '+c.count+'건</tspan></text>'});
+  panel('원인별 사고 (대상 wafer · 적색=Scrap)',s)})();
+(function(){ // 2 제품 TOP : 세운 파이프
+  var P=K.product,mx=P[0].target,s='',id='k1_',gap=451/(P.length+0.2);
+  P.forEach(function(p,i){var cx=gap*(i+0.6),h=p.target/mx*112,sh=p.scrap/mx*112,x=cx-26,b=162;
+    s+='<polygon points="'+x+','+b+' '+(x+52)+','+b+' '+cx+','+(b+11)+'" fill="#4e330d"/><rect x="'+x+'" y="'+f(b-h)+'" width="52" height="'+f(h)+'" fill="url(#'+id+'br)"/>'+
+       '<rect x="'+x+'" y="'+f(b-sh)+'" width="52" height="'+f(sh)+'" fill="url(#'+id+'rd)"/><ellipse cx="'+cx+'" cy="'+f(b-h)+'" rx="26" ry="3.4" fill="#2a1a06" stroke="#f5d98a" stroke-width=".6"/>'+
+       '<rect x="'+(x+7)+'" y="'+(b-22)+'" width="38" height="8" fill="#150b03"/><rect x="'+(x+7)+'" y="'+(b-14)+'" width="38" height="2" fill="#ffe7a0" opacity=".85"/>'+
+       '<text x="'+cx+'" y="'+f(b-h-9)+'" font-size="15" font-weight="700" fill="#f6dd96" text-anchor="middle">'+p.target+'</text>'+
+       '<text x="'+cx+'" y="'+(b+26)+'" font-size="13" fill="'+IV+'" text-anchor="middle">'+p.name+' <tspan fill="'+SUB+'" font-size="11">'+p.count+'건</tspan></text>'});
+  panel('제품 TOP (대상 wafer · 적색=Scrap)',s)})();
+(function(){ // 3 압력계 : 양호 대 사고
+  var tg=K.target,g=K.good,tot=tg+g,r=tg/tot,cx=225,cy=134,R=92,s='',id='k2_';
+  function pt(a,rad){return[cx+rad*Math.cos(Math.PI*(1-a)),cy-rad*Math.sin(Math.PI*(1-a))]}
+  function arc(a0,a1,r0,r1,fill){var p0=pt(a0,r1),p1=pt(a1,r1),p2=pt(a1,r0),p3=pt(a0,r0);return '<path d="M'+f(p0[0])+' '+f(p0[1])+'A'+r1+' '+r1+' 0 0 1 '+f(p1[0])+' '+f(p1[1])+'L'+f(p2[0])+' '+f(p2[1])+'A'+r0+' '+r0+' 0 0 0 '+f(p3[0])+' '+f(p3[1])+'Z" fill="'+fill+'"/>'}
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(R+8)+'" fill="url(#'+id+'br)" opacity=".0"/>';
+  s+=arc(0,1,R-26,R+6,'#150b03');
+  s+=arc(0,r,R-22,R,'#d9a73a');s+=arc(r,1,R-22,R,GOOD);s+=arc(0,K.nums.scrap/tot,R-22,R-8,'#e5483a');
+  for(var t=0;t<=10;t++){var a=pt(t/10,R+6),b=pt(t/10,R+(t%5?10:14));s+='<line x1="'+f(a[0])+'" x2="'+f(b[0])+'" y1="'+f(a[1])+'" y2="'+f(b[1])+'" stroke="'+BR+'" stroke-width="'+(t%5?1:2)+'"/>'}
+  var nd=pt(r,R-30);s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+f(nd[0])+'" y2="'+f(nd[1])+'" stroke="#fff6d0" stroke-width="3.2" stroke-linecap="round"/><circle cx="'+cx+'" cy="'+cy+'" r="8" fill="url(#'+id+'br)" stroke="#2a1706"/>';
+  s+='<text x="'+cx+'" y="'+(cy+36)+'" font-family="'+DISP+'" font-size="28" font-weight="700" fill="#f6dd96" text-anchor="middle">'+Math.round(r*100)+'%<tspan font-size="12" fill="'+SUB+'" font-family="'+SERIF+'"> 사고 비중</tspan></text>';
+  s+='<text x="40" y="'+(cy+18)+'" font-size="13" fill="#d9a73a">■ 사고 <tspan font-weight="700" fill="#f6dd96">'+tg+'</tspan></text><text x="'+(451-40)+'" y="'+(cy+18)+'" font-size="13" fill="'+GOOD+'" text-anchor="end">■ 양호 <tspan font-weight="700">'+g+'</tspan></text>';
+  s+='<text x="'+cx+'" y="'+(cy+54)+'" font-size="12" fill="'+IV+'" text-anchor="middle">사고 : 양호 = 1 : '+(g/tg).toFixed(2)+' · <tspan fill="#ff8a7a">Scrap '+K.nums.scrap+'</tspan></tspan></text>';
+  panel('양호 대 사고 (wafer 비율)',s)})();
+(function(){ // 4 단계 분포 + FAB Out 일정
+  var st=K.stage,tot=st.reduce(function(a,x){return a+x.wafers},0),x=14,s='',W=423,id='k3_';
+  st.forEach(function(q){var w=q.wafers/tot*W;s+='<rect x="'+f(x)+'" y="38" width="'+f(w)+'" height="26" fill="'+C[q.key]+'" stroke="#201005"/>';
+    if(w>28)s+='<text x="'+f(x+w/2)+'" y="56" font-size="12.5" font-weight="900" fill="#1a0f07" text-anchor="middle">'+q.wafers+'</text>';x+=w});
+  var lx=14;st.forEach(function(q){s+='<rect x="'+lx+'" y="72" width="9" height="9" fill="'+C[q.key]+'"/><text x="'+(lx+13)+'" y="80.5" font-size="11" fill="'+IV+'">'+q.label+'</text>';lx+=q.label.length*9+34});
+  var dm=Math.max.apply(null,K.due.map(function(d){return d.wafers}))||1,bw=423/21;
+  K.due.forEach(function(d){var h=d.wafers/dm*62,bx=14+d.day*bw,hot=d.day<=3;
+    s+='<rect x="'+f(bx+1)+'" y="'+f(170-h)+'" width="'+f(bw-3)+'" height="'+f(Math.max(h,1.5))+'" fill="'+(hot?'#e5483a':'url(#'+id+'br)')+'"/>';
+    if(d.wafers>0&&h>0)s+='<text x="'+f(bx+bw/2-1)+'" y="'+f(166-h)+'" font-size="9" fill="'+(hot?'#ff9a88':SUB)+'" text-anchor="middle">'+d.wafers+'</text>'});
+  s+='<line x1="14" x2="437" y1="171" y2="171" stroke="'+BR+'"/>';
+  [0,5,10,15,20].forEach(function(t){s+='<text x="'+f(14+t*bw+bw/2-1)+'" y="184" font-size="10.5" fill="'+BR+'" text-anchor="middle">D+'+t+'</text>'});
+  s+='<text x="14" y="196" font-size="11" fill="#ff8a7a" font-weight="700">임박 (선두 FAB Out ≤3일) '+K.nums.soon+'건</text><text x="437" y="196" font-size="11" fill="'+SUB+'" text-anchor="end">일자별 FAB Out 도래 wafer</text>';
+  panel('단계 분포 · FAB Out 일정',s)})();
+})();
+</script></body></html>

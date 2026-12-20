@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>p08 십자수 샘플러</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap">
+<style>
+:root{--ink:#3a2e22;--sub:#7d6b53;--linen:#efe3c8;--crim:#b3173b;
+ --m-bg:#f3e9d0;--m-ink:#3a2e22;--m-line:#c9b890;--m-sub:#7d6b53;--m-acc:#b3173b;--m-font:Gaegu,"Malgun Gothic","Noto Sans KR",sans-serif;--m-head:Gaegu,"Malgun Gothic",sans-serif;
+ --m-radius:18px;--m-border:3px dashed #8d7a58;--m-shadow:0 0 0 12px #b98a54,0 0 0 15px #7a5630,0 30px 70px rgba(0,0,0,.5);--m-hold:#b3173b;--m-leadbg:rgba(217,150,43,.28);--m-back:rgba(58,40,22,.72);--m-gfx:#efe3c8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#6b4a2b;color:var(--ink);font-family:Gaegu,"Nanum Pen Script","Malgun Gothic","Noto Sans KR",sans-serif}
+.hoop{position:absolute;left:4px;top:4px;right:4px;bottom:4px;border-radius:34px;border:20px solid #c79a62;box-shadow:inset 0 0 0 3px #8a6034,inset 0 0 22px rgba(60,35,10,.55),0 0 0 3px #4a321b;
+ background:
+  repeating-linear-gradient(0deg,rgba(120,95,55,.10) 0 1px,transparent 1px 7px),
+  repeating-linear-gradient(90deg,rgba(120,95,55,.10) 0 1px,transparent 1px 7px),
+  radial-gradient(ellipse at 50% 40%,#f3e8cd 0,#e9dbba 100%)}
+#bands{position:absolute;left:0;top:0}
+.cell{position:absolute;left:0;width:1450px;height:102px;cursor:pointer}
+.cell:hover{background:rgba(217,150,43,.10)}
+.cell.imm{background:rgba(179,23,59,.07)}
+.cell svg{position:absolute;left:0;top:0;overflow:visible}
+.info{position:absolute;left:10px;top:4px;width:262px;height:92px;pointer-events:none}
+.info .r1{display:flex;align-items:center;gap:7px;font-size:19px;font-weight:700;color:var(--crim);line-height:1}
+.info .sev{font-size:13px;padding:1px 8px;border:2px dashed #7d6b53;border-radius:10px;color:var(--ink);background:#f6ecd4}
+.info .sev.u{background:var(--crim);color:#fff;border-color:#7d1329}
+.info .imm{font-size:13px;color:#fff;background:var(--crim);padding:1px 7px;border-radius:10px;margin-left:auto}
+.info h3{font-size:20px;line-height:1.05;margin:4px 0 2px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info .m{font-size:14px;color:var(--sub);white-space:nowrap}
+.info .dd{position:absolute;right:6px;bottom:10px;font-size:40px;font-weight:700;line-height:1;font-family:"Nanum Pen Script",Gaegu,sans-serif}
+.info .st{position:absolute;left:0;bottom:1px;font-size:14px;white-space:nowrap}
+.info .st b{font-size:16px}
+#kpi{position:absolute;left:1482px;top:0}
+</style>
+</head>
+<body>
+<div class="hoop"><div id="bands"></div><svg id="kpi" width="390" height="1032"></svg></div>
+<script src="data.js"></script><script src="wave.js"></script><script src="z78_common.js"></script><script src="p78_kit.js"></script>
+<script>
+(function () {
+var D = DATA, I = D.incidents, Z = Z78, P = P78, K = Z.kpi();
+// 실 색: [앞 스티치(\), 윗 스티치(/)]
+var T = { scrap: ['#c21d45', '#8f1030'], fabin: ['#e2a22f', '#b9791a'], fabout: ['#2a4f94', '#17315e'], eds: ['#8a58aa', '#5d3478'], pkg: ['#d9809f', '#b05a7c'], ship: ['#7d9033', '#566618'], good: ['#2a9690', '#1b6a66'], inc: ['#6a5640', '#3f3123'] };
+var LAB = { scrap: 'Scrap', fabin: 'FAB In', fabout: 'FAB Out', eds: 'EDS', pkg: 'PKG', ship: '출하' };
+var INK = '#3a2e22', SUB = '#7d6b53', HW = 'font-family="Nanum Pen Script,Gaegu,Malgun Gothic,sans-serif"';
+function f(v) { return v.toFixed(1); }
+/* 스티치 누적기: 색별로 두 개의 대각선 path 에 모아 넣는다 */
+function Stitcher(S) {
+  var acc = {};
+  this.add = function (x, y, k) {
+    var a = acc[k] || (acc[k] = ['', '']), m = S * 0.16, p = ' ';
+    a[0] += 'M' + f(x + m) + p + f(y + m) + 'L' + f(x + S - m) + p + f(y + S - m);
+    a[1] += 'M' + f(x + S - m) + p + f(y + m) + 'L' + f(x + m) + p + f(y + S - m);
+  };
+  this.svg = function (w) {
+    w = w || Math.max(1.6, S * 0.3);
+    return Object.keys(acc).map(function (k) {
+      return '<path d="' + acc[k][0] + '" stroke="' + T[k][0] + '" stroke-width="' + f(w) + '" stroke-linecap="round" fill="none"/><path d="' + acc[k][1] + '" stroke="' + T[k][1] + '" stroke-width="' + f(w) + '" stroke-linecap="round" fill="none"/>';
+    }).join('');
+  };
+}
+function txt(x, y, s, size, col, anchor, ex) { return '<text x="' + f(x) + '" y="' + f(y) + '" ' + HW + ' font-size="' + size + '" fill="' + (col || INK) + '" text-anchor="' + (anchor || 'start') + '" ' + (ex || '') + '>' + s + '</text>'; }
+
+/* 한 사고의 십자수 파형. o:{S,cols,rows,x0,y0,big} — 반환 {s: svg 조각, ...} */
+function stitchWave(inc, o) {
+  var S = o.S, cols = o.cols, rows = o.rows, x0 = o.x0, fo = inc.fabOut, pr = P.profile(inc, cols), st = new Stitcher(S), c, r;
+  var base = o.y0 + rows * S, pw = cols * S, s = '';
+  // 아이다 천 구멍
+  s += '<defs><pattern id="hl' + inc.id + (o.big ? 'b' : '') + '" width="' + S + '" height="' + S + '" patternUnits="userSpaceOnUse" x="' + x0 + '" y="' + o.y0 + '"><circle cx="0.5" cy="0.5" r="0.9" fill="#7d6b53" opacity=".55"/></pattern></defs>' +
+    '<rect x="' + x0 + '" y="' + o.y0 + '" width="' + (pw + (o.bw || 0)) + '" height="' + (rows * S) + '" fill="url(#hl' + inc.id + (o.big ? 'b' : '') + ')"/>';
+  var q = function (v) { return v < 0.02 ? 0 : Math.max(1, Math.round(v * rows)); };
+  for (c = 0; c < cols; c++) {
+    var sc = q(pr.scrap[c]), tt = Math.min(rows, q(pr.scrap[c] + pr.inc[c]));
+    if (tt < sc) tt = sc;
+    for (r = 0; r < tt; r++) st.add(x0 + c * S, base - (r + 1) * S, r < sc ? 'scrap' : 'fabin');
+  }
+  s += st.svg();
+  // 양호: 청록 백스티치(점선) — 파형 위에 겹침
+  var d = '';
+  for (c = 0; c < cols; c++) d += (c ? 'L' : 'M') + f(x0 + (c + 0.5) * S) + ' ' + f(base - pr.good[c] * rows * S);
+  s += '<path d="' + d + '" fill="none" stroke="#fffdf4" stroke-width="' + (o.big ? 5 : 4) + '" stroke-linejoin="round" opacity=".7"/>' +
+    '<path d="' + d + '" fill="none" stroke="' + T.good[0] + '" stroke-width="' + (o.big ? 3 : 2.4) + '" stroke-dasharray="' + (o.big ? '9 5' : '7 4') + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  // 바탕선 + 눈금(손글씨)
+  s += '<rect x="' + x0 + '" y="' + base + '" width="' + pw + '" height="1.6" fill="' + INK + '" opacity=".6"/>';
+  var step = fo <= 40 ? 10 : 20, t;
+  for (t = 0; t < fo - 1e-6; t += step) {
+    var tx = x0 + (t / fo) * pw;
+    s += '<rect x="' + f(tx) + '" y="' + base + '" width="1.4" height="4" fill="' + INK + '" opacity=".6"/>' + txt(tx, base + (o.big ? 44 : 22), t, o.big ? 17 : 13, SUB, t === 0 ? 'start' : 'middle');
+  }
+  // FAB Out: 새틴 스티치 세로 기둥
+  var fx = x0 + pw + 1;
+  s += '<rect x="' + f(fx) + '" y="' + f(o.y0 - 2) + '" width="5" height="' + f(rows * S + 2) + '" rx="1" fill="' + T.fabout[1] + '"/>' +
+    '<g stroke="' + T.fabout[0] + '" stroke-width="1.2" opacity=".9">' + (function () { var q2 = ''; for (var y = o.y0; y < base; y += 3) q2 += '<line x1="' + f(fx) + '" x2="' + f(fx + 5) + '" y1="' + f(y) + '" y2="' + f(y + 2) + '"/>'; return q2; })() + '</g>';
+  s += txt(fx - 4, base + (o.big ? 44 : 22), 'FAB Out ' + fo.toFixed(1), o.big ? 18 : 13.5, T.fabout[0], 'end', 'font-weight="700"');
+  // lot 매듭(프렌치 노트): 크기=wafer, 색=상태, HOLD=검은 테, P1=아래 점
+  P.fabLots(inc).forEach(function (l) {
+    var lx = x0 + l.prog / fo * pw, rad = (o.big ? 4 : 2.2) + l.wf / 25 * (o.big ? 3 : 1.6), cy = base + (o.big ? 14 : 7);
+    s += '<circle cx="' + f(lx) + '" cy="' + f(cy) + '" r="' + f(rad) + '" fill="' + T[l.stage][0] + '" stroke="' + (l.status === 'HOLD' ? INK : T[l.stage][1]) + '" stroke-width="' + (l.status === 'HOLD' ? 2 : 1) + '"/>';
+    if (l.prio === 'P1') s += '<circle cx="' + f(lx) + '" cy="' + f(cy + rad + 3) + '" r="1.5" fill="' + INK + '"/>';
+  });
+  // 사후 버킷: 3열 스티치 기둥
+  var post = P.postList(inc), bx = x0 + pw + (o.big ? 26 : 16), pst = new Stitcher(S), y = base, tot = 0, bcols = o.big ? 3 : 3;
+  post.forEach(function (p) { tot += p.wf; });
+  post.forEach(function (p) {
+    if (p.wf <= 0) return;
+    var n = Math.max(1, Math.round(p.wf / inc.target * rows)), cc, i;
+    for (i = 0; i < n; i++) { y -= S; for (cc = 0; cc < bcols; cc++) pst.add(bx + cc * S, y, p.k); }
+    if (o.big) s += txt(bx + bcols * S + 6, y + n * S / 2 + 6, LAB[p.k] + ' ' + p.wf, 16, T[p.k][1], 'start', 'font-weight="700"');
+  });
+  s += pst.svg() + '<rect x="' + bx + '" y="' + base + '" width="' + (bcols * S) + '" height="1.6" fill="' + INK + '" opacity=".6"/>';
+  s += txt(bx, o.y0 + (o.big ? -2 : 8), '이후', o.big ? 17 : 14, SUB) + txt(bx, base + (o.big ? 44 : 22), tot + 'wf', o.big ? 17 : 14, INK);
+  var gp = Wave.compute(inc, { n: 4 }).post.goodPost;
+  if (gp > 0) s += txt(bx - 8, base + (o.big ? 62 : 34), '양호 ' + gp, o.big ? 16 : 12.5, T.good[1]);
+  // 올 풀린 실: 선두 lot. 스택 위로 구불구불 올라가 끝이 풀어진다
+  var lf = P.leadFrac(inc);
+  if (lf !== null) {
+    var lc = Math.min(cols - 1, Math.floor(lf * cols)), top = base - Math.max(pr.scrap[lc] + pr.inc[lc], 0.03) * rows * S - 2, lx2 = x0 + lc * S + S / 2, k = rows * S * 0.0 + (o.big ? 2 : 1);
+    var h2 = Math.max(11, Math.min(o.big ? 40 : 20, (top - (o.big ? 14 : 6)) / (o.big ? 1.3 : 1))), col = T.fabin[0];
+    var path = 'M' + f(lx2) + ' ' + f(top) + 'C' + f(lx2 + 9 * k) + ' ' + f(top - h2 * 0.3) + ' ' + f(lx2 - 12 * k) + ' ' + f(top - h2 * 0.6) + ' ' + f(lx2 + 4 * k) + ' ' + f(top - h2) +
+      'S' + f(lx2 + 14 * k) + ' ' + f(top - h2 * 1.2) + ' ' + f(lx2 + 8 * k) + ' ' + f(top - h2 * 1.3);
+    var ex = lx2 + 8 * k, ey = top - h2 * 1.3, ly = Math.max(ey, o.big ? 18 : 12);
+    s += '<path d="' + path + '" fill="none" stroke="#fff8e6" stroke-width="' + (4.5 * k * 0.6 + 2) + '" stroke-linecap="round" opacity=".8"/><path d="' + path + '" fill="none" stroke="' + col + '" stroke-width="' + (2.2 + (o.big ? 1 : 0)) + '" stroke-linecap="round"/>' +
+      '<path d="M' + f(ex) + ' ' + f(ey) + 'l' + (-5 * k) + ' ' + (-5 * k) + 'M' + f(ex) + ' ' + f(ey) + 'l' + (1 * k) + ' ' + (-7 * k) + 'M' + f(ex) + ' ' + f(ey) + 'l' + (6 * k) + ' ' + (-4 * k) + '" stroke="' + col + '" stroke-width="1.4" stroke-linecap="round" fill="none"/>';
+    var lab = inc.lead.lotid + ' ' + Z.dday(inc), left = lx2 > x0 + pw * 0.55, fs = o.big ? 24 : 18;
+    s += '<rect x="' + f(left ? lx2 - 14 * k - lab.length * fs * 0.52 - 4 : lx2 + 14 * k) + '" y="' + f(ly - fs * 0.8) + '" width="' + f(lab.length * fs * 0.52 + 6) + '" height="' + f(fs * 1.1) + '" rx="6" fill="#f6ecd4" opacity=".9"/>' +
+      txt(left ? lx2 - 14 * k - 1 : lx2 + 14 * k + 3, ly + fs * 0.05, lab, fs, Z.imminent(inc) ? '#b3173b' : INK, left ? 'end' : 'start', 'font-weight="700"');
+  }
+  return s;
+}
+
+/* ---------- 10개 가로 띠 ---------- */
+var BX = 20, BY = 6, BH = 102, bands = document.getElementById('bands');
+var RW = 8, COLS = 130, ROWS = 8, PX0 = 292;
+I.forEach(function (inc, k) {
+  var imm = Z.imminent(inc), el = document.createElement('div');
+  el.className = 'cell' + (imm ? ' imm' : '');
+  el.style.cssText = 'left:' + BX + 'px;top:' + (BY + k * BH) + 'px';
+  var sev = inc.sev === '긴급' ? ' u' : '';
+  var div = '<line x1="0" x2="1450" y1="' + (BH - 1) + '" y2="' + (BH - 1) + '" stroke="#8d7a58" stroke-width="2.2" stroke-dasharray="9 6" stroke-linecap="round" opacity="' + (k === 9 ? 0 : .8) + '"/>';
+  el.innerHTML = '<svg width="1450" height="' + BH + '" viewBox="0 0 1450 ' + BH + '">' + div + stitchWave(inc, { S: RW, cols: COLS, rows: ROWS, x0: PX0, y0: 14 }) + '</svg>' +
+    '<div class="info"><div class="r1"><span>' + inc.id + '</span><span class="sev' + sev + '">' + inc.sev + '</span>' + (imm ? '<span class="imm">임박!</span>' : '') + '</div><h3>' + Z.esc(inc.title) + '</h3>' +
+    '<div class="m">' + inc.line + ' ' + inc.gen + ' · ' + inc.product + ' · ' + inc.cause + '</div>' +
+    '<div class="dd" style="color:' + (imm ? '#b3173b' : INK) + '">' + Z.dday(inc) + '</div>' +
+    '<div class="st">Scrap <b style="color:' + T.scrap[1] + '">' + inc.scrap + '</b> · HOLD <b style="color:' + T.scrap[0] + '">' + Z.hold(inc) + '</b> · P1 <b>' + Z.p1(inc) + '</b> · 대상 ' + inc.target + '</div></div>';
+  el.onclick = function () {
+    Z.modal(inc, { graphic: function () { return '<svg width="880" height="440" viewBox="0 0 880 440" style="display:block">' + stitchWave(inc, { S: 9, cols: 80, rows: 34, x0: 20, y0: 40, big: true, bw: 0 }) + '</svg>'; } });
+  };
+  bands.appendChild(el);
+});
+
+/* ---------- KPI 4종 (우측 천 조각) ---------- */
+var kp = document.getElementById('kpi'), ks = '';
+ks += txt(14, 40, '품질 사고 현황', 34, INK, 'start', 'font-weight="700"') + txt(386, 40, D.today, 24, SUB, 'end') +
+  txt(14, 66, '사고 <tspan fill="' + T.scrap[1] + '" font-weight="700">' + K.nums.count + '</tspan>건 · 대상 ' + K.nums.target + 'wf · Scrap <tspan fill="' + T.scrap[0] + '" font-weight="700">' + K.nums.scrap + '</tspan>', 19) +
+  txt(14, 88, 'HOLD ' + K.nums.hold + ' · P1 ' + K.nums.p1 + ' · 임박 <tspan fill="' + T.scrap[0] + '" font-weight="700">' + K.nums.soon + '건</tspan>', 19);
+var PH = 218, PY0 = 104, PGAP = 10;
+function panel(i, title) {
+  var y = PY0 + i * (PH + PGAP);
+  return '<g transform="translate(6 ' + y + ')"><rect x="1" y="1" width="378" height="' + PH + '" rx="14" fill="#f5ecd5" opacity=".85"/><rect x="1" y="1" width="378" height="' + PH + '" rx="14" fill="none" stroke="#8d7a58" stroke-width="2.2" stroke-dasharray="8 6" stroke-linecap="round"/>' + txt(16, 28, title, 22, INK, 'start', 'font-weight="700"');
+}
+function barRows(i, title, rows) {
+  var s = panel(i, title), mx = Math.max.apply(null, rows.map(function (r) { return r.target; })), S = 14, st = new Stitcher(S), maxN = 15;
+  rows.forEach(function (r, j) {
+    var y = 42 + j * (rows.length === 5 ? 34 : 52), n = Math.max(1, Math.round(r.target / mx * maxN)), ns = Math.round(n * r.scrap / r.target), c;
+    s += txt(16, y + 14, Z.esc(r.name), 17, INK);
+    for (c = 0; c < n; c++) st.add(112 + c * S, y - (S > 12 && rows.length < 5 ? 0 : -2), c < ns ? 'scrap' : 'fabin');
+    s += txt(112 + n * S + 8, y + 14, r.target + ' <tspan fill="' + T.scrap[0] + '">' + r.scrap + '</tspan>', 16, INK, 'start', 'font-weight="700"');
+  });
+  return s + st.svg(2.6) + '</g>';
+}
+ks += barRows(0, '원인별  (대상 wf · Scrap)', K.cause);
+ks += barRows(1, '제품 TOP' + K.product.length + '  (대상 wf · Scrap)', K.product);
+(function () { // 양호 대 사고
+  var s = panel(2, '양호 대 사고 wafer 비율'), st = new Stitcher(10), tot = K.good + K.target, cols = 32, rws = 5, n = cols * rws, nIn = Math.round(K.target / tot * n), i;
+  for (i = 0; i < n; i++) st.add(16 + (i % cols) * 11, 44 + Math.floor(i / cols) * 12, i < nIn ? 'inc' : 'good');
+  s += st.svg(2.4) + txt(16, 160, Math.round(K.target / tot * 100) + '%', 50, T.inc[1], 'start', 'font-weight="700"') +
+    txt(130, 146, '■ 사고 ' + K.target + ' wf', 20, T.inc[1], 'start', 'font-weight="700"') + txt(130, 172, '■ 양호 ' + K.good + ' wf', 20, T.good[1], 'start', 'font-weight="700"') +
+    txt(16, 200, '양호 파형은 점선 백스티치로 겹쳐 표시', 15, SUB);
+  ks += s + '</g>';
+})();
+(function () { // 단계 분포 + FAB Out 일정
+  var s = panel(3, '단계 분포 · FAB Out 일정'), st = new Stitcher(11), tot = 0, x = 0, i, cols = 32;
+  K.stage.forEach(function (t) { tot += t.wafers; });
+  var acc = 0;
+  K.stage.forEach(function (t) { var n = Math.max(1, Math.round(t.wafers / tot * cols)); for (i = 0; i < n && x < cols; i++, x++) st.add(16 + x * 11, 40, t.key); });
+  while (x < cols) { st.add(16 + x * 11, 40, 'ship'); x++; }
+  K.stage.forEach(function (t, j) { var lx = 16 + (j % 3) * 120, ly = 78 + Math.floor(j / 3) * 20; s += '<rect x="' + lx + '" y="' + (ly - 11) + '" width="11" height="11" rx="2" fill="' + T[t.key][0] + '"/>' + txt(lx + 16, ly, LAB[t.key] + ' ' + t.wafers, 15.5, INK); });
+  var mx = Math.max.apply(null, K.due.map(function (d) { return d.wafers; })) || 1, rowsMax = 5, bs = 11, by = 196;
+  K.due.forEach(function (d, j) {
+    var n = d.wafers ? Math.max(1, Math.round(d.wafers / mx * rowsMax)) : 0, r;
+    for (r = 0; r < n; r++) st.add(16 + j * 14 + 1, by - (r + 1) * bs, j <= 3 ? 'scrap' : 'fabin');
+  });
+  s += '<rect x="16" y="' + (by + 1) + '" width="' + (21 * 14) + '" height="1.6" fill="' + INK + '" opacity=".6"/>' + txt(16, by + 18, 'D0', 14, SUB) + txt(16 + 10 * 14, by + 18, 'D10', 14, SUB) + txt(16 + 20 * 14, by + 18, 'D20', 14, SUB) +
+    txt(364, 120, '임박(선두 ≤3일) ' + K.nums.soon + '건', 18, T.scrap[0], 'end', 'font-weight="700"') + txt(364, 138, '일자별 FAB Out 도래 wafer', 14, SUB, 'end');
+  ks += s + st.svg(2.6) + '</g>';
+})();
+kp.innerHTML = ks;
+})();
+</script>
+</body>
+</html>

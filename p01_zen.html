@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>p01 枯山水 품질사고 현황</title>
+<style>
+:root{--sand:#e7d9b6;--sand2:#d8c796;--ink:#2b2a26;--sub:#6b6552;--moss:#5d6b48;--moss2:#8a9a6e;--red:#c0392b;--washi:#f1e8d0}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
+body{background:#34312c repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 54px);font-family:'Noto Serif KR','Nanum Myeongjo','Batang','Shippori Mincho',serif;color:var(--ink);padding:12px;display:flex;flex-direction:column}
+.band{height:172px;flex:none;display:grid;grid-template-columns:318px repeat(4,1fr);gap:10px}
+.head{background:var(--washi);border-radius:6px 22px 6px 22px;padding:12px 16px;border:2px solid #b9a97f;position:relative}
+.head h1{margin:0;font-size:23px;white-space:nowrap;letter-spacing:.04em;line-height:1.15}
+.head h1 small{display:block;font-size:12px;font-weight:400;color:var(--sub);letter-spacing:0;margin-top:2px;white-space:nowrap}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 6px;margin-top:8px}
+.nums div{border-top:1.5px solid var(--ink);padding-top:2px}
+.nums b{display:block;font-size:21px;line-height:1.1;font-variant-numeric:tabular-nums}
+.nums span{font-size:11px;color:var(--sub)}
+.nums .r b{color:var(--red)}
+.kpi{background:var(--washi);border-radius:22px 6px 22px 6px;border:2px solid #b9a97f;padding:8px 12px 4px;position:relative}
+.kpi:nth-child(odd){border-radius:6px 22px 6px 22px}
+.kpi h3{margin:0;font-size:14px;letter-spacing:.06em}
+.kpi h3 i{font-style:normal;color:var(--sub);font-weight:400;font-size:11px;margin-left:6px}
+.kpi svg{display:block;margin-top:2px}
+.field{display:flex;gap:10px;margin-top:10px;flex:1;min-height:0}
+.col{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.tile{background:#5d6b48 radial-gradient(circle at 50% 50%,#9aa97d 0 2.6px,transparent 3.4px) 0 0/13px 13px;padding:7px;cursor:pointer;display:flex;min-height:0;transition:transform .15s,filter .15s;position:relative}
+.tile:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.tile .in{background:var(--sand);flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;box-shadow:inset 0 0 0 1px rgba(60,50,30,.35),inset 0 0 22px rgba(120,100,50,.25)}
+.th{padding:6px 10px 0;height:56px;position:relative}
+.th .id{font-size:11px;font-family:Consolas,monospace;color:var(--sub);letter-spacing:.04em}
+.th .id em{font-style:normal;margin-left:6px;padding:0 5px;border:1px solid currentColor;border-radius:2px;font-size:10px}
+.th .id em.긴급{color:var(--red)}
+.th h2{margin:1px 0 0;font-size:18px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:285px}
+.th .mt{font-size:11px;color:var(--sub);margin-top:1px}
+.seal{position:absolute;right:8px;top:6px;width:42px;height:42px;background:var(--red);color:#fbe9d0;font-weight:700;font-size:15px;line-height:1.05;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-6deg);border-radius:3px;box-shadow:0 0 0 2px var(--red),inset 0 0 0 2px #fbe9d0}
+.sv{flex:1;min-height:0;position:relative}
+.sv svg{position:absolute;inset:0;width:100%;height:100%}
+.tf{height:48px;padding:2px 10px 6px;display:flex;align-items:center;gap:8px;border-top:1px dashed rgba(90,75,40,.45);font-size:12px}
+.tf .lead{flex:1;line-height:1.25}
+.tf .lead b{font-size:13px}
+.tf .dd{font-size:30px;font-weight:700;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
+.tf .dd.soon{color:var(--red)}
+.chip{display:inline-block;padding:0 6px;border:1.5px solid var(--ink);border-radius:10px;font-size:11px;margin-right:3px;font-weight:700}
+.chip.h{border-style:dashed;color:var(--red);border-color:var(--red)}
+.leg{position:absolute;right:16px;top:12px;font-size:11px;color:var(--sub);display:flex;gap:9px;flex-wrap:wrap;width:288px;justify-content:flex-end;font-family:inherit}
+.leg i{display:inline-block;width:11px;height:9px;border-radius:50%;vertical-align:-1px;margin-right:3px;border:1px solid #2b2a26}
+</style></head><body>
+<div class="band" id="band"></div>
+<div class="field" id="field"></div>
+<script src="data.js"></script><script src="wave.js"></script><script src="z78_common.js"></script><script src="p12_kit.js"></script>
+<script>
+(function(){
+var D=DATA,Z=Z78,P=P12,COL=P.COL,K=Z.kpi(),A=D.agg,N='http://www.w3.org/2000/svg',UID=0;
+var INK='#2b2a26',SUB='#6b6552',RED='#c0392b';
+function f(v){return v.toFixed(1)}
+
+/* ---------- 가레산스이 한 판: rake lines 가 lot(바위)을 만나 휘고, 밀도 높은 곳일수록 굽이치고 굵어진다 ---------- */
+function draw(inc,W,H,S){
+  var id='z'+(++UID)+'_',G=Wave.geom(W,10),L=G.L,R=G.R,fo=inc.fabOut,pt=P.parts(inc);
+  var top=S>1?26:22,base=H-(S>1?24:20),fs=S>1?13:10.5;
+  var d=Wave.compute(inc,{n:150}),n=d.xs.length,comb=[],M=1e-9,i,k;
+  for(i=0;i<n;i++){comb.push(d.inc[i]+d.scrap[i]);M=Math.max(M,comb[i],d.good[i]);}
+  var hMax=(base-top)*.74;
+  function at(a,px){var u=Math.max(0,Math.min(n-1,(px-L)/(R-L)*(n-1))),j=Math.floor(u),t=u-j;return a[j]*(1-t)+a[Math.min(n-1,j+1)]*t;}
+  function X(p){return L+p/fo*(R-L);}
+  // 바위
+  var rocks=pt.acc.concat(pt.scrap).map(function(l){
+    var r=(2.6+Math.sqrt(l.wf)*.95)*S,x=X(l.prog),mh=at(comb,x)/M*hMax;
+    var y=base-r-5*S-P.hash(l.lotid)*(mh+14*S);
+    return {x:x,y:Math.max(top+r+3,y),r:r,l:l};
+  });
+  var s='<defs>';
+  Object.keys(COL).forEach(function(c){s+='<radialGradient id="'+id+c+'" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="'+P.mix(COL[c],'#ffffff',.5)+'"/><stop offset=".55" stop-color="'+COL[c]+'"/><stop offset="1" stop-color="'+P.mix(COL[c],'#000000',.35)+'"/></radialGradient>';});
+  s+='<linearGradient id="'+id+'mnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bda76f"/><stop offset="1" stop-color="#d6c590"/></linearGradient></defs>';
+  // 모래 언덕(밀도 실루엣)
+  function areaOf(a,scale){var p='M'+f(L)+' '+f(base);for(i=0;i<n;i++)p+='L'+f(L+d.xs[i]/fo*(R-L))+' '+f(base-a[i]/M*hMax*scale);return p+'L'+f(R)+' '+f(base)+'Z';}
+  function lineOf(a){var p='';for(i=0;i<n;i++)p+=(i?'L':'M')+f(L+d.xs[i]/fo*(R-L))+' '+f(base-a[i]/M*hMax);return p;}
+  s+='<path d="'+areaOf(comb,1)+'" fill="url(#'+id+'mnd)" opacity=".9"/>';
+  s+='<path d="'+areaOf(d.scrap,1)+'" fill="'+COL.scrap+'" opacity=".5"/>';
+  // 갈퀴 자국
+  var sp=9*(S>1?1.3:1),KL=Math.floor((base-top-2)/sp),dx=3;
+  for(k=0;k<KL;k++){
+    var y0=top+sp*(k+.5),up=[],dn=[];
+    for(var x=L;x<=R+.1;x+=dx){
+      var dn0=at(comb,x)/M,y=y0+3.6*S*Math.pow(dn0,.8)*Math.sin((x-L)/(10*S)+k*.2);
+      for(var q=0;q<rocks.length;q++){var o=rocks[q],ex=x-o.x;if(ex>o.r*4+30||ex<-(o.r*4+30))continue;var ty=y0-o.y,sx=Math.max(13*S,o.r*1.5),sy=o.r*1.9+6;
+        y+=(ty>=0?1:-1)*(o.r*1.15+3)*Math.exp(-ex*ex/(2*sx*sx)-ty*ty/(2*sy*sy));}
+      var t=(.55+2.2*Math.pow(dn0,.9))*(S>1?1.15:1);
+      up.push([x,y-t/2]);dn.push([x,y+t/2]);
+    }
+    var p='M'+up.map(function(a){return f(a[0])+' '+f(a[1])}).join('L')+'L'+dn.reverse().map(function(a){return f(a[0])+' '+f(a[1])}).join('L')+'Z';
+    s+='<path d="'+p+'" fill="#8d7a49" opacity=".78"/>';
+  }
+  // 양호: 옅은 자갈 선
+  var gp=lineOf(d.good);
+  s+='<path d="'+areaOf(d.good,1)+'" fill="'+COL.good+'" opacity=".14"/><path d="'+gp+'" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="'+(3.6*S)+'" stroke-linecap="round" stroke-dasharray="0.1 '+(4.6*S)+'"/><path d="'+gp+'" fill="none" stroke="#1d8f85" stroke-width="'+(1.6*S)+'" stroke-linecap="round" stroke-dasharray="0.1 '+(4.2*S)+'"/>';
+  // 언덕 윤곽
+  s+='<path d="'+lineOf(comb)+'" fill="none" stroke="#6e5c30" stroke-width="'+(1.4*S)+'" opacity=".75"/>';
+  // 축
+  s+='<line x1="'+f(L)+'" x2="'+f(R)+'" y1="'+f(base)+'" y2="'+f(base)+'" stroke="'+INK+'" stroke-width="1"/>';
+  var step=fo<=40?10:20;
+  for(var tk=0;tk<=fo+1e-6;tk+=step){var tx=X(tk);s+='<line x1="'+f(tx)+'" x2="'+f(tx)+'" y1="'+f(base)+'" y2="'+f(base+4)+'" stroke="'+INK+'"/><text x="'+f(tx)+'" y="'+f(base+4+fs)+'" font-size="'+fs+'" text-anchor="'+(tk===0?'start':tk>=fo?'end':'middle')+'" fill="'+(tk>=fo?INK:SUB)+'" font-weight="'+(tk>=fo?700:400)+'">'+(tk>=fo?'FAB Out '+tk:tk)+'</text>';}
+  // FAB Out 울타리(굵은 먹선)
+  s+='<line x1="'+f(R)+'" x2="'+f(R)+'" y1="'+f(top-8)+'" y2="'+f(base+2)+'" stroke="'+INK+'" stroke-width="'+(3*S)+'"/>';
+  // 바위 그리기
+  var leadId=inc.lead&&inc.lead.prog<fo?inc.lead.lotid:null;
+  rocks.slice().sort(function(a,b){return a.y-b.y}).forEach(function(o){
+    var l=o.l,c=l.stage==='scrap'?'scrap':'fabin';
+    s+='<ellipse cx="'+f(o.x+1.5)+'" cy="'+f(o.y+o.r*.7)+'" rx="'+f(o.r*1.2)+'" ry="'+f(o.r*.5)+'" fill="rgba(50,40,20,.32)"/>';
+    s+='<ellipse cx="'+f(o.x)+'" cy="'+f(o.y)+'" rx="'+f(o.r*1.15)+'" ry="'+f(o.r*.88)+'" fill="url(#'+id+c+')" stroke="'+INK+'" stroke-width="'+(.9*(S>1?1.2:1))+'"/>';
+    if(l.status==='HOLD')s+='<ellipse cx="'+f(o.x)+'" cy="'+f(o.y)+'" rx="'+f(o.r*1.15+3)+'" ry="'+f(o.r*.88+3)+'" fill="none" stroke="'+INK+'" stroke-width="1.3" stroke-dasharray="2.5 2"/>';
+    if(l.prio==='P1')s+='<circle cx="'+f(o.x)+'" cy="'+f(o.y-o.r*.1)+'" r="'+f(1.9*S)+'" fill="#fff" stroke="'+INK+'" stroke-width=".8"/>';
+    if(l.lotid===leadId)s+='<ellipse cx="'+f(o.x)+'" cy="'+f(o.y)+'" rx="'+f(o.r*1.15+6)+'" ry="'+f(o.r*.88+6)+'" fill="none" stroke="'+RED+'" stroke-width="2.2"/>';
+  });
+  if(leadId){var lo=rocks.filter(function(o){return o.l.lotid===leadId})[0],lx=Math.max(L+26,Math.min(R-34,lo.x));
+    s+='<line x1="'+f(lo.x)+'" x2="'+f(lo.x)+'" y1="'+f(top+fs+2)+'" y2="'+f(lo.y-lo.r-7)+'" stroke="'+RED+'" stroke-width="1.3"/><text x="'+f(lx)+'" y="'+f(top+fs-1)+'" font-size="'+(fs+1)+'" text-anchor="middle" fill="'+RED+'" font-weight="700">선두 '+Z.dday(inc)+'</text>';}
+  // 이후 버킷: 돌판 쌓기
+  var ps=P.postSum(inc),tot=ps.fabout+ps.eds+ps.pkg+ps.ship,bh=base-top-8,yy=base,bw=G.bw*.78,bx=G.bx+G.bw*.1;
+  s+='<rect x="'+f(G.bx)+'" y="'+f(top)+'" width="'+f(G.bw)+'" height="'+f(base-top)+'" rx="3" fill="'+P.mix('#d8c796','#8a7646',.25)+'" stroke="'+INK+'" stroke-width=".8" stroke-opacity=".5"/>';
+  s+='<text x="'+f(G.bx+G.bw/2)+'" y="'+f(top-6+fs*.1)+'" font-size="'+fs+'" text-anchor="middle" fill="'+INK+'" font-weight="700">이후</text>';
+  ['fabout','eds','pkg','ship'].forEach(function(c){
+    var hh=ps[c]/(inc.target||tot||1)*bh;if(hh<=0)return;var hd=Math.max(hh,3);yy-=hd;
+    s+='<rect x="'+f(bx)+'" y="'+f(yy)+'" width="'+f(bw)+'" height="'+f(hd-1)+'" rx="3" fill="url(#'+id+c+')" stroke="'+INK+'" stroke-width=".8"/>';
+    if(S>1&&hd>13)s+='<text x="'+f(bx+bw/2)+'" y="'+f(yy+hd/2+4)+'" font-size="'+fs+'" text-anchor="middle" fill="#fff" font-weight="700">'+ps[c]+'</text>';
+  });
+  s+='<text x="'+f(G.bx+G.bw/2)+'" y="'+f(base+4+fs)+'" font-size="'+fs+'" text-anchor="middle" fill="'+INK+'" font-weight="700">'+tot+'</text>';
+  if(pt.goodPost>0)s+='<text x="'+f(G.bx+G.bw/2)+'" y="'+f(top+fs+4)+'" font-size="'+(fs-1)+'" text-anchor="middle" fill="#14766d">양호 '+pt.goodPost+'</text>';
+  return s;
+}
+
+/* ---------- KPI 4종 ---------- */
+function kpiCause(w,h){
+  var c=K.cause.slice().sort(function(a,b){return b.target-a.target}),mx=c[0].target,s='',rh=Math.floor((h-2)/c.length);
+  c.forEach(function(r,i){var y=i*rh+2,bw=(w-170)*r.target/mx,sw=(w-170)*r.scrap/mx;
+    s+='<text x="0" y="'+(y+rh*.68)+'" font-size="12.5" fill="'+INK+'">'+r.name+'</text>';
+    s+='<path d="M92 '+(y+2)+'q'+(bw*.5)+' -3 '+bw+' 0v'+(rh-6)+'q'+(-bw*.5)+' 3 '+(-bw)+' 0z" fill="#5a5648" opacity=".88"/>';
+    s+='<path d="M92 '+(y+2)+'q'+(sw*.5)+' -3 '+sw+' 0v'+(rh-6)+'q'+(-sw*.5)+' 3 '+(-sw)+' 0z" fill="'+COL.scrap+'"/>';
+    s+='<text x="'+(96+bw)+'" y="'+(y+rh*.68)+'" font-size="12" fill="'+INK+'" font-variant-numeric="tabular-nums">'+r.target+' <tspan fill="'+SUB+'">· '+r.count+'건</tspan></text>';});
+  return s;
+}
+function kpiProduct(w,h){
+  var p=K.product,mx=p[0].target,s='',cw=w/p.length;
+  p.forEach(function(r,i){var cx=cw*i+cw/2,rr=10+Math.sqrt(r.target/mx)*(Math.min(cw/2.5,h/2-30)),cy=h/2-12;
+    for(var q=1;q<=3;q++)s+='<ellipse cx="'+cx+'" cy="'+(cy+6)+'" rx="'+(rr*1.2+q*7)+'" ry="'+(rr*.6+q*3.4)+'" fill="none" stroke="#a89160" stroke-width="1" opacity="'+(.7-q*.15)+'"/>';
+    s+='<ellipse cx="'+cx+'" cy="'+cy+'" rx="'+(rr*1.15)+'" ry="'+rr*.88+'" fill="#7b7766" stroke="'+INK+'"/><ellipse cx="'+(cx-rr*.3)+'" cy="'+(cy-rr*.3)+'" rx="'+(rr*.4)+'" ry="'+(rr*.22)+'" fill="#fff" opacity=".28"/>';
+    s+='<text x="'+cx+'" y="'+(cy+4)+'" font-size="13" font-weight="700" text-anchor="middle" fill="#fff">'+r.target+'</text>';
+    s+='<text x="'+cx+'" y="'+(h-12)+'" font-size="12" text-anchor="middle" fill="'+INK+'">'+r.name+'</text><text x="'+cx+'" y="'+(h-1)+'" font-size="10.5" text-anchor="middle" fill="'+SUB+'">'+r.count+'건 · Scrap '+r.scrap+'</text>';});
+  return s;
+}
+function kpiGood(w,h){
+  var tot=K.target+K.good,a=K.target/tot,R0=h/2-8,cx=h/2+6,cy=h/2,C=2*Math.PI*R0,s='';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R0+'" fill="none" stroke="#1d8f85" stroke-width="13" stroke-linecap="round" stroke-dasharray="'+(C*(1-a)-8)+' '+C+'" transform="rotate('+(-90+a*360+4)+' '+cx+' '+cy+')" opacity=".85"/>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R0+'" fill="none" stroke="'+INK+'" stroke-width="13" stroke-linecap="round" stroke-dasharray="'+(C*a-8)+' '+C+'" transform="rotate(-86 '+cx+' '+cy+')"/>';
+  s+='<text x="'+cx+'" y="'+(cy+2)+'" font-size="23" font-weight="700" text-anchor="middle" fill="'+INK+'">'+Math.round(a*100)+'%</text><text x="'+cx+'" y="'+(cy+18)+'" font-size="11" text-anchor="middle" fill="'+SUB+'">사고 비중</text>';
+  var x0=h+30;
+  s+='<rect x="'+x0+'" y="'+(cy-30)+'" width="14" height="14" rx="7" fill="'+INK+'"/><text x="'+(x0+22)+'" y="'+(cy-18)+'" font-size="13" fill="'+INK+'">사고 대상 <tspan font-weight="700" font-size="17">'+K.target+'</tspan></text>';
+  s+='<rect x="'+x0+'" y="'+(cy-6)+'" width="14" height="14" rx="7" fill="#1d8f85"/><text x="'+(x0+22)+'" y="'+(cy+6)+'" font-size="13" fill="'+INK+'">양호 물량 <tspan font-weight="700" font-size="17">'+K.good+'</tspan></text>';
+  s+='<text x="'+x0+'" y="'+(cy+32)+'" font-size="12" fill="'+SUB+'">사고 : 양호 = 1 : '+(K.good/K.target).toFixed(1)+'</text>';
+  return s;
+}
+function kpiStage(w,h){
+  var st=K.stage,tot=st.reduce(function(a,b){return a+b.wafers},0),x=0,s='',bh=17;
+  st.forEach(function(r){var bw=(w)*r.wafers/tot;s+='<rect x="'+x+'" y="2" width="'+(bw-1.5)+'" height="'+bh+'" rx="4" fill="'+COL[r.key]+'" stroke="'+INK+'" stroke-width=".6"/>';
+    if(bw>34)s+='<text x="'+(x+bw/2)+'" y="'+(2+bh*.74)+'" font-size="11" fill="#fff" font-weight="700" text-anchor="middle">'+r.wafers+'</text>';x+=bw;});
+  x=0;st.forEach(function(r){var bw=w*r.wafers/tot;s+='<text x="'+(x+bw/2)+'" y="'+(bh+14)+'" font-size="10" text-anchor="middle" fill="'+SUB+'">'+(bw>38?r.label:'')+'</text>';x+=bw;});
+  var due=K.due,mx=Math.max.apply(null,due.map(function(d){return d.wafers})),y1=h-14,hh=y1-(bh+30)-2,bw2=w/due.length;
+  due.forEach(function(d,i){var bh2=d.wafers/mx*hh,soon=i<=3;s+='<rect x="'+(i*bw2+1.5)+'" y="'+(y1-bh2)+'" width="'+(bw2-3)+'" height="'+Math.max(bh2,1)+'" rx="2" fill="'+(soon?RED:'#7b7664')+'"/>';});
+  s+='<text x="'+(w-2)+'" y="'+(bh+30)+'" font-size="10" text-anchor="end" fill="'+SUB+'">FAB Out·EDS·PKG·출하 = 파랑·보라·분홍·초록</text><line x1="0" x2="'+w+'" y1="'+y1+'" y2="'+y1+'" stroke="'+INK+'"/>';
+  [0,3,7,14,20].forEach(function(i){s+='<text x="'+(i*bw2+bw2/2)+'" y="'+(h-2)+'" font-size="10" text-anchor="middle" fill="'+(i===3?RED:SUB)+'">'+(i===0?'오늘':'D+'+i)+'</text>';});
+  s+='<text x="'+(w-4)+'" text-anchor="end" y="'+(bh+46)+'" font-size="11" fill="'+RED+'">임박(≤3일) '+K.nums.soon+'건</text>';
+  return s;
+}
+
+/* ---------- 헤더 + KPI ---------- */
+var N_=K.nums,band=document.getElementById('band');
+band.innerHTML='<div class="head"><h1>枯山水 품질사고 현황<small>QUALITY INCIDENT GARDEN · '+D.todayFull+'</small></h1><div class="nums">'+
+  [['사고',N_.count,''],['대상 wf',N_.target,''],['Scrap',N_.scrap,'r'],['잔여위험',N_.risk,''],['HOLD lot',N_.hold,'r'],['P1 lot',N_.p1,''],['임박',N_.soon,'r'],['양호 wf',K.good,'']].map(function(a){return '<div class="'+a[2]+'"><b>'+a[1]+'</b><span>'+a[0]+'</span></div>'}).join('')+'</div></div>';
+[['원인별 물량','바(색)=Scrap',kpiCause],['제품 TOP 4','돌 크기=wafer',kpiProduct],['양호 대 사고','円相',kpiGood],['단계 분포 · FAB Out 일정','빨강=선두 ≤3일',kpiStage]].forEach(function(a){
+  var w=Math.floor((1920-24-318-50)/4)-28,h=124,d=document.createElement('div');d.className='kpi';
+  d.innerHTML='<h3>'+a[0]+'<i>'+a[1]+'</i></h3><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+a[2](w,h)+'</svg>';band.appendChild(d);});
+
+/* ---------- 모래판 10개: 열 높이만 불규칙, plot 폭은 전부 같음 ---------- */
+var HS=[[472,404],[402,474],[438,438],[414,462],[484,392]],field=document.getElementById('field'),cols=[],tiles=[];
+for(var c=0;c<5;c++){var cd=document.createElement('div');cd.className='col';field.appendChild(cd);cols.push(cd);}
+D.incidents.forEach(function(inc,i){
+  var c=i%5,r=Math.floor(i/5),t=document.createElement('div');t.className='tile';t.style.flex=HS[c][r]+' 1 0';
+  t.style.borderRadius=['16px 5px 14px 6px','5px 18px 6px 14px','12px 6px 18px 5px','6px 14px 5px 18px','14px 5px 16px 8px'][(c+r)%5];
+  var soon=Z.imminent(inc),h=Z.hold(inc),p1=Z.p1(inc);
+  t.innerHTML='<div class="in"><div class="th"><div class="id">'+inc.id+'<em class="'+inc.sev+'">'+inc.sev+'</em> '+inc.line+' · '+inc.product+'</div><h2>'+Z.esc(inc.title)+'</h2><div class="mt">'+inc.cause+' · 대상 '+inc.target+' wf · Scrap '+inc.scrap+'</div>'+(soon?'<div class="seal">임박</div>':'')+'</div><div class="sv"></div>'+
+    '<div class="tf"><div class="lead">'+(inc.lead?'선두 <b>'+inc.lead.lotid+'</b> · '+inc.lead.prog.toFixed(1)+'/'+inc.fabOut.toFixed(0):'<b>선두 이탈</b>')+'<br>'+(h?'<span class="chip h">HOLD '+h+'</span>':'')+(p1?'<span class="chip">P1 '+p1+'</span>':'')+'</div><div class="dd'+(soon?' soon':'')+'">'+Z.dday(inc)+'</div></div></div>';
+  t.onclick=function(){Z.modal(inc,{graphic:function(){return '<svg width="880" height="330" viewBox="0 0 880 330" style="display:block;background:#e7d9b6">'+draw(inc,880,330,1.45)+'</svg>';}});};
+  t.id='t_'+inc.id;cols[c].appendChild(t);tiles.push([t,inc]);
+});
+tiles.forEach(function(a){var sv=a[0].querySelector('.sv'),w=sv.clientWidth,h=sv.clientHeight;sv.innerHTML='<svg viewBox="0 0 '+w+' '+h+'">'+draw(a[1],w,h,1)+'</svg>';});
+// 범례(상단 우측 아님, 헤더 아래 얇게) — 첫 판에는 넣지 않고 band 하단 캡션으로
+var lg=document.createElement('div');lg.style.cssText='position:absolute;left:340px;top:150px;display:none';document.body.appendChild(lg);
+document.documentElement.style.setProperty('--m-bg','#f0e6cc');
+var r=document.documentElement.style;r.setProperty('--m-ink',INK);r.setProperty('--m-line','#b9a97f');r.setProperty('--m-sub',SUB);r.setProperty('--m-acc','#5d6b48');r.setProperty('--m-font',"'Noto Serif KR','Nanum Myeongjo','Batang',serif");r.setProperty('--m-hold',RED);r.setProperty('--m-leadbg','rgba(192,57,43,.14)');r.setProperty('--m-back','rgba(20,18,14,.72)');r.setProperty('--m-gfx','#e7d9b6');
+})();
+</script></body></html>

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>z05 열차 시간표 (Marey)</title>
+<style>
+:root{--ink:#14161c;--paper:#fbfaf5;--blue:#1d4fa8;--red:#d7263d;--rule:#14161c;--soft:#e6e2d6;--mute:#6b6f7a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper);color:var(--ink);font-family:"Malgun Gothic","Noto Sans KR",sans-serif}
+body{padding:10px 19px 0}
+.top{display:flex;align-items:flex-end;justify-content:space-between;height:40px;border-bottom:3px double var(--rule);padding-bottom:4px}
+.top h1{font-family:"Batang","Noto Serif KR",serif;font-size:24px;letter-spacing:.06em}
+.top h1 small{font-size:13px;font-weight:400;color:var(--mute);margin-left:14px;letter-spacing:0}
+.top .lg{display:flex;gap:16px;font-size:12px;color:var(--mute);align-items:center}
+.top .lg i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 8px;height:150px}
+.kp{border:1.5px solid var(--rule);background:#fff;padding:6px 10px;position:relative;overflow:hidden}
+.kp h3{font-family:"Batang",serif;font-size:13px;font-weight:700;border-bottom:1px solid var(--rule);padding-bottom:2px;margin-bottom:3px;display:flex;justify-content:space-between}
+.kp h3 span{font-family:"Malgun Gothic",sans-serif;font-weight:400;color:var(--mute);font-size:11px}
+.kp svg{display:block}
+.board{display:grid;grid-template-columns:52px repeat(10,183px);border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);height:828px}
+.ax{border-right:1px solid var(--rule)}
+.axh{height:112px;border-bottom:1px solid var(--rule);font-size:11px;color:var(--mute);padding:6px 4px;line-height:1.5;font-family:"Batang",serif}
+.col{border-right:1px solid var(--rule);cursor:pointer;position:relative;transition:background .15s}
+.col:last-child{border-right:0}
+.col:hover{background:#f1efe6}
+.ch{height:112px;border-bottom:1px solid var(--rule);padding:5px 7px 4px;position:relative}
+.ch.hot{background:var(--red);color:#fff}
+.ch .r1{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700}
+.ch .sev{font-size:10px;padding:1px 6px;border:1px solid currentColor;border-radius:2px}
+.ch .tt{font-family:"Batang",serif;font-size:14px;font-weight:700;line-height:1.25;height:36px;margin-top:3px;overflow:hidden}
+.ch .mt{font-size:11px;opacity:.75;margin-top:1px;white-space:nowrap}
+.ch .dd{position:absolute;right:6px;bottom:3px;text-align:right;line-height:1}
+.ch .dd b{font-size:30px;font-family:"Batang",serif;letter-spacing:-.02em}
+.ch .dd em{display:block;font-style:normal;font-size:10px;opacity:.8;margin-top:1px}
+.ch .lt{position:absolute;left:7px;bottom:5px;font-size:11px}
+.ch .lt b{display:block;font-size:12px}
+.cf{padding:6px 7px;font-size:11px;border-top:1px solid var(--rule)}
+.sb{display:flex;height:9px;border:1px solid var(--rule);margin-bottom:5px}
+.sb i{display:block;height:100%}
+.sg{letter-spacing:-.3px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px 4px;font-size:10.5px;margin-bottom:5px}
+.sg span{white-space:nowrap}
+.sg u{display:inline-block;width:7px;height:7px;margin-right:3px;text-decoration:none}
+.chips{display:flex;gap:4px;margin-bottom:4px}
+.chip{flex:1;text-align:center;border:1px solid var(--rule);padding:2px 0;font-size:11px;line-height:1.2}
+.chip b{display:block;font-size:17px;font-family:"Batang",serif}
+.chip.r{background:var(--red);color:#fff;border-color:var(--red)}
+.gd{font-size:10.5px;color:var(--mute);display:flex;justify-content:space-between}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(20,22,28,.62);display:none;align-items:center;justify-content:center;z-index:9}
+.modal.on{display:flex}
+.mp{width:1780px;height:1000px;background:var(--paper);border:3px double var(--rule);padding:14px 22px;display:grid;grid-template-columns:520px 1fr;grid-template-rows:auto 1fr 300px;gap:10px 22px;position:relative}
+.mp .x{position:absolute;right:14px;top:8px;font-size:30px;cursor:pointer;line-height:1}
+.mh{grid-column:1/3;border-bottom:3px double var(--rule);padding-bottom:6px;display:flex;align-items:baseline;gap:14px}
+.mh h2{font-family:"Batang",serif;font-size:28px}
+.mh .sev{font-size:12px;padding:2px 8px;border:1.5px solid var(--rule)}
+.mh .mt{color:var(--mute);font-size:13px}
+.ml{overflow:hidden;font-size:13.5px;line-height:1.55}
+.ml h4{font-family:"Batang",serif;font-size:14px;border-bottom:1px solid var(--rule);margin:8px 0 4px}
+.ml ul{padding-left:18px}
+.mg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}
+.mg div{border:1px solid var(--rule);padding:4px 6px;text-align:center;font-size:11px;background:#fff}
+.mg b{display:block;font-size:22px;font-family:"Batang",serif}
+.mr{border:1.5px solid var(--rule);background:#fff;padding:4px;overflow:hidden}
+.mt2{grid-column:1/3;align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:18px;overflow:hidden}
+table.lt2{border-collapse:collapse;width:100%;font-size:11.5px;background:#fff}
+table.lt2 th{background:var(--ink);color:#fff;font-weight:400;padding:3px 4px;text-align:center}
+table.lt2 td{padding:2px 4px;border-bottom:1px solid var(--soft);text-align:center;height:21px}
+table.lt2 tr.h td{background:#fde4e7;color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<div class="top"><h1>품질 사고 운행 시간표<small>Marey 다이어그램 · 세로=남은 일수(D-day) · 가로=진행도(0 → FAB Out) · 선=lot의 FAB Out 도달 운행</small></h1>
+<div class="lg"><span><i style="border-color:#e8920c"></i>RUN/WAIT lot</span><span><i style="border-color:#d7263d;border-top-style:dashed"></i>HOLD(지연)</span><span><i style="border-color:#14161c"></i>선두 lot</span><span style="color:#d7263d">&times; Scrap</span><span>&#9670; P1</span><span style="color:#0f9d8f">&#9473; 양호 물량 파형</span></div></div>
+<div class="kpi" id="kpi"></div>
+<div class="board" id="board"></div>
+<div class="modal" id="modal"></div>
+<script src="data.js"></script>
+<script src="wave.js"></script>
+<script>
+(function(){
+var D=window.DATA,INC=D.incidents;
+var SC={scrap:'#d7263d',fabin:'#e8920c',fabout:'#2f6fdc',eds:'#7c4dcc',pkg:'#d63d8f',ship:'#1f9d55',good:'#0f9d8f'};
+var SN={scrap:'Scrap',fabin:'FAB In',fabout:'FAB Out',eds:'EDS',pkg:'PKG',ship:'출하'};
+var MAXD=22,f1=function(v){return v.toFixed(1)};
+function T(x,y,s,o){o=o||{};return '<text x="'+f1(x)+'" y="'+f1(y)+'" font-size="'+(o.s||10)+'" fill="'+(o.c||'#6b6f7a')+'" text-anchor="'+(o.a||'start')+'"'+(o.b?' font-weight="700"':'')+(o.f?' font-family="'+o.f+'"':'')+'>'+s+'</text>';}
+
+/* ---------- Marey chart ---------- */
+function marey(inc,o){
+  var w=o.w,Y=o.Y,wh=o.wh,pad=o.pad,big=o.big,px=o.px,fo=inc.fabOut;
+  var G=Wave.geom(w,pad,0),L=G.L,R=G.R,top=big?22:14,base=wh,yEnd=base+MAXD*Y,H=yEnd+(big?26:18);
+  var d=Wave.compute(inc),s='<svg width="'+w+'" height="'+H+'" viewBox="0 0 '+w+' '+H+'">';
+  s+='<defs><linearGradient id="'+px+'g" gradientUnits="userSpaceOnUse" x1="'+f1(L)+'" x2="'+f1(R)+'" y1="0" y2="0"><stop offset="0" stop-color="#e8920c"/><stop offset=".72" stop-color="#e8920c"/><stop offset="1" stop-color="#2f6fdc"/></linearGradient></defs>';
+  // imminent band D0..D3
+  s+='<rect x="'+f1(L)+'" y="'+base+'" width="'+f1(R-L)+'" height="'+3*Y+'" fill="#fde4e7"/>';
+  // day gridlines
+  for(var k=0;k<=MAXD;k++){var yy=base+k*Y;s+='<line x1="'+f1(L)+'" x2="'+f1(R)+'" y1="'+yy+'" y2="'+yy+'" stroke="'+(k%5===0?'#14161c':'#cfcabb')+'" stroke-width="'+(k%5===0?.9:.5)+'"/>';
+    if(big&&k%1===0)s+=T(L-6,yy+4,'D+'+k,{a:'end',s:11});}
+  // station (progress) lines
+  var step=fo<=40?10:20;
+  for(var t=0;t<=fo+1e-6;t+=step){var tx=L+t/fo*(R-L);s+='<line x1="'+f1(tx)+'" x2="'+f1(tx)+'" y1="'+top+'" y2="'+yEnd+'" stroke="#14161c" stroke-width=".5" stroke-dasharray="1 3"/>';
+    s+=T(tx,yEnd+(big?18:13),t>=fo?'':t,{a:t===0?'start':'middle',s:big?12:10});}
+  s+=T(R,yEnd+(big?18:13),'FAB Out '+fo,{a:'end',c:SC.fabout,b:1,s:big?12:10});
+  // wave (above baseline)
+  s+='<path d="'+Wave.areaPath(d.xs,d.inc,L,R,top,base,d.max)+'" fill="url(#'+px+'g)" opacity=".8"/>';
+  s+='<path d="'+Wave.areaPath(d.xs,d.scrap,L,R,top,base,d.max)+'" fill="'+SC.scrap+'" opacity=".92"/>';
+  s+='<path d="'+Wave.areaPath(d.xs,d.good,L,R,top,base,d.max)+'" fill="'+SC.good+'" opacity=".16"/>';
+  s+='<path d="'+Wave.linePath(d.xs,d.good,L,R,top,base,d.max)+'" fill="none" stroke="'+SC.good+'" stroke-width="'+(big?2.4:1.7)+'" stroke-linejoin="round"/>';
+  s+='<line x1="'+f1(L)+'" x2="'+f1(R)+'" y1="'+base+'" y2="'+base+'" stroke="#14161c" stroke-width="1.6"/>';
+  // lots as train lines
+  var lead=inc.lead,lots=inc.lots.filter(function(l){return l.stage==='fabin'});
+  lots.sort(function(a,b){return (a===lead)-(b===lead)});
+  lots.forEach(function(l){
+    var x1=L+l.prog/fo*(R-L),y2=base+Math.min(MAXD,l.etaDays)*Y,isL=l===lead,hold=l.status==='HOLD';
+    var sw=(0.7+l.wf/25*1.3)*(big?1.6:1),col=hold?SC.scrap:'#e8920c';
+    if(isL)s+='<line x1="'+f1(x1)+'" y1="'+base+'" x2="'+f1(R)+'" y2="'+y2+'" stroke="#14161c" stroke-width="'+f1(sw+3)+'" stroke-linecap="round"/>';
+    s+='<line x1="'+f1(x1)+'" y1="'+base+'" x2="'+f1(R)+'" y2="'+y2+'" stroke="'+(isL?'#fff':col)+'" stroke-width="'+f1(isL?sw+.4:sw)+'" stroke-linecap="round"'+(hold?' stroke-dasharray="'+(big?'8 4':'5 3')+'"':'')+' opacity="'+(isL?1:.78)+'"/>';
+    s+='<circle cx="'+f1(R)+'" cy="'+y2+'" r="'+(isL?4:2.4)*(big?1.4:1)+'" fill="'+(isL?'#14161c':SC.fabout)+'"/>';
+    if(l.prio==='P1')s+='<path d="M'+f1(x1)+' '+(base+1)+'l4 4-4 4-4-4z" fill="#14161c"/>';
+    if(big&&(isL||hold))s+=T(x1+(x1>R-80?-6:6),base+16+(hold?12:0)*0,l.lotid+(isL?' (선두)':' HOLD'),{s:11,c:hold?SC.scrap:'#14161c',b:isL,a:x1>R-80?'end':'start'});
+  });
+  // scrap crosses on baseline
+  inc.lots.filter(function(l){return l.stage==='scrap'&&l.prog<fo}).forEach(function(l){var x=L+l.prog/fo*(R-L),r=big?5:3;
+    s+='<path d="M'+f1(x-r)+' '+(base-r)+'l'+2*r+' '+2*r+'m0 '+(-2*r)+'l'+(-2*r)+' '+2*r+'" stroke="'+SC.scrap+'" stroke-width="'+(big?2.4:1.6)+'" fill="none"/>';});
+  // FAB Out terminal line
+  s+='<line x1="'+f1(R)+'" x2="'+f1(R)+'" y1="'+top+'" y2="'+yEnd+'" stroke="'+SC.fabout+'" stroke-width="3"/>';
+  // post bucket
+  var p=d.post,tot=p.fabout+p.eds+p.pkg+p.ship,bh=base-top,yy2=base,bw=Math.min(G.bw*.6,big?30:12);
+  ['fabout','eds','pkg','ship'].forEach(function(k){var hh=p[k]/(inc.target||1)*bh;if(hh<=0)return;yy2-=hh;s+='<rect x="'+f1(G.bx)+'" y="'+f1(yy2)+'" width="'+f1(bw)+'" height="'+f1(hh)+'" fill="'+SC[k]+'"/>';});
+  s+=T(G.bx,top-(big?6:4),'이후',{s:big?11:9});
+  s+=T(G.bx,base+(big?16:11),tot,{s:big?13:10,c:'#14161c',b:1});
+  s+=T(L+2,base-1+(big?-4:-3),'',{});
+  s+=T(L+3,top-(big?6:4),'오늘 D+0',{s:big?11:9,c:'#14161c'});
+  return s+'</svg>';
+}
+
+/* ---------- KPI ---------- */
+function bar(x,y,w,h,c){return '<rect x="'+f1(x)+'" y="'+f1(y)+'" width="'+f1(Math.max(0,w))+'" height="'+h+'" fill="'+c+'"/>';}
+function kpi(){
+  var A=D.agg,W=430,s='';
+  // 1 cause
+  var mx=Math.max.apply(null,A.byCause.map(function(c){return c.target}));
+  var k1='<svg width="'+W+'" height="112">';
+  A.byCause.forEach(function(c,i){var y=i*21+2,bw=(c.target/mx)*250;
+    k1+=T(0,y+13,c.name,{c:'#14161c',s:12})+bar(104,y+2,bw*(1-c.scrap/c.target),14,'#1d4fa8')+bar(104+bw*(1-c.scrap/c.target),y+2,bw*c.scrap/c.target,14,SC.scrap)+T(110+bw,y+13,c.count+'건 · '+c.target,{c:'#14161c',s:11});});
+  k1+='</svg>';
+  s+='<div class="kp"><h3>원인별 사고 물량<span>wafer · 적색=Scrap</span></h3>'+k1+'</div>';
+  // 2 product
+  var pm=Math.max.apply(null,A.byProduct.map(function(c){return c.target}));
+  var k2='<svg width="'+W+'" height="112">';
+  A.byProduct.slice(0,4).forEach(function(c,i){var y=i*27+2,bw=c.target/pm*270,sc=c.scrap/c.target*bw,rk=c.risk/c.target*bw;
+    k2+=T(0,y+16,(i+1)+'. '+c.name,{c:'#14161c',s:12,b:1})+bar(100,y+3,sc,18,SC.scrap)+bar(100+sc,y+3,rk,18,SC.fabin)+bar(100+sc+rk,y+3,bw-sc-rk,18,'#b9bfcc')+T(106+bw,y+17,c.target+' ('+c.count+'건)',{c:'#14161c',s:11});});
+  k2+=T(100,108,'■ Scrap  ■ 위험(FAB In~EDS)  ■ 기타',{s:10});
+  k2+='</svg>';
+  s+='<div class="kp"><h3>제품 TOP<span>사고 물량 순</span></h3>'+k2+'</div>';
+  // 3 good vs incident donut
+  var tot=A.target+A.good,r=40,cx=52,cy=56,C=2*Math.PI*r,ig=A.target/tot*C;
+  var k3='<svg width="'+W+'" height="112"><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+SC.good+'" stroke-width="16"/><circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+SC.fabin+'" stroke-width="16" stroke-dasharray="'+f1(ig)+' '+f1(C)+'" transform="rotate(-90 '+cx+' '+cy+')"/>'
+   +T(cx,cy+2,Math.round(A.target/tot*100)+'%',{a:'middle',s:18,c:'#14161c',b:1,f:'Batang'})+T(cx,cy+16,'사고',{a:'middle',s:10});
+  k3+=T(120,22,'사고 '+A.target.toLocaleString()+' wafer',{s:14,c:'#14161c',b:1})+T(120,44,'양호 '+A.good.toLocaleString()+' wafer (겹침)',{s:14,c:SC.good,b:1})
+    +T(120,68,'Scrap '+A.scrap.toLocaleString()+'  ·  위험 '+A.risk.toLocaleString(),{s:12,c:'#14161c'})+T(120,88,'HOLD lot '+A.holdLots+' · P1 lot '+A.p1Lots,{s:12,c:'#d7263d',b:1})+'</svg>';
+  s+='<div class="kp"><h3>양호 대 사고 비율<span>wafer 기준</span></h3>'+k3+'</div>';
+  // 4 stage + schedule
+  var st=A.stageTotals,sum=st.reduce(function(a,x){return a+x.wafers},0),x0=0;
+  var k4='<svg width="'+W+'" height="112">';
+  st.forEach(function(q){var w=q.wafers/sum*W;k4+=bar(x0,0,w,14,SC[q.key])+(w>26?T(x0+w/2,11,q.wafers,{a:'middle',s:10,c:'#fff',b:1}):'');x0+=w;});
+  var lg=0;st.forEach(function(q,i){k4+=bar(i*70,20,8,8,SC[q.key])+T(i*70+11,28,SN[q.key],{s:10,c:'#14161c'});});
+  var dm=Math.max.apply(null,A.due.map(function(q){return q.wafers}))||1,bwid=(W-30)/21;
+  A.due.forEach(function(q,i){var h=q.wafers/dm*46;k4+=bar(i*bwid+2,90-h,bwid-2,h,i<=3?SC.scrap:SC.fabout);if(i%5===0)k4+=T(i*bwid+bwid/2,104,'D+'+i,{a:'middle',s:10});});
+  var im=A.due.slice(0,4).reduce(function(a,q){return a+q.wafers},0);
+  k4+=T(W,40,'FAB Out 도래 예정 · 임박(D+3 이내) '+im+' wafer',{a:'end',s:11,c:SC.scrap,b:1})+'<line x1="0" x2="'+W+'" y1="90" y2="90" stroke="#14161c"/></svg>';
+  s+='<div class="kp"><h3>단계 분포 · FAB Out 일정<span>적색=임박 ≤D+3</span></h3>'+k4+'</div>';
+  document.getElementById('kpi').innerHTML=s;
+}
+
+/* ---------- board ---------- */
+function dd(inc){return inc.lead?'D-'+inc.leadEta:'이탈'}
+function board(){
+  var a='<div class="ax"><div class="axh">남은<br>일수</div><svg width="52" height="'+(14+0)+'"></svg></div>';
+  // axis svg
+  var Y=20,wh=120,H=wh+MAXD*Y+18,ax='<svg width="51" height="'+H+'">';
+  for(var k=0;k<=MAXD;k++)ax+=T(46,wh+k*Y+4,'D+'+k,{a:'end',s:10,c:k<=3?SC.scrap:'#14161c',b:k%5===0});
+  ax+=T(46,14,'파형',{a:'end',s:10})+T(46,wh-6,'오늘',{a:'end',s:10,c:'#14161c',b:1})+'</svg>';
+  a='<div class="ax"><div class="axh">남은<br>일수<br>(D-day)</div>'+ax+'</div>';
+  INC.forEach(function(inc,i){
+    var hot=inc.leadEta!==null&&inc.leadEta<=3,hold=inc.lots.filter(function(l){return l.status==='HOLD'}).length,
+        wt=inc.lots.filter(function(l){return l.status==='WAIT'}).length,p1=inc.lots.filter(function(l){return l.prio==='P1'}).length;
+    var st=D.stages.map(function(g){var n=inc.states[g.key];return n?'<i style="width:'+(n/inc.target*100)+'%;background:'+SC[g.key]+'"></i>':''}).join('');
+    var sg=D.stages.map(function(g){return '<span><u style="background:'+SC[g.key]+'"></u>'+SN[g.key].replace('FAB ','')+' <b>'+inc.states[g.key]+'</b></span>'}).join('');
+    a+='<div class="col" data-i="'+i+'"><div class="ch'+(hot?' hot':'')+'"><div class="r1"><span>'+inc.id+'</span><span class="sev">'+inc.sev+'</span></div><div class="tt">'+inc.title+'</div><div class="mt">'+inc.product+' · '+inc.line+'</div>'
+      +(inc.lead?'<div class="lt"><b>'+inc.lead.lotid+'</b>선두 '+inc.lead.prog+'</div>':'<div class="lt"><b>선두 이탈</b>FAB Out 통과</div>')
+      +'<div class="dd"><b>'+dd(inc)+'</b><em>'+(inc.lead?'FAB Out '+inc.lead.fabOut:'')+'</em></div></div>'
+      +marey(inc,{w:183,Y:Y,wh:wh,pad:8,px:'c'+i+'_'})
+      +'<div class="cf"><div class="sb">'+st+'</div><div class="sg">'+sg+'</div><div class="chips"><div class="chip"><b>'+inc.scrap+'</b>Scrap</div><div class="chip'+(hold?' r':'')+'"><b>'+hold+'</b>HOLD</div><div class="chip"><b>'+p1+'</b>P1</div></div>'
+      +'<div class="gd"><span>양호 '+inc.goodWafers+'</span><span>WAIT '+wt+' · 사고 '+inc.target+'</span></div></div></div>';
+  });
+  document.getElementById('board').innerHTML=a;
+}
+
+/* ---------- modal ---------- */
+function lotTable(ls){
+  return '<table class="lt2"><tr><th>Lot</th><th>wf</th><th>단계</th><th>Step</th><th>진행도</th><th>FAB Out</th><th>D-day</th><th>상태</th><th>우선</th></tr>'+ls.map(function(l){
+    var dday=l.etaDays==null?'-':(l.etaDays>0?'D-'+l.etaDays:'D+'+(-l.etaDays));
+    return '<tr class="'+(l.status==='HOLD'?'h':'')+'"><td>'+l.lotid+'</td><td>'+l.wf+'</td><td style="color:'+SC[l.stage]+';font-weight:700">'+SN[l.stage]+'</td><td>'+(l.step||'-')+'</td><td>'+l.prog+'</td><td>'+(l.fabOut||'-')+'</td><td>'+dday+'</td><td>'+(l.status||'-')+'</td><td>'+(l.prio||'-')+'</td></tr>';}).join('')+'</table>';
+}
+function openModal(i){
+  var inc=INC[i],m=document.getElementById('modal');
+  var ls=inc.lots.slice().sort(function(a,b){return b.prog-a.prog}),h=Math.ceil(ls.length/2);
+  var hold=ls.filter(function(l){return l.status==='HOLD'}).length,p1=ls.filter(function(l){return l.prio==='P1'}).length;
+  var sc=inc.scrapDaily;
+  m.innerHTML='<div class="mp"><span class="x" id="mx">&times;</span><div class="mh"><h2>'+inc.id+' '+inc.title+'</h2><span class="sev">'+inc.sev+'</span><span class="mt">'+inc.cause+' · '+inc.product+' · '+inc.line+' · '+inc.gen+' · Step '+inc.steps.join(', ')+'</span></div>'
+   +'<div class="ml"><h4>보고서 요약</h4><p>'+inc.report+'</p><h4>조치</h4><ul>'+inc.actions.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><h4>지표</h4><div class="mg">'
+   +'<div><b>'+inc.target+'</b>대상 wafer</div><div><b style="color:#d7263d">'+inc.scrap+'</b>Scrap</div><div><b>'+inc.risk+'</b>위험 물량</div>'
+   +'<div><b>'+(inc.lead?'D-'+inc.leadEta:'이탈')+'</b>선두 FAB Out</div><div><b style="color:#d7263d">'+hold+'</b>HOLD lot</div><div><b>'+p1+'</b>P1 lot</div>'
+   +'<div><b style="color:#0f9d8f">'+inc.goodWafers+'</b>양호 wafer</div><div><b>'+ls.length+'</b>사고 lot</div><div><b>'+(inc.lead?inc.lead.prog:'-')+'</b>선두 진행도</div></div></div>'
+   +'<div class="mr">'+marey(inc,{w:1100,Y:19,wh:130,pad:60,big:1,px:'m_'})+'</div>'
+   +'<div class="mt2">'+lotTable(ls.slice(0,h))+lotTable(ls.slice(h))+'</div></div>';
+  m.classList.add('on');
+  document.getElementById('mx').onclick=function(){m.classList.remove('on')};
+}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('on')});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('modal').classList.remove('on')});
+kpi();board();
+document.getElementById('board').addEventListener('click',function(e){var c=e.target.closest('.col');if(c)openModal(+c.dataset.i)});
+})();
+</script>
+</body>
+</html>
