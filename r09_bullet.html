@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>r09 · 불릿 — 사고 물량과 FAB Out 일정</title>
+<style>
+:root{
+  --bg:#f2f3f5; --panel:#fff; --line:#dcdfe4; --line2:#eceef1;
+  --ink:#1a2027; --sub:#56606b; --mute:#8b949e;
+  --band:#e7eaee; --bar:#2c353e; --gray:#a7afb8;
+  --acc:#0b7f86; --acc-t:#e3f1f2;
+  --scrap:#d61f26; --fabin:#e8a010; --fabout:#2f6fe0; --eds:#8a4fd6; --pkg:#e0359a; --ship:#25a24f;
+  --font:"Pretendard","Segoe UI","Malgun Gothic",system-ui,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"D2Coding",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{font:13px/1.5 var(--font);color:var(--ink);background:var(--bg);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+small{font-size:12px;font-weight:400;color:var(--mute)}
+.wrap{max-width:1920px;margin:0 auto;padding:32px 48px 64px}
+
+/* 헤더 */
+.top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px}
+.top h1{font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:32px}
+.top p{font-size:13px;color:var(--sub);margin-top:4px}
+.top .asof{font-size:12px;color:var(--mute);display:flex;gap:16px}
+.top .asof b{color:var(--ink);font-weight:600}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+
+/* KPI 띠 */
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.k{padding:24px 24px 20px;display:flex;flex-direction:column;border-left:1px solid var(--line2);min-height:152px}
+.k:first-child{border-left:0}
+.kl{font-size:12px;color:var(--sub);font-weight:500}
+.kv{font-size:40px;line-height:48px;font-weight:600;letter-spacing:-.02em;margin-top:4px}
+.kv small{font-size:13px;margin-left:4px;letter-spacing:0}
+.kv.acc{color:var(--acc)}
+.ks{font-size:12px;color:var(--mute);margin-top:2px}
+.ks b{color:var(--ink);font-weight:600}
+.kfoot{margin-top:auto;padding-top:12px}
+.kb{height:8px;background:var(--band);display:flex;gap:1px;border-radius:1px;overflow:hidden}
+.kb i{display:block;height:100%}
+.klg{display:flex;gap:16px;margin-top:8px;font-size:11px;color:var(--mute)}
+.klg span{display:inline-flex;align-items:center;gap:4px}
+.klg i{width:8px;height:8px;display:inline-block}
+.klg b{color:var(--ink);font-weight:600}
+.k .ids{font:12px var(--mono);color:var(--ink);margin-top:2px;display:flex;flex-wrap:wrap;gap:0 8px}
+
+/* 개요: 도래 일정 + 원인/제품 */
+.ov{display:grid;grid-template-columns:minmax(0,1fr) 704px;gap:16px;margin-bottom:40px}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:20px 24px 0}
+.ph h2{font-size:15px;font-weight:600}
+.ph h2 small{margin-left:8px}
+.ph .st{display:flex;gap:24px;font-size:12px;color:var(--mute)}
+.ph .st b{color:var(--ink);font-weight:600;margin-left:4px}
+.sched{padding:0 24px 20px}
+.sc-plot{position:relative;margin-top:16px}
+.sc-zone{position:absolute;left:0;top:0;bottom:20px;width:calc(100%*4/21);background:var(--acc-t);border-right:1px dashed var(--acc)}
+.sc-zone span{position:absolute;left:8px;top:4px;font-size:11px;font-weight:600;color:var(--acc)}
+.sc-cols{position:relative;display:grid;grid-template-columns:repeat(21,1fr);height:244px;align-items:end;border-bottom:1px solid var(--line)}
+.sc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.sc b{font-size:11px;font-weight:500;color:var(--sub);line-height:16px;padding-bottom:2px}
+.sc i{display:block;width:24px;background:var(--gray)}
+.sc.z i{background:var(--acc)}
+.sc.z b{color:var(--acc);font-weight:600}
+.sc-ax{position:relative;display:grid;grid-template-columns:repeat(21,1fr);height:20px;padding-top:4px}
+.sc-ax span{text-align:center;font-size:11px;color:var(--mute)}
+.sc-ax span.t{color:var(--acc);font-weight:600}
+.sc-cap{font-size:11px;color:var(--mute);margin-top:4px;display:flex;justify-content:space-between}
+
+.bk{padding:0 24px 20px}
+.bk h3{font-size:12px;font-weight:600;color:var(--sub);margin:16px 0 8px;display:flex;justify-content:space-between}
+.bk h3 small{font-size:11px}
+.br{display:grid;grid-template-columns:96px minmax(0,1fr) 112px;align-items:center;height:28px}
+.br .nm{font-size:13px}
+.br .tr{position:relative;height:16px;background:var(--band)}
+.br .tr i{position:absolute;left:0;top:4px;height:8px;background:var(--bar)}
+.br .nu{text-align:right;font-size:13px;font-weight:600}
+.br .nu span{font-weight:400;color:var(--mute)}
+
+/* 사고 목록 */
+.tb{display:flex;align-items:center;gap:32px;margin-bottom:16px}
+.tb h2{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.tb h2 small{margin-left:8px;font-size:13px}
+.lg{display:flex;align-items:center;gap:24px;font-size:12px;color:var(--sub);margin-left:auto;flex-wrap:wrap}
+.lg span{display:inline-flex;align-items:center;gap:8px}
+.lg i{display:inline-block}
+.sw-band{width:24px;height:12px;background:var(--band)}
+.sw-box{width:8px;height:8px}
+.sw-col{width:8px;height:12px}
+.sw-last{width:2px;height:12px;background:var(--bar)}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.seg button{padding:4px 16px;font-size:12px;color:var(--sub);border-left:1px solid var(--line);line-height:24px}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--ink);color:#fff}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+.cell{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px 24px 20px;cursor:pointer;transition:border-color .12s;outline:none}
+.cell:hover,.cell:focus-visible{border-color:#8b949e}
+.cell.im::before{content:"";position:absolute;left:-1px;top:20px;bottom:20px;width:3px;background:var(--acc)}
+.ch{display:flex;align-items:baseline;gap:8px}
+.ch .id{font:12px var(--mono);color:var(--mute)}
+.ch h3{font-size:15px;font-weight:600;letter-spacing:-.005em}
+.ch .fl{margin-left:auto;display:flex;gap:16px;font-size:12px;color:var(--mute)}
+.ch .fl b{color:var(--ink);font-weight:600;margin-left:4px}
+.cm{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--mute);white-space:nowrap}
+.sev{display:inline-block;padding:0 8px;line-height:20px;font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:3px;color:var(--sub)}
+.sev.hi{background:var(--ink);border-color:var(--ink);color:#fff}
+.cm .dot{color:var(--line)}
+.cb{display:grid;grid-template-columns:minmax(0,1fr) 400px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line2)}
+.vp{display:flex;flex-direction:column;padding-right:32px;min-width:0}
+.tp{border-left:1px solid var(--line2);padding-left:32px;display:flex;flex-direction:column}
+
+.rd{display:flex;gap:40px;height:56px}
+.rd .lb{font-size:11px;color:var(--mute);line-height:16px}
+.rd .nv{display:flex;align-items:baseline;gap:8px;line-height:36px}
+.rd .nv b{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.rd .nv.s b{font-size:28px;color:var(--sub);font-weight:500}
+.rd .nv u{text-decoration:none;font-size:12px;color:var(--mute)}
+.rd .nv em{font:11px var(--mono);font-style:normal;color:var(--mute)}
+.rd .acc b{color:var(--acc)}
+.rd .last{margin-left:auto}
+
+.vplot{margin-top:12px}
+.vt{position:relative;height:68px;background:#fff}
+.vband{position:absolute;left:0;top:0;bottom:0;background:var(--band)}
+.vg{position:absolute;top:0;bottom:0;width:1px;background:#fff}
+.vbar{position:absolute;left:0;top:14px;height:40px;display:flex;gap:1px}
+.vbar u{display:block;height:100%}
+.vgood{position:absolute;top:0;line-height:68px;font-size:12px;color:var(--mute);padding-left:8px;white-space:nowrap}
+.vax{position:relative;height:16px;margin-top:4px}
+.vax span{position:absolute;top:0;font-size:11px;color:var(--mute);transform:translateX(-50%)}
+.vax span:first-child{transform:none}
+.vax span:last-child{transform:translateX(-100%)}
+.vleg{display:flex;gap:24px;margin-top:auto;padding-top:8px;font-size:12px;color:var(--sub)}
+.vleg span{display:inline-flex;align-items:center;gap:8px}
+.vleg i{width:8px;height:8px;display:inline-block}
+.vleg b{font-weight:600;color:var(--ink)}
+.vleg .z b{color:var(--mute);font-weight:400}
+
+.tplot{position:relative;margin-top:12px}
+.tz{position:absolute;left:0;top:0;bottom:0;width:calc(100%*4/21);background:var(--acc-t)}
+.tl{position:absolute;top:-4px;bottom:0;left:calc(100%*4/21);width:0;border-left:1px dashed var(--acc)}
+.tcols{position:relative;display:grid;grid-template-columns:repeat(21,1fr);height:72px;align-items:end}
+.tcols u{display:block;margin:0 2px;background:var(--gray);text-decoration:none}
+.tcols u.z{background:var(--acc)}
+.tstrip{position:relative;height:28px;margin-top:4px;background:var(--band)}
+.tbar{position:absolute;left:0;top:7px;height:14px;background:var(--bar)}
+.tbar.z{background:var(--acc)}
+.tlast{position:absolute;top:0;width:3px;height:28px;margin-left:-1px;background:var(--bar)}
+.tax{position:relative;height:16px;margin-top:4px}
+.tax span{position:absolute;top:0;font-size:11px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.tax span.t{color:var(--acc);font-weight:600}
+
+/* 모달: 메인과 같은 톤 */
+.bm-back{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(26,32,39,.42);opacity:0;transition:opacity .16s}
+.bm-back.on{opacity:1}
+.bm{width:1600px;height:min(960px,calc(100vh - 48px));background:var(--panel);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;overflow:hidden}
+.bm-h{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:start;gap:0 40px;padding:24px 32px 20px;border-bottom:1px solid var(--line)}
+.bm-t{display:flex;align-items:baseline;gap:12px}
+.bm-t .id{font:13px var(--mono);color:var(--mute)}
+.bm-t h2{font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:32px}
+.bm-m{font-size:13px;color:var(--sub);margin-top:4px}
+.bm-m .a{color:var(--mute);margin:0 4px}
+.bm-eta{display:flex;gap:40px}
+.bm-eta .lb{font-size:11px;color:var(--mute)}
+.bm-eta .nv{display:flex;align-items:baseline;gap:8px;line-height:40px}
+.bm-eta .nv b{font-size:32px;font-weight:600;letter-spacing:-.02em}
+.bm-eta .nv em{font:12px var(--mono);font-style:normal;color:var(--mute)}
+.bm-eta .acc b{color:var(--acc)}
+.bm-x{width:32px;height:32px;border:1px solid var(--line);border-radius:6px;font-size:18px;line-height:30px;color:var(--sub)}
+.bm-x:hover{border-color:var(--ink);color:var(--ink)}
+.bm-body{flex:1;min-height:0;display:grid;grid-template-columns:680px minmax(0,1fr);gap:0 40px;padding:24px 32px 24px}
+.bm-l{display:flex;flex-direction:column;gap:28px;min-height:0;overflow:auto;padding-right:2px}
+.bm h4{font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.bm h4 em{font-style:normal;font-weight:400;font-size:12px;color:var(--mute)}
+.mn{display:flex;gap:40px;margin-bottom:12px}
+.mn .lb{font-size:11px;color:var(--mute)}
+.mn .nv{display:flex;align-items:baseline;gap:6px;line-height:36px}
+.mn .nv b{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.mn .nv u{text-decoration:none;font-size:12px;color:var(--mute)}
+.mn .sub b{color:var(--sub);font-weight:500}
+.mn .pc{margin-left:auto;text-align:right}
+.mtrack{position:relative;height:44px;background:var(--band)}
+.mbar{position:absolute;left:0;top:0;bottom:0;background:var(--bar);display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-size:12px;font-weight:600}
+.max{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px}
+.mseg{display:flex;gap:1px;height:28px;background:#fff}
+.mseg u{display:block;height:100%}
+.mloc{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.mloc>div{border-top:2px solid var(--c);padding-top:8px}
+.mloc .lb{font-size:12px;color:var(--sub)}
+.mloc .nv{display:flex;align-items:baseline;gap:6px;line-height:32px}
+.mloc .nv b{font-size:24px;font-weight:600;letter-spacing:-.01em}
+.mloc .nv u{text-decoration:none;font-size:12px;color:var(--mute)}
+.mloc .sb{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:11px;color:var(--mute);margin-top:4px}
+.mloc .sb span{display:inline-flex;align-items:center;gap:4px}
+.mloc .sb i{width:6px;height:6px;display:inline-block}
+.mloc .sb b{color:var(--ink);font-weight:600}
+.mloc .zero .nv b{color:var(--mute);font-weight:500}
+
+.mfo{display:flex;gap:24px;font-size:12px;color:var(--sub);margin-bottom:8px}
+.mfo b{color:var(--ink);font-weight:600}
+.mfo .acc b{color:var(--acc)}
+.mc-plot{position:relative}
+.mc-zone{position:absolute;left:0;top:0;bottom:20px;width:calc(100%*4/21);background:var(--acc-t);border-right:1px dashed var(--acc)}
+.mc-zone span{position:absolute;left:6px;top:4px;font-size:11px;font-weight:600;color:var(--acc)}
+.mc-cols{position:relative;display:grid;grid-template-columns:repeat(21,1fr);height:176px;align-items:end;border-bottom:1px solid var(--line)}
+.mc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.mc b{font-size:11px;font-weight:500;color:var(--sub);line-height:16px;padding-bottom:2px}
+.mc i{display:block;width:16px;background:var(--gray)}
+.mc.z i{background:var(--acc)}
+.mc.z b{color:var(--acc);font-weight:600}
+.mc-ax{display:grid;grid-template-columns:repeat(21,1fr);height:20px;padding-top:4px}
+.mc-ax span{text-align:center;font-size:11px;color:var(--mute)}
+.mc-ax span.t{color:var(--acc);font-weight:600}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:24px;font-size:13px;line-height:1.6;color:var(--sub)}
+.mt ul{padding-left:16px}
+.mt li{margin-top:2px}
+.mt p{color:var(--ink)}
+.mt h5{font-size:11px;font-weight:600;color:var(--mute);margin-bottom:4px;letter-spacing:.02em}
+
+.bm-r{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line2);padding-left:40px}
+.mtb{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.mtb table{width:100%;border-collapse:collapse;font-size:13px}
+.mtb th{position:sticky;top:0;background:#f7f8f9;text-align:left;font-size:11px;font-weight:600;color:var(--sub);padding:0 8px;height:32px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mtb td{padding:0 8px;height:36px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.mtb tr:last-child td{border-bottom:0}
+.mtb .r{text-align:right}
+.mtb .lot{font:12px var(--mono)}
+.mtb .stg{display:inline-flex;align-items:center;gap:6px}
+.mtb .stg i{width:8px;height:8px;display:inline-block}
+.mtb .mu{color:var(--mute)}
+.mtb tr.hd td{background:#fafafa}
+.mtb .tag{display:inline-block;padding:0 6px;line-height:18px;font-size:11px;font-weight:600;border:1px solid var(--ink);border-radius:3px}
+.mtb .p1{font-weight:700}
+.dnb{display:flex;align-items:center;gap:8px}
+.dnb b{width:48px;font-size:13px;font-weight:600}
+.dnb .trk{position:relative;flex:1;height:8px;background:var(--band);min-width:96px}
+.dnb .trk i{position:absolute;left:0;top:0;bottom:0;background:var(--bar)}
+.dnb .trk i.z{background:var(--acc)}
+.dnb .trk s{position:absolute;top:-2px;bottom:-2px;left:calc(100%*3.5/20);border-left:1px dashed var(--acc)}
+.dnb.z b{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="data.js"></script>
+<script src="r910_kit.js"></script>
+<script>
+(function () {
+  var K = R910, D = DATA, n = K.n, esc = K.esc, ST = K.ST;
+  var items = D.incidents.map(K.derive);
+  var T = K.totals(items);
+  var VMAX = 800;                                   // 사고 목록 공통 물량 축척 (wf)
+  var DMAX = Math.max.apply(null, items.map(function (x) { return Math.max.apply(null, x.daily); }));
+  var sortKey = 'eta';
+
+  var SORTS = {
+    eta: { label: '임박순', fn: function (a, b) { return a.firstEta - b.firstEta || b.fabin - a.fabin; } },
+    id: { label: 'ID순', fn: function (a, b) { return a.id < b.id ? -1 : 1; } },
+    vol: { label: '사고 물량순', fn: function (a, b) { return b.target - a.target; } }
+  };
+  var CAT = [
+    ['FAB 내', 'fabin'],
+    ['FAB Out 이후', 'fabout'],
+    ['Scrap', 'scrap']
+  ];
+  function pctOf(a, b) { return b ? Math.round(a / b * 100) : 0; }
+
+  /* ───── KPI + 개요 ───── */
+  function kpi() {
+    var im = items.filter(function (x) { return x.imminent; }).sort(SORTS.eta.fn);
+    function seg(v, c) { return v ? '<i style="flex:' + v + ';background:' + c + '"></i>' : ''; }
+    return '<section class="panel kpi">' +
+      '<div class="k"><div class="kl">전체 사고 물량</div><div class="kv">' + n(T.target) + '<small>wf</small></div>' +
+        '<div class="ks">사고 <b>' + T.count + '</b>건 · lot <b>' + T.lots + '</b>개</div></div>' +
+      '<div class="k"><div class="kl">제품 총 물량</div><div class="kv">' + n(T.total) + '<small>wf</small></div>' +
+        '<div class="ks">사고 비중 <b>' + pctOf(T.target, T.total) + '%</b> · 양호 ' + n(T.good) + ' wf</div>' +
+        '<div class="kfoot"><div class="kb" style="display:block;position:relative"><i style="position:absolute;left:0;top:0;width:' + pctOf(T.target, T.total) + '%;background:var(--bar)"></i></div>' +
+        '<div class="klg"><span><i style="background:var(--bar)"></i>사고 물량</span><span><i style="background:var(--band)"></i>양호 (제품 총 물량 − 사고)</span></div></div></div>' +
+      '<div class="k"><div class="kl">FAB 내 잔존</div><div class="kv">' + n(T.fabin) + '<small>wf</small></div>' +
+        '<div class="ks">사고 물량의 <b>' + pctOf(T.fabin, T.target) + '%</b></div>' +
+        '<div class="kfoot"><div class="kb">' + seg(T.fabin, ST.fabin) + seg(T.out, ST.fabout) + seg(T.scrap, ST.scrap) + '</div>' +
+        '<div class="klg"><span><i style="background:' + ST.fabin + '"></i>FAB 내 <b>' + n(T.fabin) + '</b></span><span><i style="background:' + ST.fabout + '"></i>Out 이후 <b>' + n(T.out) + '</b></span><span><i style="background:' + ST.scrap + '"></i>Scrap <b>' + n(T.scrap) + '</b></span></div></div></div>' +
+      '<div class="k"><div class="kl">임박 사고 · 첫 FAB Out ≤ D-' + K.IMMINENT + '</div><div class="kv acc">' + im.length + '<small>건 / ' + T.count + '건</small></div>' +
+        '<div class="ks">가장 빠른 FAB Out <b>' + K.dn(Math.min.apply(null, items.map(function (x) { return x.firstEta; }))) + '</b></div>' +
+        '<div class="kfoot"><div class="ids">' + im.map(function (x) { return '<span>' + x.id + '</span>'; }).join('') + '</div></div></div>' +
+      '</section>';
+  }
+
+  function schedule() {
+    var H = 224, max = Math.max.apply(null, T.daily), cols = '', ax = '', i;
+    for (i = 0; i < K.DAYS; i++) {
+      var v = T.daily[i], z = i <= K.IMMINENT;
+      cols += '<div class="sc' + (z ? ' z' : '') + '" title="+' + i + '일 (' + K.dateAt(i) + ') · ' + v + ' wf">' + (v ? '<b>' + n(v) + '</b>' : '') + '<i style="height:' + Math.max(v ? 2 : 0, v / max * H) + 'px"></i></div>';
+      ax += '<span' + (i === K.IMMINENT ? ' class="t"' : '') + '>' + (i === 0 ? '오늘' : i) + '</span>';
+    }
+    function within(d) { return n(K.cum(T.daily, d)) + '<span style="font-weight:400;color:var(--mute)"> wf · ' + pctOf(K.cum(T.daily, d), T.fabin) + '%</span>'; }
+    return '<section class="panel"><div class="ph"><h2>FAB Out 도래 일정<small>전체 사고 · FAB 내 lot 기준 · 일자별 wafer</small></h2>' +
+      '<div class="st"><span>D+3 이내<b>' + within(3) + '</b></span><span>D+7 이내<b>' + within(7) + '</b></span><span>D+14 이내<b>' + within(14) + '</b></span></div></div>' +
+      '<div class="sched"><div class="sc-plot"><div class="sc-zone"><span>임박 구간 ≤ D-' + K.IMMINENT + '</span></div>' +
+      '<div class="sc-cols">' + cols + '</div><div class="sc-ax">' + ax + '</div></div>' +
+      '<div class="sc-cap"><span>오늘(' + D.today + ')로부터 n일 뒤 FAB Out 도래</span><span>D+20 = ' + K.dateAt(20) + '</span></div></div></section>';
+  }
+
+  function breakdown() {
+    var gmax = 0;
+    var C = K.groups(items, function (i) { return i.cause; }), P = K.groups(items, function (i) { return i.product; });
+    C.concat(P).forEach(function (g) { gmax = Math.max(gmax, g.total); });
+    function rows(list) {
+      return list.map(function (g) {
+        return '<div class="br"><span class="nm">' + esc(g.name) + '</span>' +
+          '<span class="tr"><i style="width:' + (g.target / gmax * 100) + '%"></i><em style="position:absolute;left:0;top:0;height:16px;width:' + (g.total / gmax * 100) + '%;border-right:1px solid var(--gray)"></em></span>' +
+          '<span class="nu">' + n(g.target) + ' <span>/ ' + n(g.total) + '</span></span></div>';
+      }).join('');
+    }
+    return '<section class="panel"><div class="ph"><h2>원인별 · 제품별<small>사고 물량 / 제품 총 물량 (wf)</small></h2></div>' +
+      '<div class="bk"><h3>원인별 <small>' + C.length + '종</small></h3>' + rows(C) + '<h3>제품별 <small>' + P.length + '종</small></h3>' + rows(P) + '</div></section>';
+  }
+
+  /* ───── 사고 1건 (불릿 2열) ───── */
+  function cell(x) {
+    var inc = x.inc, w = function (v) { return (v / VMAX * 100); };
+    var segs = [[x.fabin, ST.fabin], [x.out, ST.fabout], [x.scrap, ST.scrap]].map(function (s) {
+      return s[0] ? '<u style="flex:' + s[0] + ';background:' + s[1] + '"></u>' : '';
+    }).join('');
+    var ticks = [0, 200, 400, 600, 800].map(function (v) { return '<span style="left:' + w(v) + '%">' + v + '</span>'; }).join('');
+    var grid = [200, 400, 600].map(function (v) { return '<i class="vg" style="left:' + w(v) + '%"></i>'; }).join('');
+    var leg = CAT.map(function (c) {
+      var v = c[1] === 'fabin' ? x.fabin : c[1] === 'fabout' ? x.out : x.scrap;
+      return '<span' + (v ? '' : ' class="z"') + '><i style="background:' + ST[c[1]] + '"></i>' + c[0] + ' <b>' + n(v) + '</b></span>';
+    }).join('');
+
+    var cols = '', z = x.imminent;
+    x.daily.forEach(function (v, d) {
+      cols += '<u' + (d <= K.IMMINENT ? ' class="z"' : '') + ' title="+' + d + '일 (' + K.dateAt(d) + ') · ' + v + ' wf" style="height:' + (v ? Math.max(2, v / DMAX * 72) : 0) + 'px"></u>';
+    });
+    var cx = function (d) { return (d + .5) / K.DAYS * 100; };
+    var taxL = [[0, '오늘', 0], [4, '≤ ' + K.IMMINENT + '일', 1], [7, '+7', 0], [14, '+14', 0], [20, '+20일', 0]].map(function (t) {
+      var left = t[0] === 4 ? 4 / K.DAYS * 100 : cx(t[0]);
+      var st = t[0] === 0 ? 'left:0;transform:none' : t[0] === 20 ? 'left:' + left + '%;transform:translateX(-80%)' : 'left:' + left + '%';
+      return '<span' + (t[2] ? ' class="t"' : '') + ' style="' + st + '">' + t[1] + '</span>';
+    }).join('');
+
+    return '<article class="cell' + (z ? ' im' : '') + '" tabindex="0" role="button" data-id="' + x.id + '" aria-label="' + x.id + ' 상세">' +
+      '<div class="ch"><span class="id">' + x.id + '</span><h3>' + esc(inc.title) + '</h3><span class="fl"><span>HOLD<b>' + x.hold + '</b></span><span>P1<b>' + x.p1 + '</b></span></span></div>' +
+      '<div class="cm"><span class="sev' + (inc.sev === '긴급' ? ' hi' : '') + '">' + inc.sev + '</span><span>' + esc(inc.cause) + '</span><span class="dot">/</span><span>' + inc.product + '</span><span class="dot">/</span><span>' + inc.line + ' ' + inc.gen + '</span><span class="dot">/</span><span>' + inc.steps.join(' → ') + '</span></div>' +
+      '<div class="cb"><div class="vp">' +
+        '<div class="rd"><div><div class="lb">사고 물량</div><div class="nv"><b>' + n(x.target) + '</b><u>wf</u></div></div>' +
+        '<div><div class="lb">제품 총 물량</div><div class="nv s"><b>' + n(x.total) + '</b><u>wf</u></div></div>' +
+        '<div><div class="lb">사고 비중</div><div class="nv"><b>' + K.pct(x.pct) + '</b><u>%</u></div></div></div>' +
+        '<div class="vplot"><div class="vt"><i class="vband" style="width:' + w(x.total) + '%"></i>' + grid +
+          '<div class="vbar" style="width:' + w(x.target) + '%">' + segs + '</div>' +
+          '<span class="vgood" style="left:' + w(x.target) + '%">양호 ' + n(x.good) + '</span></div>' +
+        '<div class="vax">' + ticks + '</div></div>' +
+        '<div class="vleg">' + leg + '</div></div>' +
+      '<div class="tp"><div class="rd"><div class="' + (z ? 'acc' : '') + '"><div class="lb">첫 FAB Out</div><div class="nv"><b>' + K.dn(x.firstEta) + '</b><em>' + x.first.lotid + (x.firstN > 1 ? ' 외 ' + (x.firstN - 1) : '') + '</em></div></div>' +
+        '<div class="last"><div class="lb">마지막 FAB Out</div><div class="nv s"><b>' + K.dn(x.lastEta) + '</b></div></div></div>' +
+        '<div class="tplot"><i class="tz"></i><div class="tcols">' + cols + '</div>' +
+        '<div class="tstrip"><i class="tbar' + (z ? ' z' : '') + '" style="width:' + cx(x.firstEta) + '%"></i><i class="tlast" style="left:' + cx(x.lastEta) + '%"></i></div><i class="tl"></i></div>' +
+        '<div class="tax">' + taxL + '</div></div></div></article>';
+  }
+
+  function list() {
+    var arr = items.slice().sort(SORTS[sortKey].fn);
+    return arr.map(cell).join('');
+  }
+
+  function incidents() {
+    return '<section><div class="tb"><h2>사고별 현황<small>' + items.length + '건 · ' + SORTS[sortKey].label + '</small></h2>' +
+      '<div class="lg">' +
+      '<span><i class="sw-band"></i>제품 총 물량</span>' +
+      '<span><i class="sw-box" style="background:' + ST.fabin + '"></i><i class="sw-box" style="background:' + ST.fabout + ';margin-left:-4px"></i><i class="sw-box" style="background:' + ST.scrap + ';margin-left:-4px"></i>사고 물량 · 위치 FAB 내 / Out 이후 / Scrap</span>' +
+      '<span><i class="sw-col" style="background:var(--gray)"></i>일자별 도래 wafer</span>' +
+      '<span><i class="sw-col" style="background:var(--acc)"></i>임박 구간</span>' +
+      '<span><i class="sw-last"></i>마지막 FAB Out</span>' +
+      '<span>막대 길이: 전 사고 공통 축척</span></div>' +
+      '<div class="seg" id="seg">' + Object.keys(SORTS).map(function (k) { return '<button data-k="' + k + '"' + (k === sortKey ? ' class="on"' : '') + '>' + SORTS[k].label + '</button>'; }).join('') + '</div></div>' +
+      '<div class="grid" id="grid">' + list() + '</div></section>';
+  }
+
+  /* ───── 모달 ───── */
+  function modal(x) {
+    var inc = x.inc, s = inc.states, rows = K.lotRows(inc);
+    var segs = ['fabin', 'fabout', 'eds', 'pkg', 'ship', 'scrap'].map(function (k) {
+      return s[k] ? '<u style="flex:' + s[k] + ';background:' + ST[k] + '" title="' + K.STAGE_KO[k] + ' ' + s[k] + ' wf"></u>' : '';
+    }).join('');
+    function sub(k) { return '<span><i style="background:' + ST[k] + '"></i>' + K.STAGE_KO[k] + ' <b>' + n(s[k]) + '</b></span>'; }
+    function loc(label, v, color, extra, zero) {
+      return '<div class="' + (v ? '' : 'zero') + '" style="--c:' + color + '"><div class="lb">' + label + '</div><div class="nv"><b>' + n(v) + '</b><u>wf · ' + pctOf(v, x.target) + '%</u></div>' + (extra ? '<div class="sb">' + extra + '</div>' : '') + '</div>';
+    }
+    var cols = '', ax = '';
+    x.daily.forEach(function (v, d) {
+      var z = d <= K.IMMINENT;
+      cols += '<div class="mc' + (z ? ' z' : '') + '" title="+' + d + '일 (' + K.dateAt(d) + ')">' + (v ? '<b>' + n(v) + '</b>' : '') + '<i style="height:' + (v ? Math.max(2, v / DMAX * 144) : 0) + 'px"></i></div>';
+      ax += '<span' + (d === K.IMMINENT ? ' class="t"' : '') + '>' + (d === 0 ? '오늘' : d) + '</span>';
+    });
+    var lotsHtml = rows.map(function (l) {
+      var fabin = l.stage === 'fabin', z = fabin && l.etaDays <= K.IMMINENT;
+      var dn = fabin ? '<div class="dnb' + (z ? ' z' : '') + '"><b>' + K.dn(l.etaDays) + '</b><span class="trk"><i class="' + (z ? 'z' : '') + '" style="width:' + Math.min(100, l.etaDays / 20 * 100) + '%"></i><s></s></span></div>'
+        : l.stage === 'scrap' ? '<span class="mu">—</span>' : '<span class="mu">' + K.dn(l.etaDays) + ' · FAB Out 완료</span>';
+      return '<tr><td class="lot">' + l.lotid + '</td><td class="r">' + l.wf + '</td>' +
+        '<td><span class="stg"><i style="background:' + ST[l.stage] + '"></i>' + (l.stage === 'fabin' ? 'FAB 내' : K.STAGE_KO[l.stage]) + '</span></td>' +
+        '<td class="mu">' + (l.step || '—') + '</td><td class="r">' + l.prog.toFixed(1) + '</td><td class="mu">' + (l.fabOut || '—') + '</td><td>' + dn + '</td>' +
+        '<td>' + (l.status === 'HOLD' ? '<span class="tag">HOLD</span>' : '<span class="mu">' + (l.status || '—') + '</span>') + '</td>' +
+        '<td' + (l.prio === 'P1' ? ' class="p1"' : ' class="mu"') + '>' + (l.prio || '—') + '</td></tr>';
+    }).join('');
+
+    return '<section class="bm" role="dialog" aria-modal="true" aria-label="' + x.id + ' 상세">' +
+      '<header class="bm-h"><div><div class="bm-t"><span class="id">' + x.id + '</span><h2>' + esc(inc.title) + '</h2><span class="sev' + (inc.sev === '긴급' ? ' hi' : '') + '">' + inc.sev + '</span></div>' +
+        '<div class="bm-m">' + esc(inc.cause) + '<span class="a">/</span>' + inc.product + '<span class="a">/</span>' + inc.line + ' ' + inc.gen + '<span class="a">/</span>' + inc.steps.join(' → ') + '<span class="a">/</span>FAB Out 지점 진행도 ' + inc.fabOut.toFixed(1) + '</div></div>' +
+        '<div class="bm-eta"><div class="' + (x.imminent ? 'acc' : '') + '"><div class="lb">첫 FAB Out</div><div class="nv"><b>' + K.dn(x.firstEta) + '</b><em>' + x.first.lotid + (x.firstN > 1 ? ' 외 ' + (x.firstN - 1) : '') + '</em></div></div>' +
+        '<div><div class="lb">마지막 FAB Out</div><div class="nv"><b>' + K.dn(x.lastEta) + '</b><em>' + x.last.lotid + '</em></div></div></div>' +
+        '<button class="bm-x" data-close aria-label="닫기">×</button></header>' +
+      '<div class="bm-body"><div class="bm-l">' +
+        '<section><h4>사고 물량 vs 제품 총 물량</h4><div class="mn">' +
+          '<div><div class="lb">사고 물량</div><div class="nv"><b>' + n(x.target) + '</b><u>wf · lot ' + inc.lots.length + '</u></div></div>' +
+          '<div class="sub"><div class="lb">양호</div><div class="nv"><b>' + n(x.good) + '</b><u>wf · lot ' + inc.goodLots.length + '</u></div></div>' +
+          '<div><div class="lb">제품 총 물량</div><div class="nv"><b>' + n(x.total) + '</b><u>wf</u></div></div>' +
+          '<div class="pc"><div class="lb">사고 비중</div><div class="nv" style="justify-content:flex-end"><b>' + K.pct(x.pct) + '</b><u>%</u></div></div></div>' +
+          '<div class="mtrack"><div class="mbar" style="width:' + x.pct * 100 + '%">' + K.pct(x.pct) + '%</div></div>' +
+          '<div class="max"><span>0</span><span>제품 총 물량 ' + n(x.total) + ' wf</span></div></section>' +
+        '<section><h4>현재 위치<em>사고 물량 ' + n(x.target) + ' wf 기준</em></h4><div class="mseg">' + segs + '</div><div class="mloc">' +
+          loc('FAB 내', x.fabin, ST.fabin, '') +
+          loc('FAB Out 이후', x.out, ST.fabout, sub('fabout') + sub('eds') + sub('pkg') + sub('ship')) +
+          loc('Scrap', x.scrap, ST.scrap, '') + '</div></section>' +
+        '<section><h4>FAB Out 도래 일정<em>FAB 내 ' + n(x.fabin) + ' wf · lot ' + x.fabLots.length + ' · 일자별 wafer</em></h4>' +
+          '<div class="mfo"><span class="' + (x.imminent ? 'acc' : '') + '">첫 FAB Out <b>' + K.dn(x.firstEta) + '</b> (' + K.dateAt(x.firstEta) + ', ' + x.firstWf + ' wf)</span><span>마지막 <b>' + K.dn(x.lastEta) + '</b> (' + K.dateAt(x.lastEta) + ')</span><span>HOLD <b>' + x.hold + '</b> · P1 <b>' + x.p1 + '</b></span></div>' +
+          '<div class="mc-plot"><div class="mc-zone"><span>임박 ≤ D-' + K.IMMINENT + '</span></div><div class="mc-cols">' + cols + '</div><div class="mc-ax">' + ax + '</div></div></section>' +
+        '<section class="mt"><div><h5>보고서</h5><p>' + esc(inc.report) + '</p></div><div><h5>조치</h5><ul>' + inc.actions.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></div></section>' +
+      '</div><div class="bm-r"><h4>전체 lot<em>' + inc.lots.length + '건 · FAB 내 ' + x.fabLots.length + ' · FAB Out 임박순</em></h4>' +
+        '<div class="mtb"><table><thead><tr><th>Lot</th><th class="r">wf</th><th>위치</th><th>Step</th><th class="r">진행도</th><th>FAB Out</th><th>남은 시간</th><th>상태</th><th>우선</th></tr></thead><tbody>' + lotsHtml + '</tbody></table></div></div></div></section>';
+  }
+
+  /* ───── 렌더 ───── */
+  var app = document.getElementById('app');
+  app.innerHTML = '<header class="top"><div><h1>사고 현황</h1><p>사고 물량 · 제품 총 물량 · 현재 위치 · FAB Out까지 남은 시간</p></div>' +
+    '<div class="asof"><span>기준일 <b>' + D.todayFull + '</b></span><span>사고 <b>' + T.count + '</b>건</span><span>FAB Out 지점 DRAM <b>' + D.fabOut.DRAM + '</b> / Flash <b>' + D.fabOut.Flash + '</b></span></div></header>' +
+    kpi() + '<div class="ov">' + schedule() + breakdown() + '</div>' + incidents();
+
+  var byId = {}; items.forEach(function (x) { byId[x.id] = x; });
+  var grid = document.getElementById('grid');
+  function open(el) { var c = el.closest('.cell'); if (c) K.openModal('bm-back', modal(byId[c.dataset.id])); }
+  grid.addEventListener('click', function (e) { open(e.target); });
+  grid.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e.target); } });
+  document.getElementById('seg').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    sortKey = b.dataset.k;
+    document.querySelectorAll('#seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.querySelector('.tb h2 small').textContent = items.length + '건 · ' + SORTS[sortKey].label;
+    grid.innerHTML = list();
+  });
+})();
+</script>
+</body>
+</html>
