@@ -8,11 +8,15 @@
 <link rel="stylesheet" href="m_base.css">
 <link rel="stylesheet" href="m_kit.css">
 <style>
+body.light{--bg:#eaf5f3;--fg:#10323a;--muted:#4c6a71;--line:#d3e5e2;--axis:#9dbab8;--track:#dcebe9;--link:#b5cfcc;--well:#d9ebe8;
+  --accent:#0b7f78;--on:#fff;--ring:#0f9d92;--focus:#0b7f78;--wave0:#f4713d;--wave1:#14ab9e;--near:#c92a5e;--held:#c92a5e;--zone:#fdecf1}
+.interval b:nth-child(2){color:#c24a18}.interval b:nth-child(3){color:#0b7f78}
+dialog .share b:first-child{background:#0b7f78}
 .qty{align-items:center}.qty>span{display:grid;gap:2px}.qty>span>span{display:flex;align-items:baseline;gap:7px}
 .qty .ring{margin-left:auto}
 </style>
 </head>
-<body class="dark five">
+<body class="light five">
 <nav aria-label="시안 이동"><span class="brand"><img src="m_mark.svg" alt="">Affect</span><div>
   <a href="m01_cards.html">M01 물량 카드</a>
   <a href="m02_tracker.html">M02 단계 트래커</a>
@@ -22,7 +26,7 @@
 <div class="viewport"><main aria-label="품질 사고 현황"></main></div>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
-<script>window.COLORS=['#e5555a','#4a7df0','#f5b04a','#17ab9b','#a06ad8','#4fae62'];</script>
+<script>window.COLORS=['#e5484d','#3e63dd','#f5a524','#12a594','#8e4ec6','#46a758'];</script>
 <script src="m_base.js"></script>
 <script src="m_kit.js"></script>
 <script>
