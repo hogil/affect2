@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>파형 + 트래커 · Affect</title>
+<link rel="icon" href="m_mark.svg">
+<link rel="stylesheet" href="m_base.css">
+<link rel="stylesheet" href="m_kit.css">
+<style>
+.qty{align-items:center}.qty>span{display:grid;gap:2px}.qty>span>span{display:flex;align-items:baseline;gap:7px}
+.qty .ring{margin-left:auto}
+</style>
+</head>
+<body class="dark five">
+<nav aria-label="시안 이동"><span class="brand"><img src="m_mark.svg" alt="">Affect</span><div>
+  <a href="m01_cards.html">M01 물량 카드</a>
+  <a href="m02_tracker.html">M02 단계 트래커</a>
+  <a href="m03_wave.html" aria-current="page">M03 파형 + 트래커</a>
+  <a href="m04_board.html">M04 기준일 보드</a>
+</div></nav>
+<div class="viewport"><main aria-label="품질 사고 현황"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="data.js"></script>
+<script>window.COLORS=['#e5555a','#4a7df0','#f5b04a','#17ab9b','#a06ad8','#4fae62'];</script>
+<script src="m_base.js"></script>
+<script src="m_kit.js"></script>
+<script>
+mount({views:[WAVE,LOTS],tip:'원 면적은 단계별 장수, 고리는 제품 총 물량 중 사고 비중입니다.　사고를 선택하면 상세 내역이 열립니다.',
+  card:i=>`<span class="between">${identity(i)}<span class="eta ${near(i)?'near':''}">첫 도착<b>D-${firstDay(i)}</b></span></span>
+    <span class="qty"><span><span>사고 <b>${i.target}</b>장</span><small>제품 총 ${total(i)}장</small></span>${ring(i,62,12)}</span>
+    <span class="visual">${view.wave?density(i):countdown(i,150)}</span>
+    ${tracker(i,{h:76,cy:27,k:1.42})}
+    <span class="interval lower"></span>
+    <span class="between lower swap"><span>3일 내 <b class="${near(i)?'urgent':''}">${within(i,3)}장</b></span><span>HOLD <b class="${hold(i)?'held':''}">${hold(i)}</b>　P1 <b>${priority(i)}</b></span></span>`});
+</script>
+</body>
+</html>

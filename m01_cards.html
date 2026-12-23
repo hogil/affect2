@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>물량 카드 · Affect</title>
+<link rel="icon" href="m_mark.svg">
+<link rel="stylesheet" href="m_base.css">
+<link rel="stylesheet" href="m_kit.css">
+<style>
+.mass{display:flex;align-items:center;gap:18px}
+.mass .ring{flex:none}
+.mass>span{display:grid;gap:5px;font-size:15px;color:var(--muted)}
+.where{display:flex;gap:2px;height:22px}
+.where i{font:600 12.5px/22px "Segoe UI";text-align:center;color:#fff;border-radius:4px;min-width:0}
+.stages{font-size:14.5px;color:var(--muted)}.stages b{color:var(--fg);font-size:16px}
+.pos{display:grid;gap:6px}
+</style>
+</head>
+<body class="light five">
+<nav aria-label="시안 이동"><span class="brand"><img src="m_mark.svg" alt="">Affect</span><div>
+  <a href="m01_cards.html" aria-current="page">M01 물량 카드</a>
+  <a href="m02_tracker.html">M02 단계 트래커</a>
+  <a href="m03_wave.html">M03 파형 + 트래커</a>
+  <a href="m04_board.html">M04 기준일 보드</a>
+</div></nav>
+<div class="viewport"><main aria-label="품질 사고 현황"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="data.js"></script>
+<script>window.COLORS=['#e5484d','#3e63dd','#f5a524','#12a594','#8e4ec6','#46a758'];</script>
+<script src="m_base.js"></script>
+<script src="m_kit.js"></script>
+<script>
+const where=i=>`<span class="where">${[...FLOW,'scrap'].map(s=>i.states[s]?`<i title="${NAME[s]} ${i.states[s]}장" style="flex:${i.states[s]};background:${C[s]};${s==='fabout'?'color:#1b1400':''}">${i.states[s]/i.target>.05?i.states[s]:''}</i>`:'').join('')}</span>`;
+mount({views:[LOTS,WAVE],tip:'고리는 제품 총 물량 중 사고 비중입니다.　사고를 선택하면 상세 내역이 열립니다.',
+  card:i=>`<span class="between">${identity(i)}<span class="eta ${near(i)?'near':''}">첫 도착<b>D-${firstDay(i)}</b></span></span>
+    <span class="mass">${ring(i)}<span><span class="qty">사고 <b>${i.target}</b>장</span><span>제품 총 ${total(i)}장</span><span>양호 ${i.goodWafers}장</span></span></span>
+    <span class="pos"><span class="between stages"><span>FAB In <b>${i.states.fabin}</b></span><span>Out 이후 <b>${post(i)}</b></span><span>폐기 <b>${i.scrap}</b></span></span>${where(i)}</span>
+    <span class="visual">${view.plot(i)}</span>
+    <span class="interval lower"></span>
+    <span class="between lower swap"><span>마지막 도착 <b>D-${lastDay(i)}</b></span><span>HOLD <b class="${hold(i)?'held':''}">${hold(i)}</b>　P1 <b>${priority(i)}</b></span></span>`});
+</script>
+</body>
+</html>

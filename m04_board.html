@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기준일 보드 · Affect</title>
+<link rel="icon" href="m_mark.svg">
+<link rel="stylesheet" href="m_base.css">
+<link rel="stylesheet" href="m_kit.css">
+<style>
+body.dark{--bg:#121a28;--panel:#1a2435;--line:#2f3c53;--track:#33415a;--well:#0c121d;--bar:#0c121d;--cols:290px 300px 500px 138px 500px}
+.dark dialog{background:#121a28;--sheet:#121a28;--surface:#1f2b3f}
+.board-head{display:grid;grid-template-columns:var(--cols);gap:24px;height:54px;padding:0 18px;align-items:end;font-size:14px;color:var(--muted);border-bottom:1px solid var(--axis)}
+.board-head>*{padding-bottom:8px}
+.board{position:relative}
+.cases{height:774px;gap:0;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr)}
+main:is([data-family=DRAM],[data-family=Flash]) .cases{grid-auto-rows:minmax(0,112px)}
+.cases button{display:grid;grid-template-columns:var(--cols);gap:24px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 18px}
+.cases button:hover{background:var(--panel);box-shadow:none}
+.vol{display:grid;gap:7px}.vol .qty b{font-size:25px}.vol em{margin-left:auto;font-style:normal;font-weight:700;color:var(--accent)}
+.scale{display:flex;height:9px;gap:1px}.scale i:first-child{background:var(--accent)}.scale i:last-child{background:var(--track)}
+.eta{text-align:left}.eta b{font-size:28px}
+.time{position:relative;padding:0!important;height:54px}
+.time svg{position:absolute;bottom:0;left:0}
+.time input{position:absolute;left:26px;width:464px;top:-2px;margin:0;accent-color:var(--accent);cursor:ew-resize;height:20px}
+.cutoff{font-size:17px}.cutoff b{color:var(--accent);font-size:20px;margin-left:8px}
+</style>
+</head>
+<body class="dark">
+<nav aria-label="시안 이동"><span class="brand"><img src="m_mark.svg" alt="">Affect</span><div>
+  <a href="m01_cards.html">M01 물량 카드</a>
+  <a href="m02_tracker.html">M02 단계 트래커</a>
+  <a href="m03_wave.html">M03 파형 + 트래커</a>
+  <a href="m04_board.html" aria-current="page">M04 기준일 보드</a>
+</div></nav>
+<div class="viewport"><main aria-label="품질 사고 현황"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="data.js"></script>
+<script>window.COLORS=['#e5555a','#4a7df0','#f5b04a','#17ab9b','#a06ad8','#4fae62'];</script>
+<script src="m_base.js"></script>
+<script src="m_kit.js"></script>
+<script>
+// 기준일까지 도착할 FAB In 물량을 FAB Out 으로 옮겨 본다
+let cutoff=3;
+const MOST=Math.max(...cases.map(total)),X=d=>20+d*28;
+const projected=i=>{const v=within(i,cutoff);return {...i.states,fabin:i.states.fabin-v,fabout:i.states.fabout+v}};
+const dayLabel=d=>DATA.fmtDate(new Date(2026,11,19+d)).replace('-','/');
+const passedArea=h=>`<rect x="${X(0)}" y="0" width="${X(cutoff+.5)-X(0)}" height="${h}" fill="var(--accent)" fill-opacity=".1"/>`;
+const cutLine=h=>`<path d="M${X(cutoff+.5)} 0V${h}" stroke="var(--accent)" stroke-width="1.5"/>`;
+const axis=chart(500,54,'날짜 축',[0,4,8,12,16].map(d=>txt(X(d),44,d?dayLabel(d):'오늘',{s:14})).join(''));
+mount({tip:'모든 lot이 예정일에 FAB Out하고, 이후 단계는 현재 물량에 머문다고 가정합니다.',
+  foot:`<div class="flex" style="gap:22px">${stageKey()}<span class="holdkey"><i></i>HOLD lot</span></div>`,
+  explain:'<span class="cutoff"></span>',
+  head:`<div class="board-head"><span>사고</span><span>사고 / 제품 총 물량</span>
+    <span>${chart(500,18,'단계 이름',[...FLOW.map((s,n)=>txt(40+n*90,14,NAME[s],{s:14})),txt(476,14,'Scrap',{s:14})].join(''))}</span><span>첫 도착</span>
+    <span class="time"><input type="range" min="0" max="16" value="3" aria-label="기준일">${axis}</span></div>`,
+  before:rows=>{
+    const v=sum(rows,i=>within(i,cutoff)),all=sum(rows,i=>i.states.fabin);
+    main.querySelector('.cutoff').innerHTML=`기준일 <b>${dayLabel(cutoff)}</b> ${cutoff?'('+cutoff+'일 후)':'(오늘)'}　FAB Out 도착 <b>${fmt(v)}장</b>　FAB 내 잔량 <b>${fmt(all-v)}장</b>`;
+  },
+  card:i=>`${identity(i)}
+    <span class="vol"><span class="qty"><b>${i.target}</b> / ${total(i)}장<em>${share(i)}</em></span>
+      <span class="scale"><i style="width:${100*i.target/MOST}%"></i><i style="width:${100*i.goodWafers/MOST}%"></i></span></span>
+    ${tracker(i,{w:500,h:76,gap:90,x0:40,k:1.9,min:14,cy:38,names:false,flow:true,fs:15,states:projected(i)})}
+    <span class="eta ${near(i)?'near':''}"><b>D-${firstDay(i)}</b>HOLD ${hold(i)} · P1 ${priority(i)}</span>
+    ${chart(500,76,'일자별 도착 lot',`${passedArea(76)}<path d="M${X(0)} 70H${X(16.6)}" stroke="var(--line)"/>${dots(i,{x:X,base:69,r:8.4})}${cutLine(76)}`)}`});
+main.querySelector('.time input').oninput=e=>{cutoff=Number(e.target.value);render()};
+</script>
+</body>
+</html>

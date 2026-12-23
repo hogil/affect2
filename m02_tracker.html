@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>단계 트래커 · Affect</title>
+<link rel="icon" href="m_mark.svg">
+<link rel="stylesheet" href="m_base.css">
+<link rel="stylesheet" href="m_kit.css">
+<style>
+body.light{--bg:#fff;--near:#111;--zone:#f1f2f5;--accent:#111;--fg:#111;--ring:#4b5262;--held:#111;--well:#f1f2f5}
+.cases{grid-template-columns:1fr 1fr;gap:0 28px;border-top:1px solid var(--fg)}
+.cases button{display:grid;grid-template-columns:222px 346px 108px 1fr;gap:16px;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 8px}
+.cases button:hover{background:#f8f9fb;box-shadow:none}
+.who{display:grid;gap:7px}.qty b{font-size:24px}.qty em{margin-left:auto;font-style:normal;font-weight:700;color:var(--fg)}
+.scale{display:flex;height:12px;gap:1px}.scale i:first-child{background:#4b5262;border-radius:3px 0 0 3px}.scale i:last-child{background:var(--track);border-radius:0 3px 3px 0}
+.first{border-left:3px solid var(--line);padding-left:12px;display:grid;gap:3px;font-size:13px;color:var(--muted)}
+.first span{white-space:nowrap}
+.first b{font-size:32px;line-height:1.1;color:var(--fg);letter-spacing:-1px}.first.near{border-color:#111}
+.explain .legend b{margin-left:-2px}
+main[data-family=DRAM] .cases,main[data-family=Flash] .cases{grid-auto-rows:minmax(0,207px)}
+</style>
+</head>
+<body class="light">
+<nav aria-label="시안 이동"><span class="brand"><img src="m_mark.svg" alt="">Affect</span><div>
+  <a href="m01_cards.html">M01 물량 카드</a>
+  <a href="m02_tracker.html" aria-current="page">M02 단계 트래커</a>
+  <a href="m03_wave.html">M03 파형 + 트래커</a>
+  <a href="m04_board.html">M04 기준일 보드</a>
+</div></nav>
+<div class="viewport"><main aria-label="품질 사고 현황"></main></div>
+<dialog aria-label="사고 상세"></dialog>
+<script src="data.js"></script>
+<script>window.COLORS=['#e5484d','#3e63dd','#f5a524','#12a594','#8e4ec6','#46a758'];</script>
+<script src="m_base.js"></script>
+<script src="m_kit.js"></script>
+<script>
+const MOST=Math.max(...cases.map(total));
+function bars(i){
+  const x=d=>4+d*9,base=112,H=v=>v*82/DAYMAX,first=firstDay(i);
+  const day=Array.from({length:MAXDAY},(_,n)=>[n+1,sum(lotsOn(i,n+1),l=>l.wf)]);
+  const peak=day.reduce((a,b)=>b[1]>a[1]?b:a);
+  const tags=[peak,...(Math.abs(peak[0]-first)>1?[day[first-1]]:[])];
+  return chart(160,136,'일자별 FAB Out 도착 물량',`<rect x="4" y="6" width="33" height="106" fill="var(--zone)"/>
+    ${txt(7,19,'3일',{s:12,a:'start'})}
+    ${day.map(([d,v])=>v?`<rect x="${x(d)}" y="${base-H(v)}" width="7" height="${H(v)}" rx="1" fill="${C.fabin}"><title>D-${d} · ${v}장</title></rect>`:'').join('')}
+    ${tags.map(([d,v])=>txt(x(d)+3.5,base-H(v)-5,v,{c:'var(--fg)',s:12.5,w:600})).join('')}
+    <path d="M4 112H158" stroke="var(--axis)"/>${[0,5,10,15].map(d=>txt(x(d)+3.5,130,d?'D-'+d:'0',{s:12})).join('')}`);
+}
+mount({tip:'가로 막대는 제품 총 물량 중 사고 비중이며 모든 사고가 같은 눈금입니다.',
+  foot:'<span>원 면적 = 장수　·　연결선 위 숫자 = 다음 단계로 넘어간 누적 물량　·　점선 = 미도달　·　✓ = 전량 통과</span>',
+  before:rows=>main.querySelector('.explain').innerHTML=legend([...FLOW,'scrap'].map(s=>[`${NAME[s]} <b>${fmt(sum(rows,i=>i.states[s]))}</b>`,C[s]])),
+  card:i=>`<span class="who">${identity(i)}<span class="qty">사고 <b>${i.target}</b> / 총 ${total(i)}장<em>${share(i)}</em></span>
+      <span class="scale"><i style="width:${100*i.target/MOST}%"></i><i style="width:${100*i.goodWafers/MOST}%"></i></span></span>
+    ${tracker(i,{w:346,h:112,gap:60,x0:34,k:1.72,min:13,cy:42,flow:true,fs:14})}
+    <span class="first ${near(i)?'near':''}">첫 도착<b>D-${firstDay(i)}</b><span>마지막 D-${lastDay(i)}</span><span>HOLD ${hold(i)} · P1 ${priority(i)}</span></span>
+    ${bars(i)}`});
+</script>
+</body>
+</html>
