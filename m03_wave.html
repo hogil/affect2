@@ -42,6 +42,19 @@ section.item .interval{position:absolute;inset:0;background:var(--panel);border-
 .toggle:hover{border-color:#111}.toggle[aria-pressed=true]{background:#111;border-color:#111;color:#fff}
 .key .explain{margin:0 auto 0 22px;font-size:15px}.key .views{margin-right:8px}
 .bar{height:12px;background:var(--track);border-radius:3px;margin:14px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--wave0)}
+/* 글자 크기 정리 */
+.cases .identity strong{font-size:17px}.cases .identity small{font-size:13px}
+.item h2{font-size:20px}
+.item .nums{gap:16px;margin:0}section.item .nums{margin:0 14px 0 auto}
+.item .nums small{font-size:12px;line-height:1.2}.item .nums b{font-size:18px;font-weight:650;letter-spacing:-.3px}
+.item .nums i{font-size:13px;font-weight:400;margin-left:5px}.item .nums em{font-style:normal}
+.nums .pair{display:flex;gap:14px}.cases button.item .nums{align-items:flex-end;min-height:38px}.cases button.item .nums>b{font-size:19px}
+.cases button.item .pair{margin-left:auto;text-align:right}
+.nums .low b,.nums .low em{color:#d13438}
+.cases .item .eta{line-height:1.25;font-size:13px}.cases .item .eta>span{font-size:14px;color:var(--muted)}
+.cases .item .eta>span:not(.next)>b{font-size:17px;letter-spacing:-.2px;padding:1px 6px}.cases .item .eta:not(.near,.past)>span>b{padding:0}
+.cases .item .eta .next{font-size:12.5px}.cases .item .eta .next b{font-size:inherit;padding:0 4px}
+.cases .item .lower{font-size:14px}
 </style>
 </head>
 <body class="light">
@@ -158,7 +171,7 @@ function read(target,p,groups,n,W){
     <span>${groups.length>1?groups.map((g,k)=>`<b style="color:${g.c}">●</b> ${bad[k]}`).join('　')+'장':`사고 <b style="color:var(--wave0)">${bad[0]}장</b> (${pct(bad[0],all)})`}</span>`;
 }
 const slot=(e,el,W)=>{const G=gutter(W),r=el.getBoundingClientRect();return Math.max(0,Math.min(9,Math.floor(((e.clientX-r.left)/r.width*W-G)/(W-G-12)*10)))};
-const W=568,H=184,CW=326,CH=158;
+const W=568,H=206,CW=326,CH=184;
 main.addEventListener('pointermove',e=>{
   const figure=view.wave&&e.target.closest('.visual');
   if(!figure)return;
@@ -173,7 +186,7 @@ const md=n=>{const d=new Date(DATA.todayFull+'T00:00');d.setDate(d.getDate()+n);
 const arrival=i=>Math.min(...i.lots.filter(l=>l.etaDays!==null).map(l=>l.etaDays));
 const dday=n=>n>0?'D-'+n:n?'D+'+-n:'D-day';
 const urgency=n=>n<=0?'past':n<=3?'near':'';
-const eta=(i,label='도착 완료')=>{const n=arrival(i);return `<span class="eta ${urgency(n)}">${n<=0?label:'첫 도착'}<span><b>${dday(n)}</b> ${md(n)}</span></span>`};
+const eta=(i,above='')=>{const n=arrival(i);return `<span class="eta ${urgency(n)}" title="${n<=0?'FAB Out 도착 완료':'첫 FAB Out 도착 예정'}">${n<=0?above:''}<span><b>${dday(n)}</b> ${md(n)}</span></span>`};
 const next=i=>`<span class="next">${arrival(i)<=0?'다음':'도착'} <b class="${urgency(firstDay(i))}">D-${firstDay(i)}</b> ${md(firstDay(i))}</span>`;
 // EDS 결과가 나온 lot 의 장수 가중 평균 수율. 없으면 null
 function edsYield(i,p){
@@ -182,27 +195,30 @@ function edsYield(i,p){
   const y=sum(lots,l=>l.yld*l.wf)/n,gap=y-p.yld;
   return {n,y:y.toFixed(1)+'%',gap:(gap<0?'−':'+')+Math.abs(gap).toFixed(1)+'%p',low:gap<=-5};
 }
-const yieldText=(q,p)=>`<span class="yield ${q.low?'low':''}" title="EDS 결과 ${q.n}장 기준 · 제품 정상 수율 ${p.yld}%"><b>${q.y}</b> <small>${q.gap}</small></span>`;
+const yieldText=q=>`<span class="yield ${q.low?'low':''}"><b>${q.y}</b> <small>${q.gap}</small></span>`;
+// 라벨은 위에 작게, 값은 아래에
+const stat=(label,value,cls='')=>`<span class="${cls}"><small>${label}</small><b>${value}</b></span>`;
+const yields=(q,p)=>q?`<span class="pair" title="EDS 결과 ${q.n}장 기준">${stat('수율 양호',p.yld.toFixed(1)+'%')}${stat(`사고 <em>${q.gap}</em>`,q.y,q.low?'low':'')}</span>`:'';
 const only=i=>[{name:'사고',lots:i.lots,lead:i.lead,c:split?ink(i):'var(--wave0)'}];
-const facts=i=>`<div class="line lower"><div class="interval"></div><div class="between swap">${arrival(i)<=0?next(i):`<span>3일 내 <b>${fmt(within(i,3))}장</b></span>`}<span>HOLD <b>${hold(i)}</b>　P1 <b>${priority(i)}</b></span></div></div>`;
+const facts=i=>{const soon=within(i,3),h=hold(i);
+  return `<div class="line lower"><div class="interval"></div><div class="between swap">${arrival(i)<=0?next(i):`<span>${soon?`3일 내 <b>${fmt(soon)}장</b>`:''}</span>`}<span>${h?`HOLD <b>${h}</b>`:''}</span></div></div>`};
 function incidentCard(i){
   const p=productOf(i),v=i.states.fabin,q=edsYield(i,p);
   return `<button type="button" class="item" data-id="${i.id}" aria-label="${i.id} ${i.title} 상세 보기">
     <span class="between">${identity(i)}${eta(i)}</span>
-    <span class="qty"><span>사고 <b>${fmt(i.target)}</b>장${q?`<span class="eds">EDS 수율 ${yieldText(q,p)}</span>`:''}</span><small>제품 진행 ${fmt(p.wip)}장 중 FAB 내 ${fmt(v)}장 · ${pct(v,p.wip)}</small></span>
+    <span class="nums" title="제품 진행 ${fmt(p.wip)}장 중 FAB 내 사고 ${fmt(v)}장"><b>${fmt(i.target)}장<i>${pct(v,p.wip)}</i></b>${yields(q,p)}</span>
     <span class="visual">${view.plot(p,only(i),CW,CH)}</span>
-    ${tracker(i,{h:76,cy:27,k:TK,min:14,fs:12,thick:300})}${facts(i)}</button>`;
+    ${tracker(i,{h:54,cy:27,k:TK,min:15,fs:12,thick:300,names:false})}${facts(i)}</button>`;
 }
 function card(p){
   const rows=p.parts.slice().sort((a,b)=>split?0:b.target-a.target),n=rows.length,q=edsYield(p,p);
   return `<section class="item" data-product="${p.id}" aria-label="${p.id}">
-    <div class="between"><div><h2>${p.id}</h2><small>사고 ${p.parts.length}건</small></div>
-      <div class="nums"><span><small>진행 물량</small><b>${fmt(p.wip)}장</b></span><span><small>그중 사고</small><b>${fmt(p.inFab)}장<i>${pct(p.inFab,p.wip)}</i></b></span>${q?`<span title="EDS 결과 ${q.n}장 기준 · 제품 정상 수율 ${p.yld}%"><small>EDS 수율</small><span class="yield ${q.low?'low':''}"><b>${q.y}</b></span></span>`:''}</div>
-      ${eta(p,next(p))}</div>
+    <div class="between"><h2>${p.id}</h2>
+      <div class="nums">${stat('진행',fmt(p.wip)+'장')}${stat('사고',`${fmt(p.inFab)}장<i>${pct(p.inFab,p.wip)}</i>`)}${yields(q,p)}</div>${eta(p,next(p))}</div>
     <div class="visual">${view.plot(p,groupsOf(p),W,split?Math.max(210,Math.min(270,322-n*25)):H)}</div>
-    ${split?'':tracker(p,{w:W,h:74,x0:36,gap:(W-78)/5,cy:27,k:TK,min:16,thick:300})}
+    ${split?'':tracker(p,{w:W,h:54,x0:36,gap:(W-78)/5,cy:27,k:TK,min:16,thick:300,names:false})}
     <div class="foot ${split?'split':''}"><div class="rows">${rows.map(i=>{const y=split&&edsYield(i,p);return `<button type="button" class="row" data-id="${i.id}" title="${i.id} ${i.title}" aria-label="${i.id} ${i.title} 상세 보기">
-      ${split?`<i style="background:${ink(i)}"></i><small>${i.id}</small>`:''}<span class="t">${i.title}</span>${y?`<span>수율 ${yieldText(y,p)}</span>`:''}<span class="w">${fmt(i.target)}장</span><span class="d">${dday(arrival(i))} <small>${md(arrival(i))}</small></span></button>`}).join('')}</div><div class="interval"></div></div>
+      ${split?`<i style="background:${ink(i)}"></i><small>${i.id}</small>`:''}<span class="t">${i.title}</span>${y?`<span>수율 ${yieldText(y)}</span>`:''}<span class="w">${fmt(i.target)}장</span><span class="d">${dday(arrival(i))} <small>${md(arrival(i))}</small></span></button>`}).join('')}</div><div class="interval"></div></div>
   </section>`;
 }
 render=()=>{
@@ -214,7 +230,7 @@ render=()=>{
   main.querySelector('.summary').innerHTML=metrics([['제품',rows.length+'개'],['FAB 진행 물량',fmt(sum(rows,p=>p.wip))+'장'],['그중 사고',fmt(sum(rows,p=>p.inFab))+'장'],
     ['사고 비중',pct(sum(rows,p=>p.inFab),sum(rows,p=>p.wip))],['HOLD',sum(rows,hold)+' lot'],['3일 내 도착',sum(rows,p=>p.parts.filter(i=>firstDay(i)<=3).length)+'건']]);
   main.querySelector('.explain').innerHTML=view.wave
-    ?legend([['진행 물량','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])+'<small>원 크기·숫자 = 웨이퍼 장수　검은 테두리 = 선두</small>'
+    ?legend([['진행 물량','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])+'<small>원·숫자 = 장수　검은 테두리 = 선두　% = FAB 내 사고 ÷ 진행 물량</small>'
     :(split?'':legend([['사고','var(--wave0)'],['3일 내','var(--near)']]))+'<small>막대·숫자 = 그날 도착 장수　빈 막대 = HOLD</small>';
   main.querySelector('footer .legend').style.visibility=split?'hidden':'';
   const grid=main.querySelector('.cases');
@@ -232,7 +248,7 @@ showPlot=(target,i)=>{
     ${view.wave?'<div class="interval"></div><input type="range" min="0" max="9" aria-label="공정 진행도 구간">':''}
     <strong>단계별 현재 위치</strong>${tracker(i,{k:TK,thick:300})}`;
   modal.querySelector('.reading .metrics').outerHTML=metrics([['제품 진행 물량',fmt(p.wip)+'장'],['FAB 내 사고',fmt(inFab)+'장'],['사고 전체',fmt(i.target)+'장'],['잔여 위험',fmt(i.risk)+'장'],['첫 도착',`${dday(arrival(i))} <small>${md(arrival(i))}</small>`],['마지막 도착',`D-${lastDay(i)} <small>${md(lastDay(i))}</small>`]]);
-  modal.querySelector('.share').outerHTML=`<div class="bar"><i style="width:${pct(inFab,p.wip)}"></i></div><small>제품 진행 물량 중 이 사고 ${pct(inFab,p.wip)}</small>${q?`<h3>EDS 수율</h3><p>${yieldText(q,p)}　<small>제품 정상 ${p.yld}% 대비 · 결과 나온 ${q.n}장 기준</small></p>`:''}`;
+  modal.querySelector('.share').outerHTML=`<div class="bar"><i style="width:${pct(inFab,p.wip)}"></i></div><small>제품 진행 물량 중 이 사고 ${pct(inFab,p.wip)}</small>${q?`<h3>EDS 수율</h3><p>양호 <b>${p.yld.toFixed(1)}%</b>　사고 ${yieldText(q)}　<small>결과 나온 ${q.n}장 기준</small></p>`:''}`;
   if(!view.wave)return;
   const slider=target.querySelector('input'),figure=target.querySelector('.visual');
   const select=n=>{slider.value=n;read(target,p,g,Number(n),568)};
