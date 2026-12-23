@@ -75,14 +75,14 @@ function density(i,prefix='',h=150){
     <path d="M${x(i.lead.prog)} 8V${base+8}" stroke="var(--fg)" stroke-dasharray="4 3"/>${lotMarks(i,x,base)}`);
 }
 // R06: 단계 트래커. 원 면적 = wafer(전 사고 같은 눈금), 선 위 숫자 = 다음 단계로 넘어간 누적 물량
-function tracker(i,{w=326,h=84,gap=54,x0=28,k=1.3,min=12,cy=30,names=true,flow=false,fs=13,states=i.states}={}){
+function tracker(i,{w=326,h=84,gap=54,x0=28,k=1.3,min=12,cy=30,names=true,flow=false,fs=13,thick=45,states=i.states}={}){
   const x=n=>x0+n*gap,sx=w-24;
   const R=v=>Math.max(min,k*Math.sqrt(v));
   const passed=n=>sum(FLOW.slice(n+1),s=>states[s]);
   const links=FLOW.slice(0,-1).map((s,n)=>{
     const v=passed(n);
     const a=x(n)+(states[s]?R(states[s]):min*.8),b=x(n+1)-(states[FLOW[n+1]]?R(states[FLOW[n+1]]):min*.8);
-    return `<path d="M${a} ${cy}H${b}" stroke="${v?'var(--link)':'var(--axis)'}" stroke-width="${v?Math.max(2,v/45):1.4}" stroke-dasharray="${v?0:'2 4'}"/>
+    return `<path d="M${a} ${cy}H${b}" stroke="${v?'var(--link)':'var(--axis)'}" stroke-width="${v?Math.max(2,v/thick):1.4}" stroke-dasharray="${v?0:'2 4'}"/>
       ${flow&&v?txt((a+b)/2,cy-8,v,{s:12.5}):''}`;
   }).join('');
   const nodes=FLOW.map((s,n)=>{

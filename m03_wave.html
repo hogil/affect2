@@ -10,28 +10,34 @@
 <style>
 body.light{--bg:#fff;--near:#111;--zone:#f1f2f5;--accent:#111;--fg:#111;--ring:#4b5262;--held:#111;--well:#f1f2f5}
 .light dialog{--surface:#f5f6f8}
-.cases.byproduct{grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-rows:100%;overflow-y:auto}
-.cases button.item{padding:16px 18px 12px;gap:0}.cases button.item .interval{font-size:13.5px}
-.cases button.item .qty{display:grid;gap:3px}.qty>span{display:flex;align-items:baseline;gap:7px}
-.item{border:1px solid var(--line);border-radius:12px;padding:18px 20px 12px;display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
-.item h2{font-size:27px;line-height:1.15}.item h2+small{white-space:nowrap}
-.eta b{font-size:27px}.eta.near b,.row .near{background:#111;color:#fff;border-radius:5px;padding:1px 7px}
-.nums{display:flex;gap:34px}.nums span{display:grid;gap:2px}.nums b{font-size:29px;line-height:1.1}
-.nums i{font:600 17px "Segoe UI";color:var(--muted);margin-left:7px}
+.cases{grid-template-rows:none;grid-auto-rows:407px;overflow-y:auto;scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-gutter:stable;margin-right:-14px}
+.cases.byproduct{grid-template-columns:repeat(3,minmax(0,1fr))}
+.item{scroll-snap-align:start}
+.cases button.item{padding:16px 18px 12px;gap:0}.cases button.item .interval{font-size:13px}
+.cases button.item .qty{display:grid;gap:3px}.qty>span{display:flex;align-items:baseline;gap:7px}.qty small{font-size:14px;white-space:nowrap}
+section.item{border:1px solid var(--line);border-radius:12px;padding:14px 18px 11px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:0}
+.item h2{font-size:23px;line-height:1.15}.item h2+small{white-space:nowrap;font-size:14px}
+.eta b{font-size:27px}.eta.near b,.next .near{background:#111;color:#fff;border-radius:5px;padding:1px 7px}
+.nums{display:flex;gap:16px;margin-left:auto;margin-right:16px}.nums span{display:grid;gap:2px}.nums b{font-size:22px;line-height:1.1;white-space:nowrap}.nums small{font-size:13px}
+.nums i{font:600 15px "Segoe UI";color:var(--muted);margin-left:5px}
 .item .visual{position:relative;display:block}
 .line{height:27px;padding-top:6px}
 .item .interval{white-space:nowrap}.item .interval b:nth-child(3){color:inherit}
 [data-bin] .visual:hover:after,.chart-detail:has(input) .visual:after{width:var(--sw);inset:0 auto 7% var(--slice)}
-.list{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
-.cases .row,.th{display:grid;grid-template-columns:62px minmax(0,1fr) 62px 66px 58px;align-items:center;gap:6px;padding:0 4px;font-size:16px;text-align:right}
-.cases .row{flex:1;min-height:34px;max-height:64px;border:0;border-top:1px solid var(--line);border-radius:0}
-.split .row,.split .th{grid-template-columns:minmax(0,1fr) repeat(6,47px) 58px;gap:3px}
-.th{white-space:nowrap;font-size:12.5px;color:var(--muted);height:24px;flex:none}
-.row>:nth-child(-n+2),.split .row>:first-child,.th>:first-child{text-align:left}.split .row>:nth-child(2){text-align:right}
-.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .t small{display:block;font-weight:400;font-size:13px}.row .z{color:var(--axis)}
-.row .t i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
-.cases .row .d{justify-self:end;width:auto;font-weight:700}
+.eta.past b{background:#0f766e;color:#fff;border-radius:5px;padding:1px 7px}.eta .next b{font-size:inherit;color:var(--fg);letter-spacing:0}.eta .next b.near{background:#111;color:#fff;padding:0 4px;border-radius:4px}.next b{color:var(--fg)}.eta.past .next b:not(.near){background:none;padding:0}
+section.item .eta b{font-size:23px}section.item .eta .next b{font-size:inherit}section.item .eta{font-size:13px}.eta .next{font-size:13px;color:var(--muted)}
+.eta>span{white-space:nowrap;font-size:16px;color:var(--fg)}.eta b{display:inline-block}
+.yield{white-space:nowrap}.yield b{font-size:inherit}.yield small{font-size:.82em}.yield.low b,.yield.low small{color:#d13438}
+.qty .eds{margin-left:auto;font-size:14px;white-space:nowrap}.qty .eds b{font-size:18px}.nums .yield{display:block}.nums .yield b{font-size:22px}
+.foot{height:56px;position:relative}.foot.split,.foot.split .rows{height:auto;max-height:104px}
+.rows .row:only-child{grid-column:1/-1}
+.foot.split .rows{grid-template-columns:1fr;grid-auto-rows:25px}.cases .row .w{min-width:58px;text-align:right}.cases .split .yield{display:inline-block}.row .d{min-width:74px}
+.rows{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:27px;column-gap:18px;height:56px;overflow-y:auto;scrollbar-width:thin}
+.cases .row{display:flex;align-items:center;gap:7px;padding:0 3px;border:0;border-top:1px solid var(--line);border-radius:0;font-size:14px;justify-content:flex-start;flex-direction:row}
+.cases .row>span,.cases .row>small{width:auto;flex:none;font-size:14px}
+.cases .row .t{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.row i{flex:none;width:10px;height:10px;border-radius:50%}.row .d{font-weight:700}
+section.item .interval{position:absolute;inset:0;background:var(--panel);border-top:1px solid var(--line);align-items:center}
 .toggle{padding:9px 15px;border:1px solid var(--axis);border-radius:9px;font-size:16px;font-weight:600;white-space:nowrap}
 .toggle:hover{border-color:#111}.toggle[aria-pressed=true]{background:#111;border-color:#111;color:#fff}
 .key .explain{margin:0 auto 0 22px;font-size:15px}.key .views{margin-right:8px}
@@ -48,21 +54,21 @@ body.light{--bg:#fff;--near:#111;--zone:#f1f2f5;--accent:#111;--fg:#111;--ring:#
 <div class="viewport"><main aria-label="품질 사고 현황"></main></div>
 <dialog aria-label="사고 상세"></dialog>
 <script src="data.js"></script>
+<script src="m03_data.js"></script>
 <script>window.COLORS=['#e5484d','#3e63dd','#f5a524','#12a594','#8e4ec6','#46a758'];</script>
-<script src="m_base.js"></script>
-<script src="m_kit.js?v=2"></script>
+<script src="m_base.js?v=2"></script>
+<script src="m_kit.js?v=3"></script>
 <script>
 // 전체 = 사고별 카드, DRAM/Flash = 제품별 카드.
 // data.js 에는 제품이 3개뿐이고 제품 전체 진행 물량이 없어 표본값을 여기 둔다. 실제 연동 시 교체.
-const WIP={'DRAM-A':32000,'DRAM-B':24000,'DRAM-C':18000,'NAND-C':28000,'NAND-D':20000};
-Object.entries({'Q-1204':'DRAM-C','Q-1207':'DRAM-C','Q-1206':'NAND-D','Q-1208':'NAND-D'}).forEach(([id,product])=>{cases.find(i=>i.id===id).product=product});
 const INK=['#3e63dd','#f5a524','#12a594','#8e4ec6','#d6409f','#46a758'];
-const BINS=16,STEPS=160;
+const STEPS=160;
+const binsFor=W=>W<400?10:16; // 네 자리 장수가 겹치지 않는 칸 수
 const gutter=W=>W<400?8:64; // 사고 카드는 폭이 좁아 줄 이름을 뺀다
 const wafers=lots=>sum(lots,l=>l.wf);
-const products=Object.keys(WIP).map((id,k)=>{
+const products=DATA.products.map(({id,wip,yld},k)=>{
   const parts=cases.filter(i=>i.product===id),lots=parts.flatMap(i=>i.lots),p={
-    id,parts,lots,family:parts[0].family,fabOut:parts[0].fabOut,wip:WIP[id],target:sum(parts,i=>i.target),
+    id,parts,lots,family:parts[0].family,fabOut:parts[0].fabOut,wip,yld,target:sum(parts,i=>i.target),
     states:Object.fromEntries(stages.map(s=>[s.key,sum(parts,i=>i.states[s.key])]))};
   p.lead=fab(p).reduce((a,b)=>b.prog>a.prog?b:a);
   p.inFab=wafers(fab(p));
@@ -76,28 +82,30 @@ const ink=i=>INK[productOf(i).parts.indexOf(i)%INK.length];
 let want=false,split=false; // want = 버튼 상태. 전체에서는 이미 사고별이라 쓰지 않는다
 // 색과 줄의 단위: 합쳐 보면 제품 전체 1묶음, 나눠 보면 사고마다 1묶음
 const groupsOf=p=>split?p.parts.map(i=>({name:i.id,lots:i.lots,lead:i.lead,c:ink(i)})):[{name:'사고',lots:p.lots,lead:p.lead,c:'var(--wave0)'}];
-const binned=(lots,fo)=>{
+const binned=(lots,fo,BINS)=>{
   const bins=Array.from({length:BINS},()=>[]);
   lots.filter(l=>l.prog<fo).forEach(l=>bins[Math.floor(l.prog/fo*BINS)].push(l));
   return bins;
 };
-// 원 면적 = 장수. 모든 제품이 같은 눈금
-const RK=13/Math.sqrt(Math.max(100,...products.flatMap(p=>binned(p.lots,p.fabOut).map(wafers))));
-function lane(g,fo,x,cy){
-  return (x(0)>8?txt(4,cy+5,g.name,{a:'start',s:13,w:600,c:'var(--fg)'}):'')+`<path d="M${x(0)} ${cy}H${x(fo)}" stroke="var(--line)"/>`+binned(g.lots,fo).map((lots,n)=>{
+// 원 면적 = 장수. 모든 카드가 같은 눈금
+const RK=16/Math.sqrt(Math.max(...products.flatMap(p=>binned(p.lots,p.fabOut,16).map(wafers)),...cases.flatMap(i=>binned(i.lots,i.fabOut,10).map(wafers))));
+const TK=26/Math.sqrt(Math.max(...products.flatMap(p=>Object.values(p.states))));
+const lotLines=lots=>lots.slice(0,12).map(l=>`${l.lotid} · ${l.wf}장 · 진행도 ${l.prog}${l.stage==='scrap'?' · 폐기':''}`).join('\n')+(lots.length>12?`\n외 ${lots.length-12} lot`:'');
+function lane(g,fo,x,cy,f,BINS){
+  return (x(0)>8?txt(4,cy+5,g.name,{a:'start',s:13,w:600,c:'var(--fg)'}):'')+`<path d="M${x(0)} ${cy}H${x(fo)}" stroke="var(--line)"/>`+binned(g.lots,fo,BINS).map((lots,n)=>{
     if(!lots.length)return '';
-    const v=wafers(lots),cx=x((n+.5)*fo/BINS),r=RK*Math.sqrt(v),bad=wafers(lots.filter(l=>l.stage==='scrap'))/v,a=2*Math.PI*bad;
+    const v=wafers(lots),cx=x((n+.5)*fo/BINS),r=Math.max(2.5,Math.min(16*f,RK*Math.sqrt(v))),bad=wafers(lots.filter(l=>l.stage==='scrap'))/v,a=2*Math.PI*bad;
     const slice=bad===1?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.scrap}"/>`:bad?
       `<path d="M${cx} ${cy}V${cy-r}A${r} ${r} 0 ${bad>.5?1:0} 1 ${cx+r*Math.sin(a)} ${cy-r*Math.cos(a)}Z" fill="${C.scrap}"/>`:'';
-    return `<g><title>${v}장 · ${lots.length} lot\n${lots.map(l=>`${l.lotid} · ${l.wf}장 · 진행도 ${l.prog}${l.stage==='scrap'?' · 폐기':''}`).join('\n')}</title>
+    return `<g><title>${v}장 · ${lots.length} lot\n${lotLines(lots)}</title>
       <circle cx="${cx}" cy="${cy}" r="${r}" fill="${g.c}"/>${slice}
       ${lots.includes(g.lead)?`<circle cx="${cx}" cy="${cy}" r="${r+1}" fill="none" stroke="var(--fg)" stroke-width="1.8"/>`:''}
-      ${txt(cx,cy+26,v,{s:12.5,w:600,c:'var(--fg)'})}</g>`;
+      ${txt(cx,cy+26*f,v,{s:12.5,w:600,c:'var(--fg)'})}</g>`;
   }).join('');
 }
-// 회색 = 제품 전체 진행 물량, 바닥의 색 띠 = 그중 사고. 같은 세로 눈금이라 사고는 얇게 깔린다
+// 회색 = 제품 전체 진행 물량, 바닥의 색 띠 = 그중 사고. 세로 눈금이 같아 띠 두께가 곧 비중이다
 function wave(p,groups,W,H){
-  const G=gutter(W),fo=p.fabOut,gap=Math.min(44,190/groups.length),base=H-24-gap*groups.length;
+  const G=gutter(W),fo=p.fabOut,gap=[44,44,34,34][groups.length]??31,base=H-24-gap*groups.length;
   const x=v=>G+(W-G-12)*v/fo,sg=6,nk=1/(sg*Math.sqrt(2*Math.PI));
   let floor=Array(STEPS+1).fill(0);
   const bands=groups.map(g=>{
@@ -113,23 +121,31 @@ function wave(p,groups,W,H){
     ${[0,1,2,3,4].map(n=>{const v=n*fo/4;return `<path d="M${x(v)} 6V${H-22}" stroke="var(--axis)" stroke-opacity="${n===4?1:.45}" stroke-dasharray="${n===4?0:'3 5'}"/>${txt(x(v),H-4,v)}`}).join('')}
     ${bands.map(([lo,hi,c])=>`<path d="M${pts(lo).join('L')}L${pts(hi).reverse().join('L')}Z" fill="${c}"/>`).join('')}
     <path d="M${x(0)} ${base}H${x(fo)}" stroke="var(--axis)"/>
-    ${groups.map((g,k)=>lane(g,fo,x,base+gap*k+17)).join('')}`);
+    ${groups.map((g,k)=>lane(g,fo,x,base+gap*k+17*gap/44,gap/44,binsFor(W))).join('')}`);
 }
-// 남은 일수별 lot. 점 면적 = 장수, 속이 빈 점 = HOLD
+// 남은 일수별 도착 물량. 빈 막대 = HOLD
 function days(p,groups,W,H){
-  const x=d=>24+d*(W-40)/MAXDAY,base=H-26;
-  return chart(W,H,'FAB Out까지 남은 일수별 lot',`
-    <rect x="8" y="2" width="${x(3.5)-8}" height="${base-2}" rx="4" fill="var(--zone)"/>${txt(16,20,'3일 내',{a:'start',c:'var(--near)',w:600})}
+  const x=d=>24+d*(W-40)/MAXDAY,base=H-26,bw=(W-40)/MAXDAY*.62;
+  const byDay=Array.from({length:MAXDAY},(_,n)=>groups.flatMap(g=>[false,true].map(held=>({g,held,
+    v:wafers(g.lots.filter(l=>l.stage==='fabin'&&l.etaDays===n+1&&(l.status==='HOLD')===held))}))));
+  const sums=byDay.map(d=>sum(d,s=>s.v)),peak=Math.max(...sums);
+  // 좁은 카드에서 세 자리 숫자가 이웃과 겹치면 큰 쪽만 적는다
+  const shown=[];
+  sums.map((v,n)=>[v,n]).sort((a,b)=>b[0]-a[0]).forEach(([v,n])=>{
+    const wide=m=>String(sums[m]).length*(W<400?6.2:7.6);
+    if(v&&shown.every(m=>Math.abs(x(m+1)-x(n+1))>(wide(m)+wide(n))/2+1))shown.push(n);
+  });
+  return chart(W,H,'FAB Out까지 남은 일수별 도착 물량',`
+    <rect x="8" y="2" width="${x(3.5)-8}" height="${base-2}" rx="4" fill="var(--zone)"/>${txt(14,16,'3일 내',{a:'start',c:'var(--near)',s:12.5,w:600})}
     <path d="M8 ${base}H${W-4}" stroke="var(--axis)"/>
-    ${[0,5,10,15].map(d=>`<path d="M${x(d)} ${base}v5" stroke="var(--axis)"/>${txt(x(d),H-5,d?'D-'+d:'오늘')}`).join('')}
-    ${Array.from({length:MAXDAY},(_,n)=>{
-      const d=n+1;let y=base-2,v=0;
-      const marks=groups.map(g=>g.lots.filter(l=>l.stage==='fabin'&&l.etaDays===d).map(l=>{
-        const r=(W<400?8:10)*Math.sqrt(l.wf/25),held=l.status==='HOLD',c=split||d>3?g.c:'var(--near)';
-        y-=2*r+1.5;v+=l.wf;
-        return `<circle cx="${x(d)}" cy="${y+r}" r="${held?r-1:r}" fill="${held?'var(--panel)':c}" stroke="${c}" stroke-width="${held?2:0}">${lotTip(l)}</circle>`;
-      }).join('')).join('');
-      return v?marks+txt(x(d),y-5,v,{c:'var(--fg)',w:600}):'';
+    ${[0,5,10,15].map(d=>`<path d="M${x(d)} ${base}v5" stroke="var(--axis)"/>${txt(x(d),H-5,d?`D-${d} (${md(d)})`:'오늘')}`).join('')}
+    ${byDay.map((parts,n)=>{
+      const total=sum(parts,s=>s.v);let y=base;
+      if(!total)return '';
+      return parts.filter(s=>s.v).map(({g,held,v})=>{
+        const h=(base-38)*v/peak,c=split||n>2?g.c:'var(--near)';y-=h;
+        return `<rect x="${x(n+1)-bw/2+(held?1:0)}" y="${y+(held?1:0)}" width="${bw-(held?2:0)}" height="${Math.max(1,h-(held?2:.8))}" fill="${held?'var(--panel)':c}" stroke="${c}" stroke-width="${held?1.8:0}"><title>D-${n+1} · ${g.name} ${v}장${held?' · HOLD':''}</title></rect>`;
+      }).join('')+(shown.includes(n)?txt(x(n+1),y-4,total,{c:'var(--fg)',s:W<400?10.5:12.5,w:600}):'');
     }).join('')}`);
 }
 // 진행도 10구간 읽기
@@ -142,9 +158,7 @@ function read(target,p,groups,n,W){
     <span>${groups.length>1?groups.map((g,k)=>`<b style="color:${g.c}">●</b> ${bad[k]}`).join('　')+'장':`사고 <b style="color:var(--wave0)">${bad[0]}장</b> (${pct(bad[0],all)})`}</span>`;
 }
 const slot=(e,el,W)=>{const G=gutter(W),r=el.getBoundingClientRect();return Math.max(0,Math.min(9,Math.floor(((e.clientX-r.left)/r.width*W-G)/(W-G-12)*10)))};
-let W=568; // 제품이 2개면 카드가 넓어진다
-let H=340; // 사고 목록이 짧으면 그래프를 키운다
-const CW=326,CH=158;
+const W=568,H=184,CW=326,CH=158;
 main.addEventListener('pointermove',e=>{
   const figure=view.wave&&e.target.closest('.visual');
   if(!figure)return;
@@ -153,59 +167,72 @@ main.addEventListener('pointermove',e=>{
   read(card,p,i?only(i):groupsOf(p),slot(e,figure,w),w);
   card.dataset.bin=1;
 });
-const dday=i=>`<span class="d ${near(i)?'near':''}">D-${firstDay(i)}</span>`;
-const title=(i,sub)=>`<span class="t" title="${i.title}">${sub?`<i style="background:${ink(i)}"></i>`:''}${i.title}${sub?`<small>${i.id}　${i.line}</small>`:''}</span>`;
+// 남은 일수 → 날짜
+const md=n=>{const d=new Date(DATA.todayFull+'T00:00');d.setDate(d.getDate()+n);return d.getMonth()+1+'/'+d.getDate()};
+// 첫 도착일. EDS 로 넘어간 lot 이 있으면 이미 FAB Out 에 도착했으므로 음수 = D+
+const arrival=i=>Math.min(...i.lots.filter(l=>l.etaDays!==null).map(l=>l.etaDays));
+const dday=n=>n>0?'D-'+n:n?'D+'+-n:'D-day';
+const urgency=n=>n<=0?'past':n<=3?'near':'';
+const eta=(i,label='도착 완료')=>{const n=arrival(i);return `<span class="eta ${urgency(n)}">${n<=0?label:'첫 도착'}<span><b>${dday(n)}</b> ${md(n)}</span></span>`};
+const next=i=>`<span class="next">${arrival(i)<=0?'다음':'도착'} <b class="${urgency(firstDay(i))}">D-${firstDay(i)}</b> ${md(firstDay(i))}</span>`;
+// EDS 결과가 나온 lot 의 장수 가중 평균 수율. 없으면 null
+function edsYield(i,p){
+  const lots=i.lots.filter(l=>l.yld),n=wafers(lots);
+  if(!n)return null;
+  const y=sum(lots,l=>l.yld*l.wf)/n,gap=y-p.yld;
+  return {n,y:y.toFixed(1)+'%',gap:(gap<0?'−':'+')+Math.abs(gap).toFixed(1)+'%p',low:gap<=-5};
+}
+const yieldText=(q,p)=>`<span class="yield ${q.low?'low':''}" title="EDS 결과 ${q.n}장 기준 · 제품 정상 수율 ${p.yld}%"><b>${q.y}</b> <small>${q.gap}</small></span>`;
 const only=i=>[{name:'사고',lots:i.lots,lead:i.lead,c:split?ink(i):'var(--wave0)'}];
-const facts=i=>`<div class="line lower"><div class="interval"></div><div class="between swap"><span>3일 내 <b>${within(i,3)}장</b></span><span>HOLD <b>${hold(i)}</b> lot　P1 <b>${priority(i)}</b> lot</span></div></div>`;
+const facts=i=>`<div class="line lower"><div class="interval"></div><div class="between swap">${arrival(i)<=0?next(i):`<span>3일 내 <b>${fmt(within(i,3))}장</b></span>`}<span>HOLD <b>${hold(i)}</b>　P1 <b>${priority(i)}</b></span></div></div>`;
 function incidentCard(i){
-  const p=productOf(i),v=i.states.fabin;
+  const p=productOf(i),v=i.states.fabin,q=edsYield(i,p);
   return `<button type="button" class="item" data-id="${i.id}" aria-label="${i.id} ${i.title} 상세 보기">
-    <span class="between">${identity(i)}<span class="eta ${near(i)?'near':''}">첫 도착<b>D-${firstDay(i)}</b></span></span>
-    <span class="qty"><span>사고 <b>${i.target}</b>장</span><small>제품 진행 ${fmt(p.wip)}장 중 FAB 내 ${v}장 · ${pct(v,p.wip)}</small></span>
+    <span class="between">${identity(i)}${eta(i)}</span>
+    <span class="qty"><span>사고 <b>${fmt(i.target)}</b>장${q?`<span class="eds">EDS 수율 ${yieldText(q,p)}</span>`:''}</span><small>제품 진행 ${fmt(p.wip)}장 중 FAB 내 ${fmt(v)}장 · ${pct(v,p.wip)}</small></span>
     <span class="visual">${view.plot(p,only(i),CW,CH)}</span>
-    ${tracker(i,{h:76,cy:27,k:1.42})}${facts(i)}</button>`;
+    ${tracker(i,{h:76,cy:27,k:TK,min:14,fs:12,thick:300})}${facts(i)}</button>`;
 }
 function card(p){
-  const order=p.parts.slice().sort((a,b)=>split?0:firstDay(a)-firstDay(b));
-  const row=(i,body)=>`<button type="button" class="row" data-id="${i.id}" aria-label="${i.id} ${i.title} 상세 보기">${body}</button>`;
+  const rows=p.parts.slice().sort((a,b)=>split?0:b.target-a.target),n=rows.length,q=edsYield(p,p);
   return `<section class="item" data-product="${p.id}" aria-label="${p.id}">
-    <div class="between"><div><h2>${p.id}</h2><small>${p.family}　사고 ${p.parts.length}건</small></div><span class="eta ${near(p)?'near':''}">첫 도착<b>D-${firstDay(p)}</b></span></div>
-    <div class="nums"><span><small>FAB 진행 물량</small><b>${fmt(p.wip)}장</b></span><span><small>그중 사고</small><b>${p.inFab}장<i>${pct(p.inFab,p.wip)}</i></b></span><span><small>사고 전체</small><b>${fmt(p.target)}장</b></span></div>
-    <div class="visual">${view.plot(p,groupsOf(p),W,H)}</div>
-    ${facts(p)}
-    <div class="list ${split?'split':''}">${split
-      ?`<div class="th"><span>사고별 단계 물량(장)</span>${[...FLOW,'scrap'].map(s=>`<span>${NAME[s]}</span>`).join('')}<span>첫 도착</span></div>`
-        +order.map(i=>row(i,title(i,true)+[...FLOW,'scrap'].map(s=>`<span class="${i.states[s]?'':'z'}">${i.states[s]}</span>`).join('')+dday(i))).join('')
-      :tracker(p,{w:W,h:84,x0:36,gap:(W-78)/5,cy:30,k:1.15,min:15})+order.map(i=>row(i,`<small>${i.id}</small>${title(i)}<span>${i.target}장</span><small>HOLD ${hold(i)}</small>${dday(i)}`)).join('')}</div>
+    <div class="between"><div><h2>${p.id}</h2><small>사고 ${p.parts.length}건</small></div>
+      <div class="nums"><span><small>진행 물량</small><b>${fmt(p.wip)}장</b></span><span><small>그중 사고</small><b>${fmt(p.inFab)}장<i>${pct(p.inFab,p.wip)}</i></b></span>${q?`<span title="EDS 결과 ${q.n}장 기준 · 제품 정상 수율 ${p.yld}%"><small>EDS 수율</small><span class="yield ${q.low?'low':''}"><b>${q.y}</b></span></span>`:''}</div>
+      ${eta(p,next(p))}</div>
+    <div class="visual">${view.plot(p,groupsOf(p),W,split?Math.max(210,Math.min(270,322-n*25)):H)}</div>
+    ${split?'':tracker(p,{w:W,h:74,x0:36,gap:(W-78)/5,cy:27,k:TK,min:16,thick:300})}
+    <div class="foot ${split?'split':''}"><div class="rows">${rows.map(i=>{const y=split&&edsYield(i,p);return `<button type="button" class="row" data-id="${i.id}" title="${i.id} ${i.title}" aria-label="${i.id} ${i.title} 상세 보기">
+      ${split?`<i style="background:${ink(i)}"></i><small>${i.id}</small>`:''}<span class="t">${i.title}</span>${y?`<span>수율 ${yieldText(y,p)}</span>`:''}<span class="w">${fmt(i.target)}장</span><span class="d">${dday(arrival(i))} <small>${md(arrival(i))}</small></span></button>`}).join('')}</div><div class="interval"></div></div>
   </section>`;
 }
 render=()=>{
-  const get=ORDERS[main.querySelector('.orders [aria-pressed=true]').dataset.order][1],family=main.dataset.family;
+  const order=Number(main.querySelector('.orders [aria-pressed=true]').dataset.order),get=ORDERS[order][1],family=main.dataset.family;
+  const by=list=>order===3?list:list.slice().sort((a,b)=>get(b)-get(a)||b.target-a.target);
   split=want&&!!family;
-  const rows=products.filter(p=>!family||p.family===family).sort((a,b)=>get(b)-get(a));
+  const rows=by(products.filter(p=>!family||p.family===family));
   main.dataset.mode='plot';
-  main.querySelector('.summary').innerHTML=metrics([['FAB 진행 물량',fmt(sum(rows,p=>p.wip))+'장'],['그중 사고',fmt(sum(rows,p=>p.inFab))+'장'],
-    ['사고 비중',pct(sum(rows,p=>p.inFab),sum(rows,p=>p.wip))],['HOLD',sum(rows,hold)+' lot'],['3일 내 도착',sum(rows,p=>p.parts.filter(near).length)+'건']]);
+  main.querySelector('.summary').innerHTML=metrics([['제품',rows.length+'개'],['FAB 진행 물량',fmt(sum(rows,p=>p.wip))+'장'],['그중 사고',fmt(sum(rows,p=>p.inFab))+'장'],
+    ['사고 비중',pct(sum(rows,p=>p.inFab),sum(rows,p=>p.wip))],['HOLD',sum(rows,hold)+' lot'],['3일 내 도착',sum(rows,p=>p.parts.filter(i=>firstDay(i)<=3).length)+'건']]);
   main.querySelector('.explain').innerHTML=view.wave
     ?legend([['진행 물량','var(--wave1)'],...(split?[]:[['사고','var(--wave0)']]),['폐기',C.scrap]])+'<small>원 크기·숫자 = 웨이퍼 장수　검은 테두리 = 선두</small>'
-    :(split?'':lotKey())+'<small>점 1개 = lot　속이 빈 점 = HOLD　숫자 = 그날 도착 장수</small>';
+    :(split?'':legend([['사고','var(--wave0)'],['3일 내','var(--near)']]))+'<small>막대·숫자 = 그날 도착 장수　빈 막대 = HOLD</small>';
   main.querySelector('footer .legend').style.visibility=split?'hidden':'';
   const grid=main.querySelector('.cases');
-  W=rows.length===2?880:568;H=rows.every(p=>p.parts.length<3)?410:340;
-  grid.style.setProperty('--n',rows.length===2?2:3);
   grid.classList.toggle('byproduct',!!family);
-  grid.innerHTML=family?rows.map(card).join(''):sorted(get).map(incidentCard).join('');
+  grid.innerHTML=family?rows.map(card).join(''):by(cases).map(incidentCard).join('');
+  const key=[family,order].join();
+  if(grid.dataset.key!==key){grid.scrollTop=0;grid.dataset.key=key}
   const toggle=main.querySelector('.toggle');
   if(toggle)toggle.hidden=!family;
 };
 showPlot=(target,i)=>{
-  const p=productOf(i),g=only(i),inFab=i.states.fabin;
+  const p=productOf(i),q=edsYield(i,p),g=only(i),inFab=i.states.fabin;
   target.hidden=false;
   target.innerHTML=`<strong>${view.wave?p.id+' 진행 물량 중 이 사고':'FAB Out 카운트다운'}</strong><div class="visual">${view.plot(p,g,568,view.wave?270:220)}</div>
     ${view.wave?'<div class="interval"></div><input type="range" min="0" max="9" aria-label="공정 진행도 구간">':''}
-    <strong>단계별 현재 위치</strong>${tracker(i)}`;
-  modal.querySelector('.reading .metrics').outerHTML=metrics([['제품 진행 물량',fmt(p.wip)+'장'],['FAB 내 사고',inFab+'장'],['사고 전체',i.target+'장'],['잔여 위험',i.risk+'장'],['첫 도착','D-'+firstDay(i)],['마지막 도착','D-'+lastDay(i)]]);
-  modal.querySelector('.share').outerHTML=`<div class="bar"><i style="width:${pct(inFab,p.wip)}"></i></div><small>제품 진행 물량 중 이 사고 ${pct(inFab,p.wip)}</small>`;
+    <strong>단계별 현재 위치</strong>${tracker(i,{k:TK,thick:300})}`;
+  modal.querySelector('.reading .metrics').outerHTML=metrics([['제품 진행 물량',fmt(p.wip)+'장'],['FAB 내 사고',fmt(inFab)+'장'],['사고 전체',fmt(i.target)+'장'],['잔여 위험',fmt(i.risk)+'장'],['첫 도착',`${dday(arrival(i))} <small>${md(arrival(i))}</small>`],['마지막 도착',`D-${lastDay(i)} <small>${md(lastDay(i))}</small>`]]);
+  modal.querySelector('.share').outerHTML=`<div class="bar"><i style="width:${pct(inFab,p.wip)}"></i></div><small>제품 진행 물량 중 이 사고 ${pct(inFab,p.wip)}</small>${q?`<h3>EDS 수율</h3><p>${yieldText(q,p)}　<small>제품 정상 ${p.yld}% 대비 · 결과 나온 ${q.n}장 기준</small></p>`:''}`;
   if(!view.wave)return;
   const slider=target.querySelector('input'),figure=target.querySelector('.visual');
   const select=n=>{slider.value=n;read(target,p,g,Number(n),568)};
@@ -213,9 +240,11 @@ showPlot=(target,i)=>{
   figure.onpointermove=e=>select(slot(e,figure,568));
   slider.oninput=()=>select(slider.value);
 };
+// 임박순: 다가오는 첫 도착이 먼저, 이미 도착한 것은 그 뒤
+ORDERS[0][1]=i=>{const n=arrival(i);return n>0?-n:n-100};
 ORDERS[3]=['번호순',()=>0];
 mount({views:[{label:'공정 분포',wave:true,plot:wave},{label:'FAB Out 카운트다운',plot:days}],
-  tip:'제품 진행 물량은 표본값입니다.　사고를 선택하면 상세 내역이 열립니다.'});
+  tip:'표본 데이터입니다.　사고를 선택하면 상세 내역이 열립니다.'});
 main.querySelector('.views').insertAdjacentHTML('afterend','<button type="button" class="toggle" aria-pressed="false" hidden>사고별로 나누기</button>');
 main.querySelector('.toggle').onclick=e=>{want=!want;e.currentTarget.setAttribute('aria-pressed',want);render()};
 render();

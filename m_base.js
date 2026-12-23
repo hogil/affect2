@@ -115,7 +115,7 @@ function details(button,focusStep,bin){
         }).join('')}
       </div></div>
       <p class="lot-note">선두 ${i.lead.lotid}　·　FAB Out 기준 ${i.fabOut.toFixed(1)}　·　<span aria-live="polite"></span></p>
-      <div class="scroll"><table><thead><tr><th>Lot ID</th><th>웨이퍼</th><th>단계</th><th>공정</th><th>진행도</th><th>FAB Out</th><th>상태</th><th>우선순위</th></tr></thead>
+      <div class="scroll"><table><thead><tr><th>Lot ID</th><th>웨이퍼</th><th>단계</th><th>공정</th><th>진행도</th><th>FAB Out</th><th>상태</th><th>우선순위</th>${data.some(l=>l.yld)?'<th>EDS 수율</th>':''}</tr></thead>
       <tbody></tbody></table></div>
     </div>`;
   function displayLots(k){
@@ -124,7 +124,7 @@ function details(button,focusStep,bin){
     modal.querySelector('tbody').innerHTML=rows.map(l=>`<tr>
       <td>${l.lotid}</td><td>${l.wf}</td><td>${labels[l.stage]}</td><td>${l.step??'—'}</td><td>${l.prog.toFixed(1)}</td>
       <td class="${imminent(l)?'soon':''}">${l.fabOut??'—'}</td>
-      <td class="${l.status==='HOLD'?'held':''}">${l.status??'—'}</td><td>${l.prio??'—'}</td></tr>`).join('');
+      <td class="${l.status==='HOLD'?'held':''}">${l.status??'—'}</td><td>${l.prio??'—'}</td>${data.some(l=>l.yld)?`<td>${l.yld?l.yld.toFixed(1)+'%':'—'}</td>`:''}</tr>`).join('');
     modal.querySelectorAll('[data-filter]').forEach((b,n)=>b.setAttribute('aria-pressed',n===k));
     modal.querySelector('.scroll').scrollLeft=0;
   }
