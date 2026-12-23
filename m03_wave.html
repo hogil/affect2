@@ -27,8 +27,24 @@ body.light{--bg:#fff;--near:#111;--zone:#f1f2f5;--accent:#111;--fg:#111;--ring:#
 <script src="data.js"></script>
 <script>window.COLORS=['#e5484d','#3e63dd','#f5a524','#12a594','#8e4ec6','#46a758'];</script>
 <script src="m_base.js"></script>
-<script src="m_kit.js"></script>
+<script src="m_kit.js?v=2"></script>
 <script>
+// lot 을 진행도 20구간으로 묶어 한 줄에 놓는다. 원 면적과 숫자 = lot 수, 빨간 조각 = 폐기
+lotNote='원 크기·숫자 = lot 수　<b style="color:'+C.scrap+'">●</b> 폐기　검은 테두리 = 선두';
+lotMarks=(i,x,base)=>{
+  const bins=Array.from({length:20},()=>[]),cy=base+15;
+  i.lots.filter(l=>l.prog<i.fabOut).forEach(l=>bins[Math.floor(l.prog/i.fabOut*20)].push(l));
+  return bins.map((lots,n)=>{
+    if(!lots.length)return '';
+    const cx=x((n+.5)*i.fabOut/20),r=3.8*Math.sqrt(lots.length),bad=lots.filter(l=>l.stage==='scrap').length/lots.length;
+    const a=2*Math.PI*bad,slice=bad===1?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.scrap}"/>`:bad?
+      `<path d="M${cx} ${cy}V${cy-r}A${r} ${r} 0 ${bad>.5?1:0} 1 ${cx+r*Math.sin(a)} ${cy-r*Math.cos(a)}Z" fill="${C.scrap}"/>`:'';
+    return `<g><title>${lots.map(l=>`${l.lotid} · ${l.wf}장 · 진행도 ${l.prog}${l.stage==='scrap'?' · 폐기':''}`).join('\n')}</title>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--wave0)"/>${slice}
+      ${lots.includes(i.lead)?`<circle cx="${cx}" cy="${cy}" r="${r+1}" fill="none" stroke="var(--fg)" stroke-width="1.8"/>`:''}
+      ${txt(cx,base+34,lots.length,{s:12.5,w:600})}</g>`;
+  }).join('');
+};
 mount({views:[WAVE,LOTS],tip:'원 면적은 단계별 장수, 고리는 제품 총 물량 중 사고 비중입니다.　사고를 선택하면 상세 내역이 열립니다.',
   card:i=>`<span class="between">${identity(i)}<span class="eta ${near(i)?'near':''}">첫 도착<b>D-${firstDay(i)}</b></span></span>
     <span class="qty"><span><span>사고 <b>${i.target}</b>장</span><small>제품 총 ${total(i)}장</small></span>${ring(i,62,12)}</span>
