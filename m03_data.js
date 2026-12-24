@@ -7,10 +7,10 @@
   const day=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return base.fmtDate(d)};
   // FAB 진행 물량 대비 사고 크기: 작은 사고가 많고 큰 사고는 드물다
   const size=p=>{const r=p.big?R()*.8:R();p.big=p.big||r>=.8;return r<.45?between(.004,.02):r<.8?between(.03,.09):between(.12,.3)};
-  const products=[],incidents=[];
+  const products=[],parts=[];
   const cut=(wafers,make)=>{const lots=[];for(let left=wafers;left>0;){const wf=Math.min(left,R()<.2?25-Math.floor(R()*12):25);left-=wf;lots.push(make(wf))}return lots};
   function incident(p,t){
-    const fo=base.fabOut[p.family],n=incidents.length,fabin=Math.max(25,Math.round(p.wip*size(p)));
+    const fo=base.fabOut[p.family],n=parts.length,fabin=Math.max(25,Math.round(p.wip*size(p)));
     const lo=between(.05,.6)*fo,hi=Math.min(fo-.6,lo+between(.25,.6)*fo);
     // 일부 사고는 이미 FAB 을 지나 EDS·PKG·출하까지 흘러갔다
     const reach=R()<.45?0:1+Math.floor(R()*4),part=k=>k<=reach?Math.round(fabin*between(.05,.3)):0;
@@ -28,7 +28,7 @@
         fabOut:etaDays===null?null:day(etaDays),etaDays,status:wip?(rs<.12?'HOLD':rs<.35?'WAIT':'RUN'):null,prio:wip?(rp<.2?'P1':rp<.6?'P2':'P3'):null,yld:yieldOf(key)};
     }));
     const target=Object.values(states).reduce((a,b)=>a+b),lead=lots.filter(l=>l.stage==='fabin').reduce((a,b)=>b.prog>a.prog?b:a);
-    incidents.push({id:'Q-'+(1201+n),sev:t.sev,title:t.title,cause:t.cause,line:'M'+(14+Math.floor(R()*3)),product:p.id,family:p.family,fabOut:fo,steps:t.steps,
+    parts.push({sev:t.sev,title:t.title,cause:t.cause,line:'M'+(14+Math.floor(R()*3)),product:p.id,family:p.family,fabOut:fo,steps:t.steps,
       report:t.report.replace('재작업 불가 lot 75 wafer','재작업 불가 lot').replace('처리분 95 wafer를','처리분을'),actions:t.actions,
       target,states,lots,goodWafers:0,risk:states.fabin+states.fabout+states.eds,lead,leadEta:lead.etaDays});
   }
@@ -40,5 +40,19 @@
       for(let m=r<.12?1:r<.6?2:r<.88?3:4;m--;)incident(p,pool.splice(Math.floor(R()*pool.length),1)[0]);
     }
   });
-  window.DATA={todayFull:base.todayFull,fabOut:base.fabOut,stages:base.stages,products,incidents};
+  // 한 사고가 여러 제품에 걸친다: 같은 제품군에서 원인이 같은 물량 일부를 한 사고로 묶는다
+  const groups=[];
+  parts.forEach(q=>{
+    const g=R()<.6&&groups.find(g=>g.length<g.max&&g[0].title===q.title&&g[0].family===q.family&&!g[0].states.fabout===!q.states.fabout&&g.every(o=>o.product!==q.product));
+    if(g)g.push(q);else{const n=[q];n.max=2+Math.floor(R()*4);groups.push(n)}
+  });
+  const front=(a,b)=>b.prog>a.prog?b:a;
+  const incidents=groups.map((g,n)=>{
+    const id='Q-'+(1201+n),add=get=>g.reduce((a,q)=>a+get(q),0),lead=g.map(q=>q.lead).reduce(front);
+    g.forEach(q=>{q.id=id;q.line=g[0].line;q.key=id+'@'+q.product});
+    return {...g[0],key:id,product:g.length>1?'제품 '+g.length+'개':g[0].product,parts:g.slice().sort((a,b)=>b.states.fabin-a.states.fabin),
+      lots:g.flatMap(q=>q.lots),states:Object.fromEntries(base.stages.map(({key})=>[key,add(q=>q.states[key])])),
+      target:add(q=>q.target),risk:add(q=>q.risk),lead,leadEta:lead.etaDays};
+  });
+  window.DATA={todayFull:base.todayFull,fabOut:base.fabOut,stages:base.stages,products,parts,incidents};
 })();
